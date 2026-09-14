@@ -15,7 +15,6 @@ class _LoginViewState extends State<LoginView> {
   void initState() {
     super.initState();
     _viewModel = LoginViewModel();
-    // Escuta mudanças no ViewModel para atualizar a interface visual
     _viewModel.addListener(() {
       if (mounted) setState(() {});
     });
@@ -27,6 +26,37 @@ class _LoginViewState extends State<LoginView> {
     super.dispose();
   }
 
+  /// Função responsável por direcionar o usuário para a tela correta conforme o perfil
+  void _handleNavigation(UserRole role) {
+    String destinationName;
+
+    switch (role) {
+      case UserRole.assistantTechnician:
+        destinationName = 'Emergências Ativas (TÉCNICO AUXILIAR)';
+        // Quando criarmos a rota da tela:
+        // Navigator.pushReplacementNamed(context, '/emergencias_ativas');
+        break;
+      case UserRole.medicalRegulator:
+        destinationName = 'Painel do MÉDICO REGULADOR';
+        break;
+      case UserRole.radioOperator:
+        destinationName = 'Painel de Frota do RÁDIO OPERADOR';
+        break;
+      case UserRole.firstResponder:
+        destinationName = 'Aplicativo da EQUIPE DE CAMPO';
+        break;
+    }
+
+    // Exibe um aviso informando para qual tela o sistema identificou o login
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Login aprovado! Perfil identificado: $destinationName'),
+        backgroundColor: Colors.black,
+        duration: const Duration(seconds: 3),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -35,14 +65,13 @@ class _LoginViewState extends State<LoginView> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 48.0),
           child: Center(
-            // Constrain width so it looks like a clean web form on desktop
             child: SizedBox(
               width: 380,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // --- 1. CABEÇALHO: ÍCONE + NOME SIGRU ---
+                  // --- CABEÇALHO ---
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -53,7 +82,7 @@ class _LoginViewState extends State<LoginView> {
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Icon(
-                          Icons.local_hospital_outlined, // Ícone de ambulância/saúde
+                          Icons.local_hospital_outlined,
                           size: 26,
                           color: Colors.black,
                         ),
@@ -72,7 +101,7 @@ class _LoginViewState extends State<LoginView> {
                   ),
                   const SizedBox(height: 60),
 
-                  // --- 2. TÍTULO: "Faça o login" ---
+                  // --- TÍTULO ---
                   const Text(
                     'Faça o login',
                     textAlign: TextAlign.center,
@@ -84,7 +113,7 @@ class _LoginViewState extends State<LoginView> {
                   ),
                   const SizedBox(height: 32),
 
-                  // Mensagem de erro de validação (se houver)
+                  // Mensagem de Erro
                   if (_viewModel.errorMessage != null) ...[
                     Container(
                       padding: const EdgeInsets.all(10),
@@ -101,7 +130,7 @@ class _LoginViewState extends State<LoginView> {
                     const SizedBox(height: 16),
                   ],
 
-                  // --- 3. CAMPO DE EMAIL ---
+                  // --- CAMPO EMAIL ---
                   const Text(
                     'Email',
                     style: TextStyle(
@@ -134,7 +163,7 @@ class _LoginViewState extends State<LoginView> {
                   ),
                   const SizedBox(height: 20),
 
-                  // --- 4. CAMPO DE SENHA ---
+                  // --- CAMPO SENHA ---
                   const Text(
                     'Senha',
                     style: TextStyle(
@@ -177,19 +206,16 @@ class _LoginViewState extends State<LoginView> {
                   ),
                   const SizedBox(height: 24),
 
-                  // --- 5. BOTÃO "ENTRAR" ---
+                  // --- BOTÃO ENTRAR ---
                   SizedBox(
                     height: 44,
                     child: ElevatedButton(
                       onPressed: _viewModel.isLoading
                           ? null
                           : () async {
-                              bool success = await _viewModel.login();
-                              if (success && mounted) {
-                                // Navega para a tela de Emergências Ativas
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(content: Text('Login realizado com sucesso!')),
-                                );
+                              UserRole? role = await _viewModel.login();
+                              if (role != null && mounted) {
+                                _handleNavigation(role);
                               }
                             },
                       style: ElevatedButton.styleFrom(

@@ -1,52 +1,64 @@
 import 'package:flutter/material.dart';
 
+// Mapeamento dos perfis de usuário da Central de Regulação do SAMU / SIGRU
+enum UserRole {
+  assistantTechnician, // Técnico Auxiliar / TARM
+  medicalRegulator,    // Médico Regulador
+  radioOperator,       // Rádio Operador
+  firstResponder,      // Socorrista / Equipe de Campo
+}
+
 class LoginViewModel extends ChangeNotifier {
-  // Controladores para capturar o que o usuário digita nos campos
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
 
-  // Estado para alternar a visibilidade da senha (oculto por padrão)
   bool _obscurePassword = true;
   bool get obscurePassword => _obscurePassword;
 
-  // Estado de carregamento do botão (spinner)
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
-  // Mensagem de erro caso a validação falhe
   String? _errorMessage;
   String? get errorMessage => _errorMessage;
 
-  // Função para alternar entre mostrar/esconder a senha
   void togglePasswordVisibility() {
     _obscurePassword = !_obscurePassword;
-    notifyListeners(); // Avisa a View para redesenhar a tela
+    notifyListeners();
   }
 
-  // Função para realizar a autenticação
-  Future<bool> login() async {
+  /// Autentica o usuário e retorna o seu perfil (UserRole)
+  Future<UserRole?> login() async {
     final email = emailController.text.trim();
     final password = passwordController.text.trim();
 
-    // Validação simples dos campos
     if (email.isEmpty || password.isEmpty) {
       _errorMessage = 'Por favor, preencha todos os campos.';
       notifyListeners();
-      return false;
+      return null;
     }
 
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
 
-    // Simula uma chamada de API do backend (2 segundos de espera)
+    // Simula o tempo de resposta do servidor (2 segundos)
     await Future.delayed(const Duration(seconds: 2));
 
     _isLoading = false;
     notifyListeners();
 
-    // Retorna verdadeiro indicando login bem-sucedido
-    return true;
+    // SIMULAÇÃO DE PERFIL:
+    // Para você testar agora antes do backend ficar pronto:
+    // - Digitar "medico" no e-mail -> abre perfil Médico Regulador
+    // - Digitar "radio" no e-mail -> abre perfil Rádio Operador
+    // - Qualquer outro e-mail -> abre Técnico Auxiliar (TARM)
+    if (email.contains('medico')) {
+      return UserRole.medicalRegulator;
+    } else if (email.contains('radio')) {
+      return UserRole.radioOperator;
+    } else {
+      return UserRole.assistantTechnician; // Padrão
+    }
   }
 
   @override
