@@ -1,50 +1,36 @@
 import 'package:flutter/material.dart';
-import '../ViewModel/LoginViewModel.dart';
+import 'package:plataforma_inteligente_webservice/Features/Login/Models/UserRoleEnum.dart';
+import 'package:plataforma_inteligente_webservice/Features/Login/ViewModel/LoginViewModel.dart';
+import 'package:provider/provider.dart';
 
 class LoginView extends StatefulWidget {
-  const LoginView({Key? key}) : super(key: key);
+  const LoginView({super.key});
 
   @override
   State<LoginView> createState() => _LoginViewState();
 }
 
 class _LoginViewState extends State<LoginView> {
-  late final LoginViewModel _viewModel;
-
-  @override
-  void initState() {
-    super.initState();
-    _viewModel = LoginViewModel();
-    _viewModel.addListener(() {
-      if (mounted) setState(() {});
-    });
-  }
-
-  @override
-  void dispose() {
-    _viewModel.dispose();
-    super.dispose();
-  }
-
   /// Função responsável por direcionar o usuário para a tela correta conforme o perfil
-  void _handleNavigation(UserRole role) {
+  void handleNavigation(UserRoleEnum role) {
     String destinationName;
-
     switch (role) {
-      case UserRole.assistantTechnician:
+      case UserRoleEnum.assistantTechnician:
         destinationName = 'Emergências Ativas (TÉCNICO AUXILIAR)';
         // Quando criarmos a rota da tela:
         // Navigator.pushReplacementNamed(context, '/emergencias_ativas');
         break;
-      case UserRole.medicalRegulator:
+      case UserRoleEnum.medicalRegulator:
         destinationName = 'Painel do MÉDICO REGULADOR';
         break;
-      case UserRole.radioOperator:
+      case UserRoleEnum.radioOperator:
         destinationName = 'Painel de Frota do RÁDIO OPERADOR';
         break;
-      case UserRole.firstResponder:
+      case UserRoleEnum.firstResponder:
         destinationName = 'Aplicativo da EQUIPE DE CAMPO';
         break;
+      case UserRoleEnum.unidentified:
+        destinationName = '';
     }
 
     // Exibe um aviso informando para qual tela o sistema identificou o login
@@ -59,6 +45,7 @@ class _LoginViewState extends State<LoginView> {
 
   @override
   Widget build(BuildContext context) {
+    final loginViewModel = context.watch<LoginViewModel>();
     return Scaffold(
       backgroundColor: Colors.white,
       body: Center(
@@ -114,7 +101,7 @@ class _LoginViewState extends State<LoginView> {
                   const SizedBox(height: 32),
 
                   // Mensagem de Erro
-                  if (_viewModel.errorMessage != null) ...[
+                  if (loginViewModel.error != null) ...[
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
@@ -123,8 +110,11 @@ class _LoginViewState extends State<LoginView> {
                         border: Border.all(color: Colors.red.shade200),
                       ),
                       child: Text(
-                        _viewModel.errorMessage!,
-                        style: TextStyle(color: Colors.red.shade800, fontSize: 13),
+                        loginViewModel.error!,
+                        style: TextStyle(
+                          color: Colors.red.shade800,
+                          fontSize: 13,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -141,12 +131,18 @@ class _LoginViewState extends State<LoginView> {
                   ),
                   const SizedBox(height: 6),
                   TextField(
-                    controller: _viewModel.emailController,
+                    controller: loginViewModel.emailController,
                     keyboardType: TextInputType.emailAddress,
                     decoration: InputDecoration(
                       hintText: 'Digite seu e-mail',
-                      hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      hintStyle: TextStyle(
+                        color: Colors.grey.shade400,
+                        fontSize: 14,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                         borderSide: BorderSide(color: Colors.grey.shade300),
@@ -157,7 +153,10 @@ class _LoginViewState extends State<LoginView> {
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
-                        borderSide: const BorderSide(color: Colors.black, width: 1.5),
+                        borderSide: const BorderSide(
+                          color: Colors.black,
+                          width: 1.5,
+                        ),
                       ),
                     ),
                   ),
@@ -174,12 +173,18 @@ class _LoginViewState extends State<LoginView> {
                   ),
                   const SizedBox(height: 6),
                   TextField(
-                    controller: _viewModel.passwordController,
-                    obscureText: _viewModel.obscurePassword,
+                    controller: loginViewModel.passwordController,
+                    obscureText: loginViewModel.obscurePassword,
                     decoration: InputDecoration(
                       hintText: 'Digite sua senha',
-                      hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      hintStyle: TextStyle(
+                        color: Colors.grey.shade400,
+                        fontSize: 14,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                         borderSide: BorderSide(color: Colors.grey.shade300),
@@ -190,17 +195,20 @@ class _LoginViewState extends State<LoginView> {
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
-                        borderSide: const BorderSide(color: Colors.black, width: 1.5),
+                        borderSide: const BorderSide(
+                          color: Colors.black,
+                          width: 1.5,
+                        ),
                       ),
                       suffixIcon: IconButton(
                         icon: Icon(
-                          _viewModel.obscurePassword
+                          loginViewModel.obscurePassword
                               ? Icons.visibility_off_outlined
                               : Icons.visibility_outlined,
                           color: Colors.grey.shade600,
                           size: 20,
                         ),
-                        onPressed: _viewModel.togglePasswordVisibility,
+                        onPressed: loginViewModel.togglePasswordVisibility,
                       ),
                     ),
                   ),
@@ -210,14 +218,17 @@ class _LoginViewState extends State<LoginView> {
                   SizedBox(
                     height: 44,
                     child: ElevatedButton(
-                      onPressed: _viewModel.isLoading
-                          ? null
-                          : () async {
-                              UserRole? role = await _viewModel.login();
-                              if (role != null && mounted) {
-                                _handleNavigation(role);
-                              }
-                            },
+                      onPressed:
+                          loginViewModel.isLoading
+                              ? null
+                              : () async {
+                                await loginViewModel.login();
+                                if(loginViewModel.isLoading == false){
+                                  if (loginViewModel.error == null) {
+                                  handleNavigation(loginViewModel.role);
+                                }
+                                }
+                              },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.black,
                         foregroundColor: Colors.white,
@@ -226,22 +237,23 @@ class _LoginViewState extends State<LoginView> {
                           borderRadius: BorderRadius.circular(8),
                         ),
                       ),
-                      child: _viewModel.isLoading
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
+                      child:
+                          loginViewModel.isLoading
+                              ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                              : const Text(
+                                'Entrar',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
-                            )
-                          : const Text(
-                              'Entrar',
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
                     ),
                   ),
                 ],
