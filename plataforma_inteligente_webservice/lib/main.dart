@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:plataforma_inteligente_webservice/Features/Login/Service/LoginService.dart';
 import 'package:plataforma_inteligente_webservice/Features/Login/Service/TokenService.dart';
 import 'package:plataforma_inteligente_webservice/Features/Login/ViewModel/LoginViewModel.dart';
+import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/SelectedEmergencyView.dart';
 import 'package:provider/provider.dart';
 
 import 'Features/Login/View/LoginView.dart';
@@ -34,9 +35,10 @@ class MyApp extends StatelessWidget {
           ),
           useMaterial3: true,
         ),
-        initialRoute: '/',
+        initialRoute: 'SelectedEmergencyView',
         routes: {
           '/': (context) => LoginView(),
+          'SelectedEmergencyView':(context) => SelectedEmergencyView(),
         },
          
       ),
