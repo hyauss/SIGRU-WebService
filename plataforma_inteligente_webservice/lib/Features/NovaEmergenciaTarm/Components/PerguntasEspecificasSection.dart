@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../ViewModel/NovaEmergenciaTarmViewModel.dart';
+import '../NovaEmergenciaTarmViewModel.dart';
 
 class PerguntasEspecificasSection extends StatelessWidget {
   final NovaEmergenciaTarmViewModel viewModel;

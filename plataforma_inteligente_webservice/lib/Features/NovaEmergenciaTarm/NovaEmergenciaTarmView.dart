@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/NovaEmergenciaTarmViewModel.dart';
 
-import '../ViewModel/NovaEmergenciaTarmViewModel.dart';
+import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Color/AppColors.dart';
+import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Header/SigruHeader.dart';
+import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Text/TextDesignSystem.dart';
 
-import '../Components/DadosOcorrenciaSection.dart';
-import '../Components/DadosPacienteSection.dart';
-import '../Components/PerguntasEspecificasSection.dart';
-import '../Components/NovaEmergenciaCard.dart';
+import 'Components/DadosOcorrenciaSection.dart';
+import 'Components/DadosPacienteSection.dart';
+import 'Components/PerguntasEspecificasSection.dart';
+import 'Components/NovaEmergenciaCard.dart';
 
 class NovaEmergenciaTarmView extends StatefulWidget {
   const NovaEmergenciaTarmView({super.key});
@@ -29,39 +32,15 @@ class _NovaEmergenciaTarmViewState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF2F2F2),
+      backgroundColor: AppColors.pageBackground,
 
       body: SafeArea(
         child: Column(
           children: [
 
-            // Header
-            Container(
-              height: 72,
-              width: double.infinity,
-              color: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-
-                  const Text(
-                    'SIGRU',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-
-                  TextButton(
-                    onPressed: () {},
-                    child: const Text(
-                      'Desconectar',
-                    ),
-                  ),
-                ],
-              ),
+            // Header do Design System
+            SigruHeader(
+              onLogout: () {},
             ),
 
             Expanded(
@@ -95,7 +74,6 @@ class _NovaEmergenciaTarmViewState
                                 onPressed: () {
                                   Navigator.pop(context);
                                 },
-
                                 icon: const Icon(
                                   Icons.arrow_back,
                                 ),
@@ -103,9 +81,7 @@ class _NovaEmergenciaTarmViewState
 
                               Text(
                                 'Emergência #123',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleMedium,
+                                style: TextDesignSystem.pageHeader,
                               ),
                             ],
                           ),

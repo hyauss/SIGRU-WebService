@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:mask_text_input_formatter/mask_text_input_formatter.dart';
-import 'package:plataforma_inteligente_webservice/core/designSystem/Components/TextFieldComponent.dart';
-import 'package:plataforma_inteligente_webservice/core/designSystem/Components/DropDownComponent.dart';
-import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/Model/DadosOcorrenciaModel.dart';
-import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/ViewModel/NovaEmergenciaTarmViewModel.dart';
+import 'package:plataforma_inteligente_webservice/DesingSystem/Components/TextField/TextFieldComponent.dart';
+import 'package:plataforma_inteligente_webservice/DesingSystem/Components/DropDown/DropDownComponent.dart';
+import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/DadosOcorrenciaModel.dart';
+import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/NovaEmergenciaTarmViewModel.dart';
 
 class DadosOcorrenciaSection extends StatelessWidget {
   final NovaEmergenciaTarmViewModel viewModel;
