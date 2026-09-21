@@ -62,6 +62,16 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: lib/DesingSystem/Assets/Fonts/Inter-Regular.ttf
+          weight: 400
+        - asset: lib/DesingSystem/Assets/Fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: lib/DesingSystem/Assets/Fonts/Inter-SemiBold.ttf
+          weight: 600
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg
