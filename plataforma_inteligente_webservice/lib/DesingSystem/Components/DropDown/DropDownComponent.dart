@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
-class DropDownComponent<T> extends StatelessWidget {
+class DropDownComponent<T extends Object> extends StatelessWidget {
   final String label;
   final List<T> items;
   final String Function(T item) itemLabel;
   final T? value;
   final ValueChanged<T?>? onChanged;
+  final bool searchable;
+
   const DropDownComponent({
     super.key,
     required this.label,
@@ -13,6 +15,7 @@ class DropDownComponent<T> extends StatelessWidget {
     required this.itemLabel,
     this.value,
     this.onChanged,
+    this.searchable = false,
   });
 
   @override
@@ -24,38 +27,178 @@ class DropDownComponent<T> extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+            style: const TextStyle(
+              fontSize: 14,
+              fontFamily: 'Inter',
+              fontWeight: FontWeight.w600,
+            ),
           ),
 
           const SizedBox(height: 8),
 
-          DropdownButtonFormField<T>(
-            value: value,
-            items:
-                items
-                    .map(
-                      (item) => DropdownMenuItem<T>(
-                        value: item,
-                        child: Text(
-                          itemLabel(item), style: const TextStyle(fontSize: 14)),
-                      ),
-                    )
-                    .toList(),
-            onChanged: onChanged,
-
-            decoration: InputDecoration(
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 8,
-                vertical: 8,
-              ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(5),
-              ),
-              isDense: true,
-            ),
-          ),
+          searchable
+              ? _buildSearchableDropdown()
+              : _buildDropdown(),
         ],
       ),
+    );
+  }
+
+  Widget _buildDropdown() {
+    return SizedBox(
+      height: 40,
+      child: DropdownButtonFormField<T>(
+        value: value,
+        items: items
+            .map(
+              (item) => DropdownMenuItem<T>(
+                value: item,
+                child: Text(
+                  itemLabel(item),
+                  style: const TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 14,
+                  ),
+                ),
+              ),
+            )
+            .toList(),
+        onChanged: onChanged,
+        decoration: _inputDecoration(),
+      ),
+    );
+  }
+
+  Widget _buildSearchableDropdown() {
+    return Autocomplete<T>(
+      initialValue: value != null
+          ? TextEditingValue(text: itemLabel(value as T))
+          : null,
+
+      displayStringForOption: itemLabel,
+
+      optionsBuilder: (TextEditingValue textEditingValue) {
+        final query = textEditingValue.text.toLowerCase();
+
+        if (query.isEmpty) {
+          return items;
+        }
+
+        return items.where(
+          (item) => itemLabel(item).toLowerCase().contains(query),
+        );
+      },
+
+      onSelected: (T selection) {
+        onChanged?.call(selection);
+      },
+
+      fieldViewBuilder: (
+        context,
+        textEditingController,
+        focusNode,
+        onFieldSubmitted,
+      ) {
+        return SizedBox(
+          height: 40,
+          child: TextField(
+            controller: textEditingController,
+            focusNode: focusNode,
+            style: const TextStyle(
+              fontFamily: 'Inter',
+              fontSize: 14,
+            ),
+            decoration: _inputDecoration().copyWith(
+              suffixIcon: const Icon(
+                Icons.arrow_drop_down,
+                size: 24,
+              ),
+            ),
+          ),
+        );
+      },
+
+      optionsViewBuilder: (
+        context,
+        onSelected,
+        options,
+      ) {
+        return Align(
+          alignment: Alignment.topLeft,
+          child: Material(
+            color: Colors.white,
+            elevation: 0,
+            borderRadius: BorderRadius.circular(5),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                border: Border.all(
+                  color: const Color(0xFFD8DADC),
+                ),
+                borderRadius: BorderRadius.circular(5),
+              ),
+              constraints: const BoxConstraints(
+                maxHeight: 300,
+              ),
+              child: ListView.builder(
+                padding: EdgeInsets.zero,
+                shrinkWrap: true,
+                itemCount: options.length,
+                itemBuilder: (context, index) {
+                  final option = options.elementAt(index);
+
+                  return InkWell(
+                    onTap: () {
+                      onSelected(option);
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 8,
+                      ),
+                      child: Text(
+                        itemLabel(option),
+                        style: const TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  InputDecoration _inputDecoration() {
+    return InputDecoration(
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: 8,
+        vertical: 8,
+      ),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(5),
+        borderSide: const BorderSide(
+          color: Color(0xFFD8DADC),
+        ),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(5),
+        borderSide: const BorderSide(
+          color: Color(0xFFD8DADC),
+        ),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(5),
+        borderSide: const BorderSide(
+          color: Color(0xFFD8DADC),
+        ),
+      ),
+      isDense: true,
     );
   }
 }
