@@ -10,6 +10,7 @@ import 'package:plataforma_inteligente_webservice/Features/Login/ViewModel/Login
 import 'package:plataforma_inteligente_webservice/Features/Login/View/LoginView.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/SelectedEmergencyView.dart';
 import 'package:plataforma_inteligente_webservice/Features/EmergenciasAtivas/ActiveEmergencieView.dart';
+import 'package:plataforma_inteligente_webservice/Features/HistoricoEmergencias/HistoricoEmergencieView.dart';
 
 void main() {
   runApp(const MyApp());
@@ -40,13 +41,12 @@ class MyApp extends StatelessWidget {
         ),
         
         // Define qual tela abre assim que o app inicia:
-        // - Use '/' para iniciar na tela de Login
-        // - Use '/emergencias_ativas' se quiser testar a nova tela diretamente
-        initialRoute: '/emergencias_ativas',
+        initialRoute: '/historico_emergencias',
 
         routes: {
           '/': (context) => const LoginView(),
           '/emergencias_ativas': (context) => const ActiveEmergencieView(),
+          '/historico_emergencias': (context) => const HistoricoEmergencieView(),
           '/selected_emergency': (context) => const SelectedEmergencyView(),
           'SelectedEmergencyView': (context) => const SelectedEmergencyView(),
         },
