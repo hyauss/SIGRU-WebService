@@ -2,16 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/DadosOcorrenciaModel.dart';
 
 class NovaEmergenciaTarmViewModel extends ChangeNotifier {
+  // Dados da ocorrência
   TipoLigacao? tipoLigacao;
-  bool? estaSangrando;
   Apelidos? apelido;
   bool forteValenciaSocial = false;
   bool etiologiaPotencialmenteGrave = false;
   bool semiologiaPotencialmenteGrave = false;
 
-  bool get isAmvImv => tipoLigacao == 'AMV / IMV';
+  // Dados do paciente
+  String? consegueFalar;
+  String? mexeOsBracos;
+  String? mexeAsPernas;
+  String? estaComFaltaDeAr;
+  String? peleQuenteOuFria;
+  String? estaSangrando;
 
-  bool get isAtendimento => tipoLigacao == 'Atendimento';
+  // Validações
+  bool get isAmvImv =>
+      tipoLigacao == TipoLigacao.amvImv;
+
+  bool get isAtendimento =>
+      tipoLigacao == TipoLigacao.atendimento;
 
   bool get mostrarDadosCompletosOcorrencia =>
       isAmvImv || isAtendimento;
@@ -26,12 +37,18 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
       isAmvImv || isAtendimento;
 
   bool get tresSDetectado =>
-    forteValenciaSocial ||
-    etiologiaPotencialmenteGrave ||
-    semiologiaPotencialmenteGrave;
+      forteValenciaSocial ||
+      etiologiaPotencialmenteGrave ||
+      semiologiaPotencialmenteGrave;
 
+  // Funções para alteração do valor
   void alterarTipoLigacao(TipoLigacao? valor) {
     tipoLigacao = valor;
+    notifyListeners();
+  }
+
+  void alterarApelido(Apelidos? valor) {
+    apelido = valor;
     notifyListeners();
   }
 
@@ -54,8 +71,34 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
 
     notifyListeners();
   }
-  void alterarApelido(Apelidos? valor) {
-    apelido = valor;
+
+  void alterarEstaSangrando(String? valor) {
+    estaSangrando = valor;
+    notifyListeners();
+  }
+
+  void alterarConsegueFalar(String? valor) {
+    consegueFalar = valor;
+    notifyListeners();
+  }
+
+  void alterarMexeOsBracos(String? valor) {
+    mexeOsBracos = valor;
+    notifyListeners();
+  }
+
+  void alterarMexeAsPernas(String? valor) {
+    mexeAsPernas = valor;
+    notifyListeners();
+  }
+
+  void alterarEstaComFaltaDeAr(String? valor) {
+    estaComFaltaDeAr = valor;
+    notifyListeners();
+  }
+
+  void alterarPeleQuenteOuFria(String? valor) {
+    peleQuenteOuFria = valor;
     notifyListeners();
   }
 }

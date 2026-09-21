@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:plataforma_inteligente_webservice/DesingSystem/Components/TextField/TextFieldComponent.dart';
+import 'package:plataforma_inteligente_webservice/DesingSystem/Components/RadioField/RadioFieldComponent.dart';
 
 import '../NovaEmergenciaTarmViewModel.dart';
 
@@ -12,6 +14,8 @@ class DadosPacienteSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const columnGap = 40.0;
+    
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -19,205 +23,205 @@ class DadosPacienteSection extends StatelessWidget {
 
         Text(
           'Dados do paciente',
-          style: Theme.of(context).textTheme.titleLarge,
+          style: const TextStyle(
+            fontFamily: 'Inter',
+            fontSize: 24,
+            fontWeight: FontWeight.w600,
+          ),
         ),
 
         const SizedBox(height: 24),
 
-        DropdownButtonFormField<String>(
-          decoration: const InputDecoration(
-            labelText: 'Como está a fala do paciente?',
-            border: OutlineInputBorder(),
-          ),
-          items: const [
-            DropdownMenuItem(
-              value: 'Normal',
-              child: Text('Normal'),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              flex: 3,
+              child: TextFieldComponent(
+                label: 'Como está a fala do paciente?',
+              ),
             ),
-            DropdownMenuItem(
-              value: 'Alterada',
-              child: Text('Alterada'),
-            ),
-          ],
-          onChanged: (value) {},
-        ),
 
-        const SizedBox(height: 16),
+            const SizedBox(width: columnGap),
 
-        DropdownButtonFormField<String>(
-          decoration: const InputDecoration(
-            labelText: 'Consegue falar?',
-            border: OutlineInputBorder(),
-          ),
-          items: const [
-            DropdownMenuItem(
-              value: 'Sim',
-              child: Text('Sim'),
-            ),
-            DropdownMenuItem(
-              value: 'Não',
-              child: Text('Não'),
+            Expanded(
+              child: RadioFieldComponent<String>(
+                label: 'Consegue falar?',
+                items: const [
+                  RadioFieldItem(
+                    value: 'sim',
+                    label: 'Sim',
+                  ),
+                  RadioFieldItem(
+                    value: 'nao',
+                    label: 'Não',
+                  ),
+                ],
+                value: viewModel.consegueFalar,
+                onChanged: (value) {
+                  viewModel.alterarConsegueFalar(value);
+                },
+              ),
             ),
           ],
-          onChanged: (value) {},
         ),
 
-        const SizedBox(height: 16),
-
-        DropdownButtonFormField<String>(
-          decoration: const InputDecoration(
-            labelText: 'Mexe os braços?',
-            border: OutlineInputBorder(),
-          ),
-          items: const [
-            DropdownMenuItem(
-              value: 'Sim',
-              child: Text('Sim'),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: RadioFieldComponent<String>(
+                label: 'Mexe os braços?',
+                items: const [
+                  RadioFieldItem(
+                    value: 'sim',
+                    label: 'Sim',
+                  ),
+                  RadioFieldItem(
+                    value: 'nao',
+                    label: 'Não',
+                  ),
+                ],
+                value: viewModel.mexeOsBracos,
+                onChanged: (value) {
+                  viewModel.alterarMexeOsBracos(value);
+                },
+              ),
             ),
-            DropdownMenuItem(
-              value: 'Não',
-              child: Text('Não'),
-            )],
-          onChanged: (value) {},
-        ),
 
-        const SizedBox(height: 16),
+            const SizedBox(width: columnGap),
 
-        DropdownButtonFormField<String>(
-          decoration: const InputDecoration(
-            labelText: 'Mexe as pernas?',
-            border: OutlineInputBorder(),
-          ),
-          items: const [
-            DropdownMenuItem(
-              value: 'Sim',
-              child: Text('Sim'),
+            Expanded(
+              child: RadioFieldComponent<String>(
+                label: 'Mexe as pernas?',
+                items: const [
+                  RadioFieldItem(
+                    value: 'sim',
+                    label: 'Sim',
+                  ),
+                  RadioFieldItem(
+                    value: 'nao',
+                    label: 'Não',
+                  ),
+                ],
+                value: viewModel.mexeAsPernas,
+                onChanged: (value) {
+                  viewModel.alterarMexeAsPernas(value);
+                },
+              ),
             ),
-            DropdownMenuItem(
-              value: 'Não',
-              child: Text('Não'),
+
+            const SizedBox(width: columnGap),
+
+            Expanded(
+              child: RadioFieldComponent<String>(
+                label: 'Está sangrando?',
+                items: const [
+                  RadioFieldItem(
+                    value: 'sim',
+                    label: 'Sim',
+                  ),
+                  RadioFieldItem(
+                    value: 'nao',
+                    label: 'Não',
+                  ),
+                ],
+                value: viewModel.estaSangrando,
+                onChanged: (value) {
+                  viewModel.alterarEstaSangrando(value);
+                },
+              ),
+            ),
+
+            const SizedBox(width: columnGap),
+
+            Expanded(
+              child: TextFieldComponent(
+                label: 'Quanto e onde está sangrando?',
+              ),
             ),
           ],
-          onChanged: (value) {},
         ),
 
-        const SizedBox(height: 16),
-
-        DropdownButtonFormField<String>(
-          decoration: const InputDecoration(
-            labelText: 'Está sangrando?',
-            border: OutlineInputBorder(),
-          ),
-          items: const [
-            DropdownMenuItem(
-              value: 'Sim',
-              child: Text('Sim'),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              flex: 3,
+              child: TextFieldComponent(
+                label: 'Como está a respiração do paciente?',
+              ),
             ),
-            DropdownMenuItem(
-              value: 'Não',
-              child: Text('Não'),
+
+            const SizedBox(width: columnGap),
+
+            Expanded(
+              child: RadioFieldComponent<String>(
+                label: 'Está com falta de ar?',
+                items: const [
+                  RadioFieldItem(
+                    value: 'sim',
+                    label: 'Sim',
+                  ),
+                  RadioFieldItem(
+                    value: 'nao',
+                    label: 'Não',
+                  ),
+                ],
+                value: viewModel.estaComFaltaDeAr,
+                onChanged: (value) {
+                  viewModel.alterarEstaComFaltaDeAr(value);
+                },
+              ),
             ),
           ],
-          onChanged: (value) {},
         ),
 
-        const SizedBox(height: 16),
-
-        TextField(
-          decoration: const InputDecoration(
-            labelText: 'Quanto e onde está sangrando?',
-            border: OutlineInputBorder(),
-          ),
-        ),
-
-        const SizedBox(height: 16),
-
-        DropdownButtonFormField<String>(
-          decoration: const InputDecoration(
-            labelText: 'Como está a respiração do paciente?',
-            border: OutlineInputBorder(),
-          ),
-          items: const [
-            DropdownMenuItem(
-              value: 'Normal',
-              child: Text('Normal'),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              flex: 2,
+              child: TextFieldComponent(
+                label: 'Cor da pele normal?',
+              ),
             ),
-            DropdownMenuItem(
-              value: 'Alterada',
-              child: Text('Alterada'),
+
+            const SizedBox(width: columnGap),
+
+            Expanded(
+              child: RadioFieldComponent<String>(
+                label: 'Pele quente ou fria?',
+                items: const [
+                  RadioFieldItem(
+                    value: 'quente',
+                    label: 'Quente',
+                  ),
+                  RadioFieldItem(
+                    value: 'fria',
+                    label: 'Fria',
+                  ),
+                ],
+                value: viewModel.peleQuenteOuFria,
+                onChanged: (value) {
+                  viewModel.alterarPeleQuenteOuFria(value);
+                },
+              ),
             ),
           ],
-          onChanged: (value) {},
         ),
 
-        const SizedBox(height: 16),
-
-        DropdownButtonFormField<String>(
-          decoration: const InputDecoration(
-            labelText: 'Está com falta de ar?',
-            border: OutlineInputBorder(),
-          ),
-          items: const [
-            DropdownMenuItem(
-              value: 'Sim',
-              child: Text('Sim'),
-            ),
-            DropdownMenuItem(
-              value: 'Não',
-              child: Text('Não'),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              flex: 2,
+              child: TextFieldComponent(
+                label: 'Queixas adicionais',
+                maxLines: 3,
+              ),
             ),
           ],
-          onChanged: (value) {},
-        ),
-
-        const SizedBox(height: 16),
-
-        DropdownButtonFormField<String>(
-          decoration: const InputDecoration(
-            labelText: 'Cor da pele normal?',
-            border: OutlineInputBorder(),
-          ),
-          items: const [
-            DropdownMenuItem(
-              value: 'Sim',
-              child: Text('Sim'),
-            ),
-            DropdownMenuItem(
-              value: 'Não',
-              child: Text('Não'),
-            ),
-          ],
-          onChanged: (value) {},
-        ),
-
-        const SizedBox(height: 16),
-
-        DropdownButtonFormField<String>(
-          decoration: const InputDecoration(
-            labelText: 'Pele quente ou fria?',
-            border: OutlineInputBorder(),
-          ),
-          items: const [
-            DropdownMenuItem(
-              value: 'Quente',
-              child: Text('Quente'),
-            ),
-            DropdownMenuItem(
-              value: 'Fria',
-              child: Text('Fria'),
-            ),
-          ],
-          onChanged: (value) {},
-        ),
-
-        const SizedBox(height: 16),
-
-        TextField(
-          maxLines: 3,
-          decoration: const InputDecoration(
-            labelText: 'Queixas adicionais',
-            border: OutlineInputBorder(),
-          ),
         ),
       ],
     );
