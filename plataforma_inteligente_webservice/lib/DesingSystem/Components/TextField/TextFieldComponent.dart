@@ -32,6 +32,7 @@ class TextFieldComponent extends StatelessWidget {
             label,
             style: const TextStyle(
               fontSize: 14,
+              fontFamily: 'Inter',
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -44,6 +45,7 @@ class TextFieldComponent extends StatelessWidget {
                 ? [inputFormatter!]
                 : null,
             style: const TextStyle(
+              fontFamily: 'Inter',
               fontSize: 14,
             ),
             decoration: InputDecoration(
@@ -54,6 +56,21 @@ class TextFieldComponent extends StatelessWidget {
               ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(5),
+                borderSide: const BorderSide(
+                  color: Color(0xFFD8DADC),
+                ),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(5),
+                borderSide: const BorderSide(
+                  color: Color(0xFFD8DADC),
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(5),
+                borderSide: const BorderSide(
+                  color: Color(0xFFD8DADC),
+                ),
               ),
               isDense: true,
             ),
