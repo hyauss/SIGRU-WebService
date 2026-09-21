@@ -10,6 +10,7 @@ import 'package:plataforma_inteligente_webservice/Features/Login/ViewModel/Login
 import 'package:plataforma_inteligente_webservice/Features/Login/View/LoginView.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/SelectedEmergencyView.dart';
 import 'package:plataforma_inteligente_webservice/Features/EmergenciasAtivas/ActiveEmergencieView.dart';
+import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/View/NovaEmergenciaTarmView.dart';
 
 void main() {
   runApp(const MyApp());
