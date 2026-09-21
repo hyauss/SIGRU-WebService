@@ -47,83 +47,79 @@ class _NovaEmergenciaTarmViewState
               child: SingleChildScrollView(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
+                    horizontal: 80,
                     vertical: 16,
                   ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
 
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: 1200,
-                      ),
-
-                      child: Column(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.stretch,
-
+                      // Voltar + número da emergência
+                      Row(
+                        mainAxisAlignment:
+                            MainAxisAlignment.spaceBetween,
                         children: [
 
-                          // Voltar + número da emergência
-                          Row(
-                            mainAxisAlignment:
-                                MainAxisAlignment.spaceBetween,
-
-                            children: [
-
-                              IconButton(
-                                onPressed: () {
-                                  Navigator.pop(context);
-                                },
-                                icon: const Icon(
-                                  Icons.arrow_back,
-                                ),
-                              ),
-
-                              Text(
-                                'Emergência #123',
-                                style: TextDesignSystem.pageHeader,
-                              ),
-                            ],
+                          IconButton(
+                            onPressed: () {
+                              Navigator.pop(context);
+                            },
+                            icon: const Icon(
+                              Icons.arrow_back,
+                            ),
                           ),
 
-                          const SizedBox(height: 16),
-
-                          // Card principal
-                          NovaEmergenciaCard(
-                            child: Column(
-                              crossAxisAlignment:
-                                  CrossAxisAlignment.stretch,
-
-                              children: [
-
-                                Text(
-                                  'Nova emergência',
-                                  style: const TextStyle(
-                                    fontFamily: 'Inter',
-                                    fontSize: 30,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-
-                                const SizedBox(height: 24),
-
-                                DadosOcorrenciaSection(
-                                  viewModel: viewModel,
-                                ),
-
-                                DadosPacienteSection(
-                                  viewModel: viewModel,
-                                ),
-
-                                PerguntasEspecificasSection(
-                                  viewModel: viewModel,
-                                ),
-                              ],
-                            ),
+                          Text(
+                            'Emergência #123',
+                            style: TextDesignSystem.pageHeader,
                           ),
                         ],
                       ),
-                    ),
+
+                      const SizedBox(height: 16),
+
+                      // Card principal
+                      NovaEmergenciaCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+
+                            Text(
+                              'Nova emergência',
+                              style: const TextStyle(
+                                fontFamily: 'Inter',
+                                fontSize: 30,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+
+                            const SizedBox(height: 24),
+
+                            AnimatedBuilder(
+                              animation: viewModel,
+                              builder: (context, child) {
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    DadosOcorrenciaSection(
+                                      viewModel: viewModel,
+                                    ),
+
+                                    DadosPacienteSection(
+                                      viewModel: viewModel,
+                                    ),
+
+                                    PerguntasEspecificasSection(
+                                      viewModel: viewModel,
+                                    ),
+                                  ],
+                                );
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
