@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-   class BackgroundPill extends StatelessWidget {
+   class BackgroundPillComponent extends StatelessWidget {
       final Widget? child;
       final EdgeInsetsGeometry? padding;
     
-      const BackgroundPill({
+      const BackgroundPillComponent({
         super.key,
         this.child,
         this.padding,

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Text/TextDesignSystem.dart';
 
-class TitleAndSub extends StatelessWidget {
+class TitleAndSubComponent extends StatelessWidget {
   final String title;
   final String value;
 
-  const TitleAndSub({super.key, required this.title, required this.value});
+  const TitleAndSubComponent({super.key, required this.title, required this.value});
 
   @override
   Widget build(BuildContext context) {
