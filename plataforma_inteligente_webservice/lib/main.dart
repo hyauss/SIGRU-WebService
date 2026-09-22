@@ -47,7 +47,6 @@ class MyApp extends StatelessWidget {
           '/emergencias_ativas': (context) => const ActiveEmergencieView(),
           '/historico_emergencias': (context) => const HistoricoEmergencieView(),
           '/selected_emergency': (context) => const SelectedEmergencyView(),
-          'SelectedEmergencyView': (context) => const SelectedEmergencyView(),
           '/nova_emergencia': (context) => const NovaEmergenciaTarmView(),
         },
       ),
