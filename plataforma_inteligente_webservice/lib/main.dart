@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-
+import 'package:plataforma_inteligente_webservice/Features/EmergenciasAtivas/ActiveEmergencieView.dart';
+import 'package:plataforma_inteligente_webservice/Features/HistoricoEmergencias/HistoricoEmergencieView.dart';
 // Services e ViewModels
 import 'package:plataforma_inteligente_webservice/Features/Login/Service/LoginService.dart';
 import 'package:plataforma_inteligente_webservice/Features/Login/Service/TokenService.dart';
-import 'package:plataforma_inteligente_webservice/Features/Login/ViewModel/LoginViewModel.dart';
-
 // Views
 import 'package:plataforma_inteligente_webservice/Features/Login/View/LoginView.dart';
-import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/SelectedEmergencyView.dart';
-import 'package:plataforma_inteligente_webservice/Features/EmergenciasAtivas/ActiveEmergencieView.dart';
+import 'package:plataforma_inteligente_webservice/Features/Login/ViewModel/LoginViewModel.dart';
 import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/NovaEmergenciaTarmView.dart';
+import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/SelectedEmergencyView.dart';
+import 'package:provider/provider.dart';
 
 void main() {
   runApp(const MyApp());
