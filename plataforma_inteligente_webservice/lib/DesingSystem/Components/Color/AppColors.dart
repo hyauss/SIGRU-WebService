@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 
 class AppColors {
   // Cores de fundo e superfícies
+  
   static const Color backgroundWhenPill = Color(0xFFF2F2F2);
   static const Color activeTabBackground = Color(0xFFCBE6F6); // Pílula azul claro da aba ativa do Figma
-  static const Color pageBackground = Color(0xFFFAFAFA);
+  static const Color pageBackground = Color(0xFFE8E8E8);
 
   // Cores dos Badges de Status das Emergências
   static const Color statusBlue = Color(0xFFD0E8FF);   // "Com o TARM" / "Com o MR"
