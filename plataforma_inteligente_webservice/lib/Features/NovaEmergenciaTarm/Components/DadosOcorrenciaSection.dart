@@ -3,7 +3,7 @@ import 'package:mask_text_input_formatter/mask_text_input_formatter.dart';
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/TextField/TextFieldComponent.dart';
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/DropDown/DropDownComponent.dart';
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/CheckboxField/CheckboxFieldComponent.dart';
-import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/DadosOcorrenciaModel.dart';
+import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/Models/DadosOcorrenciaModel.dart';
 import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/NovaEmergenciaTarmViewModel.dart';
 
 class DadosOcorrenciaSection extends StatelessWidget {
