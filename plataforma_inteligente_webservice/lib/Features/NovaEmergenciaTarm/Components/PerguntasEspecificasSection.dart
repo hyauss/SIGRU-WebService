@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../NovaEmergenciaTarmViewModel.dart';
+import 'PerguntasEspecificas/PerguntasApelido.dart';
 
 class PerguntasEspecificasSection extends StatelessWidget {
   final NovaEmergenciaTarmViewModel viewModel;
@@ -17,16 +18,18 @@ class PerguntasEspecificasSection extends StatelessWidget {
       children: [
         const SizedBox(height: 32),
 
-        Text(
+        const Text(
           'Perguntas específicas',
-          style: Theme.of(context).textTheme.titleLarge,
+          style: TextStyle(
+            fontFamily: 'Inter',
+            fontSize: 24,
+            fontWeight: FontWeight.w600,
+          ),
         ),
 
         const SizedBox(height: 24),
 
-        const Text(
-          'As perguntas específicas serão adicionadas aqui.',
-        ),
+        PerguntasApelido(viewModel: viewModel),
       ],
     );
   }
