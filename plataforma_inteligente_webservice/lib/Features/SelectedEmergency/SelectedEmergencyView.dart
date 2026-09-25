@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Color/AppColors.dart';
+import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Helpers/OptionalField.dart';
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Paddings/AppPaddings.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/BackgroundPillComponent.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/Title2AndSub2Component.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/TitleAndSubComponent.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/TitleComponent.dart';
+import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/SelectedEmergencyViewModel.dart';
+import 'package:provider/provider.dart';
 
 class SelectedEmergencyView extends StatefulWidget {
-  const SelectedEmergencyView({super.key});
+  final String id;
+  const SelectedEmergencyView({super.key, required this.id});
 
   @override
   State<SelectedEmergencyView> createState() => _SelectedEmergencyViewState();
@@ -15,13 +19,24 @@ class SelectedEmergencyView extends StatefulWidget {
 
 class _SelectedEmergencyViewState extends State<SelectedEmergencyView> {
   @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<SelectedEmergencyViewModel>().getEmergencyById(widget.id);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final selectedEmergencyViewModel = context.watch<SelectedEmergencyViewModel>();
+    final occurrence = selectedEmergencyViewModel.occurrence;
     return Scaffold(
       backgroundColor: AppColors.backgroundWhenPill,
       body: Column(
         children: [
           Padding(
-            padding: EdgeInsetsGeometry.only(top: AppPaddings.headerPadding),
+            padding: EdgeInsets.only(top: AppPaddings.headerPadding),
             child: Center(
               child: Container(
                 width: MediaQuery.of(context).size.width * 0.95,
@@ -34,22 +49,95 @@ class _SelectedEmergencyViewState extends State<SelectedEmergencyView> {
                         Row(
                           spacing: 90,
                           children: [
-                            TitleAndSubComponent(title: "Apelido", value: "asdsa"),
-                            TitleAndSubComponent(title: "Tipo da ligação", value: "asdsa"),
-                            TitleAndSubComponent(title: "Registrada em", value: "asdsa"),
-                            TitleAndSubComponent(title: "Status", value: "asdsa"),
-                          ],
+                            optionalField(
+                              title: "Apelido",
+                              value: occurrence?.apelido.label,
+                              builder: ({required title, required value}) =>
+                                  TitleAndSubComponent(
+                                title: "Apelido",
+                                value: value,
+                              ),
+                            ),
+                            optionalField(
+                              title: "Tipo da ligação",
+                              value: occurrence?.tipoLigacao.label,
+                              builder: ({required title, required value}) =>
+                                  TitleAndSubComponent(
+                                title: title,
+                                value: value,
+                              ),
+                            ),
+                            optionalField(
+                              title: "Nome do solicitante",
+                              value: occurrence?.nomeSolicitante,
+                              builder: ({required title, required value}) =>
+                                  TitleAndSubComponent(
+                                title: title,
+                                value: value,
+                              ),
+                            ),
+                            optionalField(
+                              title: "Registrada em",
+                              value: occurrence?.registradaEm?.toIso8601String(),
+                              builder: ({required title, required value}) =>
+                                  TitleAndSubComponent(
+                                title: title,
+                                value: value,
+                              ),
+                            ),
+                            optionalField(
+                              title: "Status",
+                              value: occurrence?.nomeSolicitante,
+                              builder: ({required title, required value}) =>
+                                  TitleAndSubComponent(
+                                title: title,
+                                value: value,
+                              ),
+                            ),
+                          ].whereType<Widget>().toList(),
                         ),
                         SizedBox(height: 44,),
                           TitleComponent(title: "Dados da ocorrência"),
                         Row(
                           spacing: 46,
                           children: [
-                            Title2AndSub2Component(title: "Nome do solicitante", value: "value"),
-                            Title2AndSub2Component(title: "Telefone do solicitante", value: "value"),
-                            Title2AndSub2Component(title: "Município", value: "value"),
-                            Title2AndSub2Component(title: "Logradouro", value: "value"),
-                          ],
+                            optionalField(
+                              title: "Nome do solicitante",
+                              value: occurrence?.nomeSolicitante,
+                              builder: ({required title, required value}) =>
+                                  Title2AndSub2Component(
+                                title: title,
+                                value: value,
+                              ),
+                            ),
+                            optionalField(
+                              title: "Telefone do solicitante",
+                              value: occurrence?.telefoneSolicitante,
+                              builder: ({required title, required value}) =>
+                                  Title2AndSub2Component(
+                                title: title,
+                                value: value,
+                              ),
+                            ),
+                            optionalField(
+                              title: "Município",
+                              value: occurrence?.municipio,
+                              builder: ({required title, required value}) =>
+                                  Title2AndSub2Component(
+                                title: title,
+                                value: value,
+                              ),
+                            ),
+                            optionalField(
+                              title: "Logradouro",
+                              value: occurrence?.logradouro,
+                              builder: ({required title, required value}) =>
+                                  Title2AndSub2Component(
+                                title: title,
+                                value: value,
+                              ),
+                            ),
+                          ].whereType<Widget>().toList(),
                         ),
                         Row(
                           spacing: 46,

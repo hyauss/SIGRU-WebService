@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/RadioField/RadioFieldComponent.dart';
 
-class PerguntaFezesVomitosComSangue extends StatelessWidget { 
+class PerguntaFezesVomitoComSangue extends StatelessWidget { 
   final String? value;
   final ValueChanged<String?>? onChanged;
 
-  const PerguntaFezesVomitosComSangue({
+  const PerguntaFezesVomitoComSangue({
     super.key,
     this.value,
     this.onChanged,

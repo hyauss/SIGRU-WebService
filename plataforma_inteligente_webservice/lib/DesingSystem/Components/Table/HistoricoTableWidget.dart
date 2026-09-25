@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../Models/HistoricoEmergenciaModel.dart';
 import '../Badges/MotivoBadge.dart';
 import '../Color/AppColors.dart';
@@ -60,7 +61,7 @@ class HistoricoTableWidget extends StatelessWidget {
               DataCell(
                 InkWell(
                   onTap: () {
-                    Navigator.pushNamed(context, '/selected_emergency');
+                    Navigator.pushNamed(context, '/selected_emergency',arguments: item.id);
                   },
                   child: Text(
                     item.numero,

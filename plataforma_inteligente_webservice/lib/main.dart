@@ -8,7 +8,9 @@ import 'package:plataforma_inteligente_webservice/Features/Login/Service/TokenSe
 import 'package:plataforma_inteligente_webservice/Features/Login/View/LoginView.dart';
 import 'package:plataforma_inteligente_webservice/Features/Login/ViewModel/LoginViewModel.dart';
 import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/NovaEmergenciaTarmView.dart';
+import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/SelectedEmergencyService.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/SelectedEmergencyView.dart';
+import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/SelectedEmergencyViewModel.dart';
 import 'package:provider/provider.dart';
 
 void main() {
@@ -24,6 +26,9 @@ class MyApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(
           create: (_) => LoginViewModel(LoginService(), TokenService()),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => SelectedEmergencyViewModel(SelectedEmergencyService()),
         ),
       ],
       child: MaterialApp(
@@ -46,7 +51,15 @@ class MyApp extends StatelessWidget {
           '/': (context) => const LoginView(),
           '/emergencias_ativas': (context) => const ActiveEmergencieView(),
           '/historico_emergencias': (context) => const HistoricoEmergencieView(),
-          '/selected_emergency': (context) => const SelectedEmergencyView(),
+          '/selected_emergency': (context) {
+            final id = ModalRoute.of(context)?.settings.arguments as String?;
+            if (id == null) {
+              throw ArgumentError(
+                'A rota /selected_emergency exige um id como argumento.',
+              );
+            }
+            return SelectedEmergencyView(id: id);
+          },
           '/nova_emergencia': (context) => const NovaEmergenciaTarmView(),
         },
       ),
