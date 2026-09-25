@@ -6,11 +6,32 @@ import '../NovaEmergenciaTarmViewModel.dart';
 
 class DadosPacienteSection extends StatelessWidget {
   final NovaEmergenciaTarmViewModel viewModel;
+  final bool mostrarRespostaAnterior;
 
   const DadosPacienteSection({
     super.key,
     required this.viewModel,
+    this.mostrarRespostaAnterior = false,
   });
+
+  Widget respostaAnterior(String? resposta) {
+    if (!mostrarRespostaAnterior || resposta == null) {
+      return const SizedBox.shrink();
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Text(
+        'Resposta anterior: "$resposta"',
+        style: const TextStyle(
+          fontFamily: 'Inter',
+          fontSize: 12,
+          fontStyle: FontStyle.italic,
+          color: Color(0xFF2D2D2D),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +62,9 @@ class DadosPacienteSection extends StatelessWidget {
                 label: 'Como está a fala do paciente?',
               ),
             ),
+            respostaAnterior(
+              viewModel.emergenciaSelecionada?.falaDoPaciente,
+            ),
 
             const SizedBox(width: columnGap),
 
@@ -62,6 +86,9 @@ class DadosPacienteSection extends StatelessWidget {
                   viewModel.alterarConsegueFalar(value);
                 },
               ),
+            ),
+            respostaAnterior(
+              viewModel.emergenciaSelecionada?.consegueFalar,
             ),
           ],
         ),
@@ -88,6 +115,9 @@ class DadosPacienteSection extends StatelessWidget {
                 },
               ),
             ),
+            respostaAnterior(
+              viewModel.emergenciaSelecionada?.mexeOsBracos,
+            ),
 
             const SizedBox(width: columnGap),
 
@@ -109,6 +139,9 @@ class DadosPacienteSection extends StatelessWidget {
                   viewModel.alterarMexeAsPernas(value);
                 },
               ),
+            ),
+            respostaAnterior(
+              viewModel.emergenciaSelecionada?.mexeAsPernas,
             ),
 
             const SizedBox(width: columnGap),
@@ -132,6 +165,9 @@ class DadosPacienteSection extends StatelessWidget {
                 },
               ),
             ),
+            respostaAnterior(
+              viewModel.emergenciaSelecionada?.estaSangrando,
+            ),
 
             const SizedBox(width: columnGap),
 
@@ -139,6 +175,9 @@ class DadosPacienteSection extends StatelessWidget {
               child: TextFieldComponent(
                 label: 'Quanto e onde está sangrando?',
               ),
+            ),
+            respostaAnterior(
+              viewModel.emergenciaSelecionada?.quantoOndeSangrando,
             ),
           ],
         ),
@@ -151,6 +190,9 @@ class DadosPacienteSection extends StatelessWidget {
               child: TextFieldComponent(
                 label: 'Como está a respiração do paciente?',
               ),
+            ),
+            respostaAnterior(
+              viewModel.emergenciaSelecionada?.respiracaoPaciente,
             ),
 
             const SizedBox(width: columnGap),
@@ -174,6 +216,9 @@ class DadosPacienteSection extends StatelessWidget {
                 },
               ),
             ),
+            respostaAnterior(
+              viewModel.emergenciaSelecionada?.estaComFaltaDeAr,
+            ),
           ],
         ),
 
@@ -185,6 +230,9 @@ class DadosPacienteSection extends StatelessWidget {
               child: TextFieldComponent(
                 label: 'Cor da pele normal?',
               ),
+            ),
+            respostaAnterior(
+              viewModel.emergenciaSelecionada?.corPeleNormal,
             ),
 
             const SizedBox(width: columnGap),
@@ -208,6 +256,9 @@ class DadosPacienteSection extends StatelessWidget {
                 },
               ),
             ),
+            respostaAnterior(
+              viewModel.emergenciaSelecionada?.peleQuenteOuFria,
+            ),
           ],
         ),
 
@@ -220,6 +271,9 @@ class DadosPacienteSection extends StatelessWidget {
                 label: 'Queixas adicionais',
                 maxLines: 3,
               ),
+            ),
+            respostaAnterior(
+              viewModel.emergenciaSelecionada?.queixasAdicionais,
             ),
           ],
         ),
