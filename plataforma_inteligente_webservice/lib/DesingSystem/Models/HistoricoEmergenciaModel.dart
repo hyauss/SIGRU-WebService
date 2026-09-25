@@ -1,4 +1,5 @@
 class HistoricoEmergenciaModel {
+  final String id;
   final String numero;
   final String apelido;
   final String tipoLigacao;
@@ -6,6 +7,7 @@ class HistoricoEmergenciaModel {
   final String motivo;
 
   HistoricoEmergenciaModel({
+    required this.id,
     required this.numero,
     required this.apelido,
     required this.tipoLigacao,

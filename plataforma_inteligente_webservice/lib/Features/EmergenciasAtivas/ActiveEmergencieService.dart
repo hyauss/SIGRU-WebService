@@ -12,24 +12,28 @@ class ActiveEmergencieService {
     // Retorna os dados simulados exatamente iguais ao seu Figma
     return [
       EmergenciaModel(
+        id: "1231231",
         numero: '12345678913',
         apelido: '[R02] Gestante em trabalho de parto',
         tipoLigacao: 'ATENDIMENTO',
         status: 'Com o TARM',
       ),
       EmergenciaModel(
+        id: "1231231",
         numero: '12345678914',
         apelido: '[R73] Desastre ou IMV',
         tipoLigacao: 'AMV / IMV',
         status: 'Aguardando empenho',
       ),
       EmergenciaModel(
+        id: "1231231",
         numero: '12345678915',
         apelido: '[R20] Mal subito no adulto',
         tipoLigacao: 'ATENDIMENTO',
         status: 'Aguardando empenho',
       ),
       EmergenciaModel(
+        id: "1231231",
         numero: '12345678916',
         apelido: '[R24] Problemas em extremidades',
         tipoLigacao: 'ATENDIMENTO',

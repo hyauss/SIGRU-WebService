@@ -10,6 +10,7 @@ class HistoricoEmergencieService {
 
     return [
       HistoricoEmergenciaModel(
+        id: '12345678911',
         numero: '12345678911',
         apelido: '(RT1) Afogamento',
         tipoLigacao: 'ATENDIMENTO',
@@ -17,6 +18,7 @@ class HistoricoEmergencieService {
         motivo: 'Desistência',
       ),
       HistoricoEmergenciaModel(
+        id: '12345678911',
         numero: '12345678910',
         apelido: 'Desistência: (RT1) Afogamento ',
         tipoLigacao: 'DESISTÊNCIA',
@@ -24,6 +26,7 @@ class HistoricoEmergencieService {
         motivo: 'Finalizado',
       ),
       HistoricoEmergenciaModel(
+        id: '12345678911',
         numero: '12345678917',
         apelido: 'Trote',
         tipoLigacao: 'TROTE',
@@ -31,6 +34,7 @@ class HistoricoEmergencieService {
         motivo: 'Finalizado',
       ),
       HistoricoEmergenciaModel(
+        id: '12345678911',
         numero: '12345678912',
         apelido: '(RC7) Convulsão',
         tipoLigacao: 'ATENDIMENTO',
@@ -38,6 +42,7 @@ class HistoricoEmergencieService {
         motivo: 'MR orientou',
       ),
       HistoricoEmergenciaModel(
+        id: '12345678911',
         numero: '12345678913',
         apelido: 'Cobrança: (RC7) Convulsão ',
         tipoLigacao: 'COBRANÇA',
@@ -45,6 +50,7 @@ class HistoricoEmergencieService {
         motivo: 'Finalizado',
       ),
       HistoricoEmergenciaModel(
+        id: '12345678911',
         numero: '12345678914',
         apelido: 'Cancelada',
         tipoLigacao: 'NÃO DEFINIDO',
@@ -52,6 +58,7 @@ class HistoricoEmergencieService {
         motivo: 'Cancelado',
       ),
       HistoricoEmergenciaModel(
+        id: '12345678911',
         numero: '12345678915',
         apelido: 'Engano',
         tipoLigacao: 'ENGANO',
@@ -59,6 +66,7 @@ class HistoricoEmergencieService {
         motivo: 'Finalizado',
       ),
       HistoricoEmergenciaModel(
+        id: '12345678911',
         numero: '12345678915',
         apelido: 'Informações',
         tipoLigacao: 'INFORMAÇÕES',
@@ -66,6 +74,7 @@ class HistoricoEmergencieService {
         motivo: 'Finalizado',
       ),
       HistoricoEmergenciaModel(
+        id: '12345678911',
         numero: '12345678915',
         apelido: 'Orientação',
         tipoLigacao: 'ORIENTAÇÃO',
@@ -73,6 +82,7 @@ class HistoricoEmergencieService {
         motivo: 'Finalizado',
       ),
       HistoricoEmergenciaModel(
+        id: '12345678911',
         numero: '12345678916',
         apelido: '(RT4) Ferimentos perfuro-penetrantes',
         tipoLigacao: 'ATENDIMENTO',
@@ -80,6 +90,7 @@ class HistoricoEmergencieService {
         motivo: 'Atendimento realizado',
       ),
       HistoricoEmergenciaModel(
+        id: '12345678911',
         numero: '12345678916',
         apelido: '(RT4) Ferimentos perfuro-penetrantes',
         tipoLigacao: 'ATENDIMENTO',
@@ -87,6 +98,7 @@ class HistoricoEmergencieService {
         motivo: 'Atendido por terceiros',
       ),
       HistoricoEmergenciaModel(
+        id: '12345678911',
         numero: '12345678916',
         apelido: '(RC24) Problemas em extremidades',
         tipoLigacao: 'ATENDIMENTO',
