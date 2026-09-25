@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../Models/EmergenciaModel.dart';
 import '../Badges/StatusBadge.dart';
 import '../Color/AppColors.dart';
@@ -48,17 +49,16 @@ class EmergenciasTableWidget extends StatelessWidget {
             ),
           ),
         ],
-        rows: emergencias.map((e) {
+        rows: emergencias.map((emergencia) {
           return DataRow(
             cells: [
               DataCell(
                 InkWell(
                   onTap: () {
-                    // Navega para a tela de detalhes criada pelo seu amigo
-                    Navigator.pushNamed(context, '/selected_emergency');
+                    Navigator.pushNamed(context, '/selected_emergency',arguments: emergencia.id);
                   },
                   child: Text(
-                    e.numero,
+                    emergencia.numero,
                     style: const TextStyle(
                       fontSize: 12,
                       decoration: TextDecoration.underline,
@@ -71,22 +71,22 @@ class EmergenciasTableWidget extends StatelessWidget {
               DataCell(
                 InkWell(
                   onTap: () {
-                    Navigator.pushNamed(context, '/selected_emergency');
+                    Navigator.pushNamed(context, '/selected_emergency',arguments: emergencia.id,);
                   },
                   child: Text(
-                    e.apelido,
+                    emergencia.apelido,
                     style: const TextStyle(fontSize: 12),
                   ),
                 ),
               ),
               DataCell(
                 Text(
-                  e.tipoLigacao,
+                  emergencia.tipoLigacao,
                   style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                 ),
               ),
               DataCell(
-                StatusBadge(status: e.status),
+                StatusBadge(status: emergencia.status),
               ),
             ],
           );
