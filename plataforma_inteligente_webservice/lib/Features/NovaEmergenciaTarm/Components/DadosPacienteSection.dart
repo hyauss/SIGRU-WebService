@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:plataforma_inteligente_webservice/DesingSystem/Components/TextField/TextFieldComponent.dart';
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/RadioField/RadioFieldComponent.dart';
+import 'package:plataforma_inteligente_webservice/DesingSystem/Components/TextField/TextFieldComponent.dart';
 
 import '../NovaEmergenciaTarmViewModel.dart';
 
@@ -62,9 +62,9 @@ class DadosPacienteSection extends StatelessWidget {
                 label: 'Como está a fala do paciente?',
               ),
             ),
-            respostaAnterior(
-              viewModel.emergenciaSelecionada?.falaDoPaciente,
-            ),
+            // respostaAnterior(
+            //   viewModel.emergenciaSelecionada?.falaDoPaciente,
+            // ),
 
             const SizedBox(width: columnGap),
 
@@ -87,9 +87,9 @@ class DadosPacienteSection extends StatelessWidget {
                 },
               ),
             ),
-            respostaAnterior(
-              viewModel.emergenciaSelecionada?.consegueFalar,
-            ),
+            // respostaAnterior(
+            //   viewModel.emergenciaSelecionada?.consegueFalar,
+            // ),
           ],
         ),
 
@@ -115,9 +115,9 @@ class DadosPacienteSection extends StatelessWidget {
                 },
               ),
             ),
-            respostaAnterior(
-              viewModel.emergenciaSelecionada?.mexeOsBracos,
-            ),
+            // respostaAnterior(
+            //   viewModel.emergenciaSelecionada?.mexeOsBracos,
+            // ),
 
             const SizedBox(width: columnGap),
 
@@ -140,9 +140,9 @@ class DadosPacienteSection extends StatelessWidget {
                 },
               ),
             ),
-            respostaAnterior(
-              viewModel.emergenciaSelecionada?.mexeAsPernas,
-            ),
+            // respostaAnterior(
+            //   viewModel.emergenciaSelecionada?.mexeAsPernas,
+            // ),
 
             const SizedBox(width: columnGap),
 
@@ -165,9 +165,9 @@ class DadosPacienteSection extends StatelessWidget {
                 },
               ),
             ),
-            respostaAnterior(
-              viewModel.emergenciaSelecionada?.estaSangrando,
-            ),
+            // respostaAnterior(
+            //   viewModel.emergenciaSelecionada?.estaSangrando,
+            // ),
 
             const SizedBox(width: columnGap),
 
@@ -176,9 +176,9 @@ class DadosPacienteSection extends StatelessWidget {
                 label: 'Quanto e onde está sangrando?',
               ),
             ),
-            respostaAnterior(
-              viewModel.emergenciaSelecionada?.quantoOndeSangrando,
-            ),
+            // respostaAnterior(
+            //   viewModel.emergenciaSelecionada?.quantoOndeSangrando,
+            // ),
           ],
         ),
 
@@ -191,9 +191,9 @@ class DadosPacienteSection extends StatelessWidget {
                 label: 'Como está a respiração do paciente?',
               ),
             ),
-            respostaAnterior(
-              viewModel.emergenciaSelecionada?.respiracaoPaciente,
-            ),
+            // respostaAnterior(
+            //   viewModel.emergenciaSelecionada?.respiracaoPaciente,
+            // ),
 
             const SizedBox(width: columnGap),
 
@@ -216,9 +216,9 @@ class DadosPacienteSection extends StatelessWidget {
                 },
               ),
             ),
-            respostaAnterior(
-              viewModel.emergenciaSelecionada?.estaComFaltaDeAr,
-            ),
+            // respostaAnterior(
+            //   viewModel.emergenciaSelecionada?.estaComFaltaDeAr,
+            // ),
           ],
         ),
 
@@ -231,9 +231,9 @@ class DadosPacienteSection extends StatelessWidget {
                 label: 'Cor da pele normal?',
               ),
             ),
-            respostaAnterior(
-              viewModel.emergenciaSelecionada?.corPeleNormal,
-            ),
+            // respostaAnterior(
+            //   viewModel.emergenciaSelecionada?.corPeleNormal,
+            // ),
 
             const SizedBox(width: columnGap),
 
@@ -256,9 +256,9 @@ class DadosPacienteSection extends StatelessWidget {
                 },
               ),
             ),
-            respostaAnterior(
-              viewModel.emergenciaSelecionada?.peleQuenteOuFria,
-            ),
+            // respostaAnterior(
+            //   viewModel.emergenciaSelecionada?.peleQuenteOuFria,
+            // ),
           ],
         ),
 
@@ -272,9 +272,9 @@ class DadosPacienteSection extends StatelessWidget {
                 maxLines: 3,
               ),
             ),
-            respostaAnterior(
-              viewModel.emergenciaSelecionada?.queixasAdicionais,
-            ),
+            // respostaAnterior(
+            //   viewModel.emergenciaSelecionada?.queixasAdicionais,
+            // ),
           ],
         ),
       ],
