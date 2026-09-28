@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/DadosOcorrenciaModel.dart';
+import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/Models/DadosOcorrenciaModel.dart';
 
 class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   // Dados da ocorrência
