@@ -5,8 +5,13 @@ enum EmergencyTab { ativas, historico }
 
 class EmergencyTabsWidget extends StatelessWidget {
   final EmergencyTab activeTab;
+  final ValueChanged<EmergencyTab> onTabChanged;
 
-  const EmergencyTabsWidget({Key? key, required this.activeTab}) : super(key: key);
+  const EmergencyTabsWidget({
+    Key? key,
+    required this.activeTab,
+    required this.onTabChanged,
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +24,7 @@ class EmergencyTabsWidget extends StatelessWidget {
             ? _buildActivePill('Emergências ativas')
             : _buildInactiveTab(
                 label: 'Emergências ativas',
-                onTap: () => Navigator.pushReplacementNamed(context, '/emergencias_ativas'),
+                onTap: () => onTabChanged(EmergencyTab.ativas),
               ),
         const SizedBox(width: 8),
 
@@ -28,7 +33,7 @@ class EmergencyTabsWidget extends StatelessWidget {
             ? _buildActivePill('Histórico de emergências')
             : _buildInactiveTab(
                 label: 'Histórico de emergências',
-                onTap: () => Navigator.pushReplacementNamed(context, '/historico_emergencias'),
+                onTap: () => onTabChanged(EmergencyTab.historico),
               ),
       ],
     );
@@ -43,7 +48,11 @@ class EmergencyTabsWidget extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.primaryBlack),
+        style: const TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.bold,
+          color: AppColors.primaryBlack,
+        ),
       ),
     );
   }
@@ -56,7 +65,11 @@ class EmergencyTabsWidget extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         child: Text(
           label,
-          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.textSecondary),
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+            color: AppColors.textSecondary,
+          ),
         ),
       ),
     );
