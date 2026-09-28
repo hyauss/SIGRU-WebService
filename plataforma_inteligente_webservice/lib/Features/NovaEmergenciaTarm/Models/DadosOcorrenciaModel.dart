@@ -31,7 +31,7 @@ enum Apelidos {
   rc12('(RC12) Dispineia em adulto'),
   rp1('(RP1) Dispineia em criança'),
   rc13('(RC13) Dor abdominal em adulto'),
-  rp2('(RP2) Dor abdominal em criança)'),
+  rp2('(RP2) Dor abdominal em criança'),
   rc14('(RC14) Dor cervical'),
   rc15('(RC15) Dor lombar'),
   rc16('(RC16) Dor testicular'),
