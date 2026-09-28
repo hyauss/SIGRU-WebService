@@ -1,0 +1,132 @@
+import 'package:flutter/material.dart';
+import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/NovaEmergenciaTarmViewModel.dart';
+
+import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Color/AppColors.dart';
+import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Header/SigruHeader.dart';
+import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Text/TextDesignSystem.dart';
+
+import 'Components/DadosOcorrenciaSection.dart';
+import 'Components/DadosPacienteSection.dart';
+import 'Components/PerguntasEspecificasSection.dart';
+import 'Components/NovaEmergenciaCard.dart';
+
+class NovaEmergenciaTarmView extends StatefulWidget {
+  const NovaEmergenciaTarmView({super.key});
+
+  @override
+  State<NovaEmergenciaTarmView> createState() =>
+      _NovaEmergenciaTarmViewState();
+}
+
+class _NovaEmergenciaTarmViewState
+    extends State<NovaEmergenciaTarmView> {
+
+  late final NovaEmergenciaTarmViewModel viewModel;
+
+  @override
+  void initState() {
+    super.initState();
+    viewModel = NovaEmergenciaTarmViewModel();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.pageBackground,
+
+      body: SafeArea(
+        child: Column(
+          children: [
+
+            // Header do Design System
+            SigruHeader(
+              onLogout: () {},
+            ),
+
+            Expanded(
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 80,
+                    vertical: 16,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+
+                      // Voltar + número da emergência
+                      Row(
+                        mainAxisAlignment:
+                            MainAxisAlignment.spaceBetween,
+                        children: [
+
+                          IconButton(
+                            onPressed: () {
+                              Navigator.pop(context);
+                            },
+                            icon: const Icon(
+                              Icons.arrow_back,
+                            ),
+                          ),
+
+                          Text(
+                            'Emergência #123',
+                            style: TextDesignSystem.pageHeader,
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      // Card principal
+                      NovaEmergenciaCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+
+                            Text(
+                              'Nova emergência',
+                              style: const TextStyle(
+                                fontFamily: 'Inter',
+                                fontSize: 30,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+
+                            const SizedBox(height: 24),
+
+                            AnimatedBuilder(
+                              animation: viewModel,
+                              builder: (context, child) {
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    DadosOcorrenciaSection(
+                                      viewModel: viewModel,
+                                    ),
+
+                                    DadosPacienteSection(
+                                      viewModel: viewModel,
+                                    ),
+
+                                    PerguntasEspecificasSection(
+                                      viewModel: viewModel,
+                                    ),
+                                  ],
+                                );
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
