@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/Models/DadosOcorrenciaModel.dart';
 
 class NovaEmergenciaTarmViewModel extends ChangeNotifier {
+  
+  //Emergencia? emergenciaSelecionada;
+  
   // Dados da ocorrência
   TipoLigacao? tipoLigacao;
   Apelidos? apelido;
@@ -10,12 +13,29 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   bool semiologiaPotencialmenteGrave = false;
 
   // Dados do paciente
+  String? falaDoPaciente;
   String? consegueFalar;
   String? mexeOsBracos;
   String? mexeAsPernas;
+  String? respiracaoPaciente;
   String? estaComFaltaDeAr;
+  String? corPeleNormal;
   String? peleQuenteOuFria;
   String? estaSangrando;
+  String? quantoOndeSangrando;
+  String? queixasAdicionais;
+
+  // Perguntas específicas
+  final Map<String, dynamic> respostasEspecificas = {};
+
+  void alterarRespostaEspecifica(String pergunta, dynamic valor,) {
+    respostasEspecificas[pergunta] = valor;
+    notifyListeners();
+  }
+
+  dynamic obterRespostaEspecifica(String pergunta) {
+    return respostasEspecificas[pergunta];
+  }
 
   // Validações
   bool get isAmvImv =>
@@ -31,7 +51,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
       isAtendimento;
 
   bool get mostrarQuantoOndeSangrando =>
-      isAtendimento && estaSangrando == true;
+      isAtendimento && estaSangrando == 'sim';
 
   bool get mostrarPerguntasEspecificas =>
       isAmvImv || isAtendimento;
@@ -40,6 +60,10 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
       forteValenciaSocial ||
       etiologiaPotencialmenteGrave ||
       semiologiaPotencialmenteGrave;
+
+  /* bool get mostrarRespostaAnterior =>
+    tipoLigacao == TipoLigacao.cobranca &&
+    emergenciaSelecionada != null; */
 
   // Funções para alteração do valor
   void alterarTipoLigacao(TipoLigacao? valor) {
@@ -72,8 +96,26 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  void alterarComoEstaFala(String? valor) {
+    falaDoPaciente = valor;
+    notifyListeners();
+  }
+
+  void alterarRespiracaoPaciente(String? valor) {
+    respiracaoPaciente = valor;
+    notifyListeners();
+  }
+
   void alterarEstaSangrando(String? valor) {
     estaSangrando = valor;
+    notifyListeners();
+  }
+
+  bool get mostrarQuantoEOndeSangrando =>
+      estaSangrando == 'sim';
+
+  void alterarQuantoEOndeSangrando(String? valor) {
+    quantoOndeSangrando = valor;
     notifyListeners();
   }
 
@@ -97,8 +139,71 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  void alterarCorPeleNormal(String? valor) {
+    corPeleNormal = valor;
+    notifyListeners();
+  }
+
   void alterarPeleQuenteOuFria(String? valor) {
     peleQuenteOuFria = valor;
     notifyListeners();
   }
+
+  void alterarQueixasAdicionais(String? valor) {
+    queixasAdicionais = valor;
+    notifyListeners();
+  }
+
+  // REGRA PARA EXIBIR PERGUNTA DE TOMANDO OS REMÉDIOS RC7 ------------------------------
+  void alterarEEpileptico(String? valor){
+    respostasEspecificas['epileptico'] = valor;
+
+    if (valor != 'sim') {
+      respostasEspecificas.remove('estaTomandoOsRemedios');
+    }
+
+    notifyListeners();
+  }
+
+  bool get mostrarEstaTomandoOsRemediosRC7 =>
+      respostasEspecificas['epileptico'] == 'sim';
+
+  // REGRA PARA EXIBIR BATEU CABEÇA ANTES OU DEPOIS DA CONVULSÃO ------------------------
+  void alterarBateuACabeca(String? valor) {
+    respostasEspecificas['bateuACabeca'] = valor;
+
+    if (valor != 'sim') {
+      respostasEspecificas.remove('bateuAntesOuDepoisDaConvulsao');
+    }
+
+    notifyListeners();
+  }
+
+  bool get mostrarBateuAntesOuDepoisDaConvulsaoRC7 =>
+      respostasEspecificas['bateuACabeca'] == 'sim';
+
+  // REGRA PARA EXIBIR HOUVE MELHORA COM REMÉDIO RC3 ------------------------------------
+  void alterarUsoMedicacaoFaltaDeAr(String? valor) {
+    respostasEspecificas['jaFezUsoMedicacaoFaltaDeAr'] = valor;
+    
+    if (valor != 'sim') {
+      respostasEspecificas.remove('houveMelhoraComRemedio');
+    }
+
+    notifyListeners();
+  }
+
+  bool get mostrarHouveMelhoraRemedioRC3 =>
+      respostasEspecificas['jaFezUsoMedicacaoFaltaDeAr'] == 'sim';
+
+  // CONTROLLERS
+  final TextEditingController teveAlgumDesmaioController = TextEditingController();
+
+  final TextEditingController houveMelhoraRemedioController = TextEditingController();
+
+  final TextEditingController fazAlgumTratamentoController = TextEditingController();
+
+  final TextEditingController quantoTempoFazController = TextEditingController();
+
+  final TextEditingController teveQuantasVezesController = TextEditingController();
 }

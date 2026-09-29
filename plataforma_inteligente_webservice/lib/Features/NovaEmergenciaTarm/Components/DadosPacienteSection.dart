@@ -60,6 +60,9 @@ class DadosPacienteSection extends StatelessWidget {
               flex: 3,
               child: TextFieldComponent(
                 label: 'Como está a fala do paciente?',
+                onChanged: (value) {
+                  viewModel.alterarComoEstaFala(value);
+                },
               ),
             ),
             // respostaAnterior(
@@ -171,14 +174,19 @@ class DadosPacienteSection extends StatelessWidget {
 
             const SizedBox(width: columnGap),
 
-            Expanded(
-              child: TextFieldComponent(
-                label: 'Quanto e onde está sangrando?',
+            if (viewModel.mostrarQuantoEOndeSangrando) ...[
+              Expanded(
+                child: TextFieldComponent(
+                  label: 'Quanto e onde está sangrando?',
+                  onChanged: (value) {
+                    viewModel.alterarQuantoEOndeSangrando(value);
+                  },
+                ),
               ),
-            ),
-            // respostaAnterior(
-            //   viewModel.emergenciaSelecionada?.quantoOndeSangrando,
-            // ),
+              // respostaAnterior(
+              //   viewModel.emergenciaSelecionada?.quantoOndeSangrando,
+              // ),
+            ],
           ],
         ),
 
@@ -189,6 +197,9 @@ class DadosPacienteSection extends StatelessWidget {
               flex: 3,
               child: TextFieldComponent(
                 label: 'Como está a respiração do paciente?',
+                onChanged: (value) {
+                  viewModel.alterarRespiracaoPaciente(value);
+                },
               ),
             ),
             // respostaAnterior(
@@ -229,6 +240,9 @@ class DadosPacienteSection extends StatelessWidget {
               flex: 2,
               child: TextFieldComponent(
                 label: 'Cor da pele normal?',
+                onChanged: (value) {
+                  viewModel.alterarCorPeleNormal(value);
+                },
               ),
             ),
             // respostaAnterior(
@@ -270,6 +284,9 @@ class DadosPacienteSection extends StatelessWidget {
               child: TextFieldComponent(
                 label: 'Queixas adicionais',
                 maxLines: 3,
+                onChanged: (value) {
+                  viewModel.alterarQueixasAdicionais(value);
+                },
               ),
             ),
             // respostaAnterior(
