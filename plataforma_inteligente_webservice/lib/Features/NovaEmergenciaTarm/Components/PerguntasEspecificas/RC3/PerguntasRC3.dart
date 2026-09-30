@@ -51,7 +51,7 @@ class PerguntasRC3 extends StatelessWidget {
               value: viewModel.obterRespostaEspecifica('jaFezUsoMedicacaoFaltaDeAr',),
               onChanged: viewModel.alterarUsoMedicacaoFaltaDeAr,
             ),
-            if (viewModel.mostrarHouveMelhoraRemedioRC3) ...[
+            if (viewModel.mostrarHouveMelhoraRemedio) ...[
               const SizedBox(width: columnGap),
               PerguntaHouveMelhoraRemedio(
                 controller: viewModel.houveMelhoraRemedioController,

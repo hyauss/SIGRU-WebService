@@ -57,7 +57,7 @@ class PerguntasRC7 extends StatelessWidget {
               value: viewModel.obterRespostaEspecifica('epileptico',),
               onChanged: viewModel.alterarEEpileptico,
             ),
-            if (viewModel.mostrarEstaTomandoOsRemediosRC7) ...[
+            if (viewModel.mostrarEstaTomandoOsRemedios) ...[
               const SizedBox(width: columnGap),
               PerguntaEstaTomandoOsRemedios(
                 value: viewModel.obterRespostaEspecifica('estaTomandoOsRemedios'),
@@ -99,7 +99,7 @@ class PerguntasRC7 extends StatelessWidget {
               value: viewModel.obterRespostaEspecifica('bateuACabeca',),
               onChanged: viewModel.alterarBateuACabeca,
             ),
-            if (viewModel.mostrarBateuAntesOuDepoisDaConvulsaoRC7) ...[
+            if (viewModel.mostrarBateuAntesOuDepoisDaConvulsao) ...[
               const SizedBox(width: columnGap),
               PerguntaBateuAntesDepoisConvulsao(
                 value: viewModel.obterRespostaEspecifica('bateuAntesOuDepoisDaConvulsao'),

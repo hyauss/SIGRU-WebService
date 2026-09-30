@@ -138,7 +138,7 @@ class PerguntasRC9 extends StatelessWidget {
               value: viewModel.obterRespostaEspecifica('temDoencaMental'),
               onChanged: viewModel.alterarTemDoencaMental,
             ),
-            if (viewModel.mostrarQualDoencaRC9) ...[
+            if (viewModel.mostrarQualDoenca) ...[
               const SizedBox(width: columnGap),
               PerguntaQualDoenca(
                 controller: viewModel.quantoTempoFazController,

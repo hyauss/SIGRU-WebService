@@ -165,7 +165,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  bool get mostrarEstaTomandoOsRemediosRC7 =>
+  bool get mostrarEstaTomandoOsRemedios =>
       respostasEspecificas['epileptico'] == 'sim';
 
   // REGRA PARA EXIBIR BATEU CABEÇA ANTES OU DEPOIS DA CONVULSÃO ------------------------
@@ -179,7 +179,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  bool get mostrarBateuAntesOuDepoisDaConvulsaoRC7 =>
+  bool get mostrarBateuAntesOuDepoisDaConvulsao =>
       respostasEspecificas['bateuACabeca'] == 'sim';
 
   // REGRA PARA EXIBIR HOUVE MELHORA COM REMÉDIO RC3 ------------------------------------
@@ -193,7 +193,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  bool get mostrarHouveMelhoraRemedioRC3 =>
+  bool get mostrarHouveMelhoraRemedio =>
       respostasEspecificas['jaFezUsoMedicacaoFaltaDeAr'] == 'sim';
 
   // REGRA PARA EXIBIR QUAL DOENÇA RC9 --------------------------------------------------
@@ -207,7 +207,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  bool get mostrarQualDoencaRC9 =>
+  bool get mostrarQualDoenca =>
       respostasEspecificas['temDoencaMental'] == 'sim';
 
   // REGRA PARA EXIBIR QUE DOR ESTÁ SENTINDO RC11 ---------------------------------------
@@ -221,7 +221,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  bool get mostrarQueDorEstaSentindoRC11 =>
+  bool get mostrarQueDorEstaSentindo =>
       respostasEspecificas['senteAlgumaDor'] == 'sim';
 
   // CONTROLLERS

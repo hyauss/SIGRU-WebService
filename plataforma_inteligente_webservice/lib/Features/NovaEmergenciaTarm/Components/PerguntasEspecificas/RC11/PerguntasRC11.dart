@@ -88,7 +88,7 @@ class PerguntasRC11 extends StatelessWidget {
               value: viewModel.obterRespostaEspecifica('senteAlgumaDor',),
               onChanged: viewModel.alterarSenteAlgumaDor,
             ),
-            if (viewModel.mostrarQueDorEstaSentindoRC11) ...[
+            if (viewModel.mostrarQueDorEstaSentindo) ...[
               const SizedBox(width: columnGap),
               PerguntaQueDorEstaSentindo(
                 controller: viewModel.queDorEstaSentindoController,
