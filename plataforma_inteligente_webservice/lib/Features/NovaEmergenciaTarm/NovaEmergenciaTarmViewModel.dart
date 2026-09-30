@@ -224,14 +224,31 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   bool get mostrarQueDorEstaSentindo =>
       respostasEspecificas['senteAlgumaDor'] == 'sim';
 
+  // REGRA PARA EXIBIR QUAL TEMPO DE GRAVIDEZ RC13
+  void alterarEstaGestante(String? valor) {
+    respostasEspecificas['estaGestante'] = valor;
+    
+    if (valor != 'sim') {
+      respostasEspecificas.remove('tempoDeGravidez');
+    }
+
+    notifyListeners();
+  }
+
+  bool get mostrarEstaGestante =>
+      respostasEspecificas['estaGestante'] == 'sim';
+
   // CONTROLLERS
-  final TextEditingController teveAlgumDesmaioController = TextEditingController();
-  final TextEditingController houveMelhoraRemedioController = TextEditingController();
   final TextEditingController fazAlgumTratamentoController = TextEditingController();
-  final TextEditingController quantoTempoFazController = TextEditingController();
-  final TextEditingController teveQuantasVezesController = TextEditingController();
+  final TextEditingController houveMelhoraRemedioController = TextEditingController();
+  final TextEditingController houveTraumaController = TextEditingController();
   final TextEditingController perdeuOsSentidosController = TextEditingController();
-  final TextEditingController tentouOuFalandoSeMatarController = TextEditingController();
+  final TextEditingController quandoComecouADorController = TextEditingController();
   final TextEditingController quantasVezesController = TextEditingController();
+  final TextEditingController quantoTempoFazController = TextEditingController();
   final TextEditingController queDorEstaSentindoController = TextEditingController();
+  final TextEditingController tempoDeGravidezController = TextEditingController();
+  final TextEditingController tentouOuFalandoSeMatarController = TextEditingController();
+  final TextEditingController teveAlgumDesmaioController = TextEditingController();
+  final TextEditingController teveQuantasVezesController = TextEditingController();
 }
