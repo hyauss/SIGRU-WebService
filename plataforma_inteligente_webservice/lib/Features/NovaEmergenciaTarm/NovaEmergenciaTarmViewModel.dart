@@ -196,14 +196,26 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   bool get mostrarHouveMelhoraRemedioRC3 =>
       respostasEspecificas['jaFezUsoMedicacaoFaltaDeAr'] == 'sim';
 
+  // REGRA PARA EXIBIR QUAL DOENÇA RC9 --------------------------------------------------
+   void alterarTemDoencaMental(String? valor) {
+    respostasEspecificas['temDoencaMental'] = valor;
+    
+    if (valor != 'sim') {
+      respostasEspecificas.remove('qualDoenca');
+    }
+
+    notifyListeners();
+  }
+
+  bool get mostrarQualDoencaRC9 =>
+      respostasEspecificas['temDoencaMental'] == 'sim';
+
   // CONTROLLERS
   final TextEditingController teveAlgumDesmaioController = TextEditingController();
-
   final TextEditingController houveMelhoraRemedioController = TextEditingController();
-
   final TextEditingController fazAlgumTratamentoController = TextEditingController();
-
   final TextEditingController quantoTempoFazController = TextEditingController();
-
   final TextEditingController teveQuantasVezesController = TextEditingController();
+  final TextEditingController perdeuOsSentidosController = TextEditingController();
+  final TextEditingController tentouOuFalandoSeMatarController = TextEditingController();
 }

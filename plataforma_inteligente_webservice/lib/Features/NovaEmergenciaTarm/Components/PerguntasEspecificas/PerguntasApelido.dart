@@ -90,7 +90,7 @@ class PerguntasApelido extends StatelessWidget {
         return const PerguntasRC8();
 
       case Apelidos.rc9:
-        return const PerguntasRC9();
+        return PerguntasRC9(viewModel: viewModel,);
 
       case Apelidos.rc10:
         return const PerguntasRC10();
