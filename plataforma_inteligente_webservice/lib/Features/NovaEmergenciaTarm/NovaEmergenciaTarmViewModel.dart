@@ -210,6 +210,20 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   bool get mostrarQualDoencaRC9 =>
       respostasEspecificas['temDoencaMental'] == 'sim';
 
+  // REGRA PARA EXIBIR QUE DOR ESTÁ SENTINDO RC11 ---------------------------------------
+  void alterarSenteAlgumaDor(String? valor) {
+    respostasEspecificas['senteAlgumaDor'] = valor;
+    
+    if (valor != 'sim') {
+      respostasEspecificas.remove('queDorEstaSentindo');
+    }
+
+    notifyListeners();
+  }
+
+  bool get mostrarQueDorEstaSentindoRC11 =>
+      respostasEspecificas['senteAlgumaDor'] == 'sim';
+
   // CONTROLLERS
   final TextEditingController teveAlgumDesmaioController = TextEditingController();
   final TextEditingController houveMelhoraRemedioController = TextEditingController();
@@ -218,4 +232,6 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   final TextEditingController teveQuantasVezesController = TextEditingController();
   final TextEditingController perdeuOsSentidosController = TextEditingController();
   final TextEditingController tentouOuFalandoSeMatarController = TextEditingController();
+  final TextEditingController quantasVezesController = TextEditingController();
+  final TextEditingController queDorEstaSentindoController = TextEditingController();
 }
