@@ -1,5 +1,5 @@
 class RC18Model {
-  String? quandoComecouADor;
+  String? teveAlgumDesmaio;
   String? corDoSangue;
   String? quandoIniciouSangramento;
   String? quantosEpisodios;
@@ -9,7 +9,7 @@ class RC18Model {
   String? quantidadeEncharcaUmaToalha;
 
   RC18Model({
-    this.quandoComecouADor,
+    this.teveAlgumDesmaio,
     this.corDoSangue,
     this.quandoIniciouSangramento,
     this.quantosEpisodios,
