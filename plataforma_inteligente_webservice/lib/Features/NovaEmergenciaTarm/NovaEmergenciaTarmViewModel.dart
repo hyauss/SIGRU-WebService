@@ -336,6 +336,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   final TextEditingController doencaNoCoracaoController = TextEditingController();
   final TextEditingController dorToracicaController = TextEditingController();
   final TextEditingController estaAparecendoParteDoBebeController = TextEditingController();
+  final TextEditingController estavaDeCapaceteOuCintoController = TextEditingController();
   final TextEditingController fazAlgumTratamentoController = TextEditingController();
   final TextEditingController haQuantoTempoIngeriuController = TextEditingController();
   final TextEditingController houveMelhoraRemedioController = TextEditingController();
@@ -344,6 +345,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   final TextEditingController jaTeveAvcController = TextEditingController();
   final TextEditingController ladoCorpoDormenteController = TextEditingController();
   final TextEditingController ondeEstaAManchaController = TextEditingController();
+  final TextEditingController ossoAparecendoController = TextEditingController();
   final TextEditingController perdeuOsSentidosController = TextEditingController();
   final TextEditingController qualDoencaController = TextEditingController();
   final TextEditingController qualSubstanciaEQuantidadeController = TextEditingController();
@@ -366,6 +368,8 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   final TextEditingController sangramentoTemCoagulosController = TextEditingController();
   final TextEditingController sangramentoUltrapassaRoupasController = TextEditingController();
   final TextEditingController sentindoMaisAlgumaCoisaController = TextEditingController();
+  final TextEditingController temAlgumFerimentoController = TextEditingController();
+  final TextEditingController temAlgumaDeformidadeController = TextEditingController();
   final TextEditingController temCostumeDeBeberController = TextEditingController();
   final TextEditingController tempoDeGravidezController = TextEditingController();
   final TextEditingController tentouOuFalandoSeMatarController = TextEditingController();
