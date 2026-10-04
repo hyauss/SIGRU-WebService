@@ -323,7 +323,9 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
       respostasEspecificas['temDorAbdominal'] == 'sim';
 
   // CONTROLLERS
+  final TextEditingController alergicoAQueController = TextEditingController();
   final TextEditingController comoEEssaDorController = TextEditingController();
+  final TextEditingController comoEstaLinguaERostoController = TextEditingController();
   final TextEditingController corDoSangueController = TextEditingController();
   final TextEditingController doencaNoCoracaoController = TextEditingController();
   final TextEditingController dorToracicaController = TextEditingController();
