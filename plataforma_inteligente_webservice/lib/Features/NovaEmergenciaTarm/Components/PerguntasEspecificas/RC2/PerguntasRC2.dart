@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../NovaEmergenciaTarmViewModel.dart';
+
 import '../Components/PerguntaAlergicoAQue.dart';
 import '../Components/PerguntaTeveAlgumDesmaio.dart';
 import '../Components/PerguntaComoEstaLinguaERosto.dart';
@@ -7,8 +9,11 @@ import '../Components/PerguntaBarulhoRespirar.dart';
 import '../Components/PerguntaFazAlgumTratamento.dart';
 
 class PerguntasRC2 extends StatelessWidget {
+  final NovaEmergenciaTarmViewModel viewModel;
+
   const PerguntasRC2({
     super.key,
+    required this.viewModel,
   });
 
   @override
