@@ -336,6 +336,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   final TextEditingController corDaPeleDosTesticulosController = TextEditingController();
   final TextEditingController corDoSangueController = TextEditingController();
   final TextEditingController deQueAlturaController = TextEditingController();
+  final TextEditingController deformidadeNoToraxController = TextEditingController();
   final TextEditingController deformidadeNosBracosOuPernasController = TextEditingController();
   final TextEditingController doencaNoCoracaoController = TextEditingController();
   final TextEditingController dorToracicaController = TextEditingController();
@@ -389,6 +390,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   final TextEditingController temAlgumFerimentoController = TextEditingController();
   final TextEditingController temAlgumaDeformidadeController = TextEditingController();
   final TextEditingController temCostumeDeBeberController = TextEditingController();
+  final TextEditingController temViscerasAparecendoController = TextEditingController();
   final TextEditingController tempoDeGravidezController = TextEditingController();
   final TextEditingController tentouOuFalandoSeMatarController = TextEditingController();
   final TextEditingController teveAlgumDesmaioController = TextEditingController();
