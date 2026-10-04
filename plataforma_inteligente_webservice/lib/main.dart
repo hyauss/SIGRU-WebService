@@ -10,6 +10,8 @@ import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Sel
 
 // Views do Sistema (Login, TARM, MR e Detalhes)
 import 'package:plataforma_inteligente_webservice/Features/Login/View/LoginView.dart';
+import 'package:plataforma_inteligente_webservice/Features/EmergenciasAtivas/ActiveEmergencieView.dart';
+import 'package:plataforma_inteligente_webservice/Features/HistoricoEmergencias/HistoricoEmergencieView.dart';
 import 'package:plataforma_inteligente_webservice/Features/EmergenciasAtivas/EmergenciasMainView.dart';
 import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/NovaEmergenciaTarmView.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/SelectedEmergencyView.dart';
@@ -63,9 +65,15 @@ class MyApp extends StatelessWidget {
           '/medico_regulador_ativas': (context) => const MedicoReguladorMainView(),
 
           // 4. Compartilhados
-          '/emergencias_ativas': (context) => const EmergenciasMainView(),
-          '/historico_emergencias': (context) => const EmergenciasMainView(),
-          '/selected_emergency': (context) => const SelectedEmergencyView(),
+          '/emergencias_ativas': (context) => const ActiveEmergencieView(),
+          '/historico_emergencias': (context) => const HistoricoEmergencieView(),
+          '/selected_emergency': (context) {
+            final id = ModalRoute.of(context)?.settings.arguments as String?;
+            if (id == null) {
+              return const SelectedEmergencyView(id: '1');
+            }
+            return SelectedEmergencyView(id: id);
+          },
         },
       ),
     );

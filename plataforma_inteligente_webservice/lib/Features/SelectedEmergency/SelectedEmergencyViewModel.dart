@@ -1,20 +1,35 @@
 import 'package:flutter/material.dart';
-import 'SelectedEmergencyService.dart';
+import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/Models/NovaEmergenciaModel.dart';
+import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/SelectedEmergencyService.dart';
 
 class SelectedEmergencyViewModel extends ChangeNotifier {
-  final SelectedEmergencyService service;
+  final SelectedEmergencyService selectedEmergencyService;
+  bool isLoading = false;
+  String? error;
+  NovaEmergenciaModel? occurrence;
 
-  bool _isLoading = false;
-  bool get isLoading => _isLoading;
+  SelectedEmergencyViewModel(this.selectedEmergencyService,);
 
-  SelectedEmergencyViewModel(this.service);
-
-  void loadEmergencyDetails(String id) {
-    _isLoading = true;
+  Future<void> getEmergencyById(id) async {
+    isLoading = true;
+    error = null;
     notifyListeners();
 
-    // Lógica para carregar detalhes da emergência
-    _isLoading = false;
-    notifyListeners();
+    try {
+      final response = await selectedEmergencyService.getEmergencyById(id);
+      occurrence = response;
+    } catch (e) {
+      error = e.toString();
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+
+    String loadingValue<T>(
+    T? value,
+    String Function(T value) formatter,
+  ) {
+    return value == null ? 'Carregando...' : formatter(value);
   }
 }
