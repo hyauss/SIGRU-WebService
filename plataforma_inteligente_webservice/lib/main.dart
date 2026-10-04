@@ -8,6 +8,7 @@ import 'package:plataforma_inteligente_webservice/Features/Login/Service/TokenSe
 import 'package:plataforma_inteligente_webservice/Features/Login/View/LoginView.dart';
 import 'package:plataforma_inteligente_webservice/Features/Login/ViewModel/LoginViewModel.dart';
 import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/NovaEmergenciaTarmView.dart';
+import 'package:plataforma_inteligente_webservice/Features/PainelPrincipal/PainelPrincipalView.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/SelectedEmergencyService.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/SelectedEmergencyView.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/SelectedEmergencyViewModel.dart';
@@ -45,10 +46,11 @@ class MyApp extends StatelessWidget {
         ),
         
         // Define qual tela abre assim que o app inicia:
-        initialRoute: '/historico_emergencias',
+        initialRoute: '/painel_principal',
 
         routes: {
           '/': (context) => const LoginView(),
+          '/painel_principal': (context) => const PainelPrincipalView(),
           '/emergencias_ativas': (context) => const ActiveEmergencieView(),
           '/historico_emergencias': (context) => const HistoricoEmergencieView(),
           '/selected_emergency': (context) {
