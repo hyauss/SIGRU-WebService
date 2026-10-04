@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
 
+import '../../../NovaEmergenciaTarmViewModel.dart';
+
 import '../Components/PerguntaQuandoComecouDor.dart';
 import '../Components/PerguntaFezesVomitoComSangue.dart';
 import '../Components/PerguntaEstaComFebre.dart';
 
 class PerguntasRP2 extends StatelessWidget {
+  final NovaEmergenciaTarmViewModel viewModel;
+
   const PerguntasRP2({
     super.key,
+    required this.viewModel,
   });
 
   @override
@@ -19,11 +24,35 @@ class PerguntasRP2 extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PerguntaQuandoComecouDor(),
+            PerguntaQuandoComecouDor(
+              controller: viewModel.quandoComecouADorController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'quandoComecouADor',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaFezesVomitoComSangue(),
+            PerguntaFezesVomitoComSangue(
+              value: viewModel.obterRespostaEspecifica('fezesOuVomitoComSangue'),
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'fezesOuVomitoComSangue',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaEstaComFebre(),
+            PerguntaEstaComFebre(
+              value: viewModel.obterRespostaEspecifica('estaComFebre'),
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'estaComFebre',
+                  valor,
+                );
+              },
+            ),
           ],
         ),
       ],
