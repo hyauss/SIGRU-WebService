@@ -345,6 +345,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   final TextEditingController jaTeveADorAntesController = TextEditingController();
   final TextEditingController jaTeveAvcController = TextEditingController();
   final TextEditingController ladoCorpoDormenteController = TextEditingController();
+  final TextEditingController mergulhouDeCabecaController = TextEditingController();
   final TextEditingController ondeEstaAManchaController = TextEditingController();
   final TextEditingController ossoAparecendoController = TextEditingController();
   final TextEditingController perdeuOsSentidosController = TextEditingController();

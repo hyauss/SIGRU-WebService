@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../NovaEmergenciaTarmViewModel.dart';
+
 import '../Components/PerguntaMergulhoComCabeca.dart';
 import '../Components/PerguntaHouveTrauma.dart';
 import '../Components/PerguntaPerdeuSentidos.dart';
@@ -8,8 +10,11 @@ import '../Components/PerguntaEspumaNaBoca.dart';
 import '../Components/PerguntaEspumaNoNariz.dart';
 
 class PerguntasRT1 extends StatelessWidget {
+  final NovaEmergenciaTarmViewModel viewModel;
+
   const PerguntasRT1({
     super.key,
+    required this.viewModel,
   });
 
   @override
@@ -22,20 +27,60 @@ class PerguntasRT1 extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PerguntaMergulhoComCabeca(),
+            PerguntaMergulhoComCabeca(
+              controller: viewModel.mergulhouDeCabecaController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'mergulhouDeCabeca',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaHouveTrauma(),
+            PerguntaHouveTrauma(
+              controller: viewModel.houveTraumaController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'houveTrauma',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaPerdeuSentidos(),
+            PerguntaPerdeuSentidos(
+              controller: viewModel.perdeuOsSentidosController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'perdeuOsSentidos',
+                  valor,
+                );
+              },
+            ),
           ],
         ),
 
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PerguntaEspumaNaBoca(),
+            PerguntaEspumaNaBoca(
+              value: viewModel.obterRespostaEspecifica('espumaNaBoca'),
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'espumaNaBoca',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaEspumaNoNariz(),
+            PerguntaEspumaNoNariz(
+              value: viewModel.obterRespostaEspecifica('espumaNoNariz'),
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'espumaNoNariz',
+                  valor,
+                );
+              },
+            ),
           ],
         ),
       ],
