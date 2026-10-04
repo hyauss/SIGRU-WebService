@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../NovaEmergenciaTarmViewModel.dart';
+
 import '../Components/PerguntaQuandoComecouDor.dart';
 import '../Components/PerguntaComoEstaUrina.dart';
 import '../Components/PerguntaDorDeBarriga.dart';
@@ -9,8 +11,11 @@ import '../Components/PerguntaComoEstaMovESensBracos.dart';
 import '../Components/PerguntaComoEstaMovESensPernas.dart';
 
 class PerguntasRC15 extends StatelessWidget {
+  final NovaEmergenciaTarmViewModel viewModel;
+
   const PerguntasRC15({
     super.key,
+    required this.viewModel,
   });
 
   @override
@@ -23,22 +28,70 @@ class PerguntasRC15 extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PerguntaQuandoComecouDor(),
+            PerguntaQuandoComecouDor(
+              controller: viewModel.quandoComecouADorController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'quandoComecouADor',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaComoEstaUrina(),
+            PerguntaComoEstaUrina(
+              controller: viewModel.comoEstaUrinaController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'comoEstaUrina',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaDorDeBarriga(),
+            PerguntaDorDeBarriga(
+              value: viewModel.obterRespostaEspecifica('dorDeBarriga'),
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'dorDeBarriga',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaHouveTraumaLocal(),
+            PerguntaHouveTraumaLocal(
+              value: viewModel.obterRespostaEspecifica('houveTraumaLocal'),
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'houveTraumaLocal',
+                  valor,
+                );
+              },
+            ),
           ],
         ),
 
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PerguntaComoEstaMovESensBracos(),
+            PerguntaComoEstaMovESensBracos(
+              controller: viewModel.comoEstaMovimentoESensibilidadeBracosController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'comoEstaMovimentoESensibilidadeBracos',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaComoEstaMovESensPernas(),
+            PerguntaComoEstaMovESensPernas(
+              controller: viewModel.comoEstaMovimentoESensibilidadePernasController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'comoEstaMovimentoESensibilidadePernas',
+                  valor,
+                );
+              },
+            ),
           ],
         ),
       ],
