@@ -331,13 +331,16 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   final TextEditingController comoEstaMovimentoESensibilidadePernasController = TextEditingController();
   final TextEditingController comoEstaUrinaController = TextEditingController();
   final TextEditingController comoOcorreuController = TextEditingController();
+  final TextEditingController consegueDeambularController = TextEditingController();
   final TextEditingController corDaPeleDosTesticulosController = TextEditingController();
   final TextEditingController corDoSangueController = TextEditingController();
+  final TextEditingController deQueAlturaController = TextEditingController();
   final TextEditingController deformidadeNosBracosOuPernasController = TextEditingController();
   final TextEditingController doencaNoCoracaoController = TextEditingController();
   final TextEditingController dorToracicaController = TextEditingController();
   final TextEditingController emQualParteDoCorpoController = TextEditingController();
   final TextEditingController estaAparecendoParteDoBebeController = TextEditingController();
+  final TextEditingController estaEmViaPublicaController = TextEditingController();
   final TextEditingController estavaDeCapaceteOuCintoController = TextEditingController();
   final TextEditingController fazAlgumTratamentoController = TextEditingController();
   final TextEditingController haFogoOuFumacaController = TextEditingController();
@@ -358,6 +361,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   final TextEditingController quandoComecouController = TextEditingController();
   final TextEditingController quandoComecouADorController = TextEditingController();
   final TextEditingController quandoComecouFaltaDeArController = TextEditingController();
+  final TextEditingController quandoFoiAQuedaController = TextEditingController();
   final TextEditingController quandoFoiOEpisodioController = TextEditingController();
   final TextEditingController quandoIniciouSangramentoController = TextEditingController();
   final TextEditingController quantasCesareasPreviasController = TextEditingController();
