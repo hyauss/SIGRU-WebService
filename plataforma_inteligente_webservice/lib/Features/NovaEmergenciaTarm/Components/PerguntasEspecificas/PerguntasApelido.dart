@@ -66,40 +66,40 @@ class PerguntasApelido extends StatelessWidget {
 
     switch (apelido) {
       case Apelidos.rc1:
-        return const PerguntasRC1();
+        return PerguntasRC1(viewModel: viewModel);
 
       case Apelidos.rc2:
-        return const PerguntasRC2();
+        return PerguntasRC2(viewModel: viewModel);
 
       case Apelidos.rc3:
         return PerguntasRC3(viewModel: viewModel,);
 
       case Apelidos.rc4:
-        return const PerguntasRC4();
+        return PerguntasRC4(viewModel: viewModel);
 
       case Apelidos.rc5:
-        return const PerguntasRC5();
+        return PerguntasRC5(viewModel: viewModel);
 
       case Apelidos.rc6:
-        return const PerguntasRC6();
+        return PerguntasRC6(viewModel: viewModel);
 
       case Apelidos.rc7:
         return PerguntasRC7(viewModel: viewModel,);
 
       case Apelidos.rc8:
-        return const PerguntasRC8();
+        return PerguntasRC8(viewModel: viewModel);
 
       case Apelidos.rc9:
         return PerguntasRC9(viewModel: viewModel,);
 
       case Apelidos.rc10:
-        return const PerguntasRC10();
+        return PerguntasRC10(viewModel: viewModel);
 
       case Apelidos.rc11:
         return PerguntasRC11(viewModel: viewModel);
 
       case Apelidos.rc12:
-        return const PerguntasRC12();
+        return PerguntasRC12(viewModel: viewModel);
 
       case Apelidos.rc13:
         return PerguntasRC13(viewModel: viewModel);
@@ -108,13 +108,13 @@ class PerguntasApelido extends StatelessWidget {
         return PerguntasRC14(viewModel: viewModel);
 
       case Apelidos.rc15:
-        return const PerguntasRC15();
+        return PerguntasRC15(viewModel: viewModel);
 
       case Apelidos.rc16:
-        return const PerguntasRC16();
+        return PerguntasRC16(viewModel: viewModel);
 
       case Apelidos.rc17:
-        return const PerguntasRC17();
+        return PerguntasRC17(viewModel: viewModel);
 
       case Apelidos.rc18:
         return PerguntasRC18(viewModel: viewModel);
@@ -123,22 +123,22 @@ class PerguntasApelido extends StatelessWidget {
         return PerguntasRC19(viewModel: viewModel);
 
       case Apelidos.rc20:
-        return const PerguntasRC20();
+        return PerguntasRC20(viewModel: viewModel);
 
       case Apelidos.rc21:
-        return const PerguntasRC21();
+        return PerguntasRC21(viewModel: viewModel);
 
       case Apelidos.rc22:
         return PerguntasRC22(viewModel: viewModel);
       
       case Apelidos.rc23:
-        return const PerguntasRC23();
+        return PerguntasRC23(viewModel: viewModel);
 
       case Apelidos.rc24:
-        return const PerguntasRC24();
+        return PerguntasRC24(viewModel: viewModel);
 
       case Apelidos.rc25:
-        return const PerguntasRC25();
+        return PerguntasRC25(viewModel: viewModel);
 
       case Apelidos.rm7:
         return _semPerguntas('(RM7) PCR');
@@ -156,40 +156,40 @@ class PerguntasApelido extends StatelessWidget {
         return PerguntasRO2(viewModel: viewModel);
 
       case Apelidos.rp1:
-        return const PerguntasRP1();
+        return PerguntasRP1(viewModel: viewModel);
 
       case Apelidos.rp2:
-        return const PerguntasRP2();
+        return PerguntasRP2(viewModel: viewModel);
 
       case Apelidos.rt1:
-        return const PerguntasRT1();
+        return PerguntasRT1(viewModel: viewModel);
 
       case Apelidos.rt2:
-        return const PerguntasRT2();
+        return PerguntasRT2(viewModel: viewModel);
 
       case Apelidos.rt3:
-        return const PerguntasRT3();
+        return PerguntasRT3(viewModel: viewModel);
 
       case Apelidos.rt4:
-        return const PerguntasRT4();
+        return PerguntasRT4(viewModel: viewModel);
 
       case Apelidos.rt5:
         return PerguntasRT5(viewModel: viewModel);
 
       case Apelidos.rt6:
-        return const PerguntasRT6();
+        return PerguntasRT6(viewModel: viewModel);
 
       case Apelidos.rt7:
-        return const PerguntasRT7();
+        return PerguntasRT7(viewModel: viewModel);
 
       case Apelidos.rt8:
-        return const PerguntasRT8();
+        return PerguntasRT8(viewModel: viewModel);
 
       case Apelidos.rt9:
-        return const PerguntasRT9();
+        return PerguntasRT9(viewModel: viewModel);
 
       case Apelidos.rt10:
-        return const PerguntasRT10();
+        return PerguntasRT10(viewModel: viewModel);
     }
   }
 
