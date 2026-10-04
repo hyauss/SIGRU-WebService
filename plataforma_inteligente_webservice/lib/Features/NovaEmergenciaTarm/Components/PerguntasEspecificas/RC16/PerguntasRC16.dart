@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
 
+import '../../../NovaEmergenciaTarmViewModel.dart';
+
 import '../Components/PerguntaQuandoComecouDor.dart';
 import '../Components/PerguntaCorPeleTesticulos.dart';
 import '../Components/PerguntaTemColica.dart';
 
 class PerguntasRC16 extends StatelessWidget {
+  final NovaEmergenciaTarmViewModel viewModel;
+
   const PerguntasRC16({
     super.key,
+    required this.viewModel,
   });
 
   @override
@@ -19,11 +24,35 @@ class PerguntasRC16 extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PerguntaQuandoComecouDor(),
+            PerguntaQuandoComecouDor(
+              controller: viewModel.quandoComecouADorController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'quandoComecouADor',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaCorPeleTesticulos(),
+            PerguntaCorPeleTesticulos(
+              controller: viewModel.corDaPeleDosTesticulosController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'corDaPeleDosTesticulos',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaTemColica(),
+            PerguntaTemColica(
+              value: viewModel.obterRespostaEspecifica('temColica'),
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'temColica',
+                  valor,
+                );
+              },
+            ),
           ],
         ),
       ],
