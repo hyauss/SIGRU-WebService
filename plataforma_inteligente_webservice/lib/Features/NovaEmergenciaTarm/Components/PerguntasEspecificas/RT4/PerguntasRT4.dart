@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../NovaEmergenciaTarmViewModel.dart';
+
 import '../Components/PerguntaQuandoFoiEpisodio.dart';
 import '../Components/PerguntaEmQualParteCorpo.dart';
 import '../Components/PerguntaPerdeuSentidos.dart';
@@ -8,8 +10,11 @@ import '../Components/PerguntaConvulsionou.dart';
 import '../Components/PerguntaOrientadoConfuso.dart';
 
 class PerguntasRT4 extends StatelessWidget {
+  final NovaEmergenciaTarmViewModel viewModel;
+
   const PerguntasRT4({
     super.key,
+    required this.viewModel,
   });
 
   @override
@@ -22,20 +27,60 @@ class PerguntasRT4 extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PerguntaQuandoFoiEpisodio(),
+            PerguntaQuandoFoiEpisodio(
+              controller: viewModel.quandoFoiOEpisodioController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'quandoFoiOEpisodio',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaEmQualParteCorpo(),
+            PerguntaEmQualParteCorpo(
+              controller: viewModel.emQualParteDoCorpoController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'emQualParteDoCorpo',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaPerdeuSentidos(),
+            PerguntaPerdeuSentidos(
+              controller: viewModel.perdeuOsSentidosController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'perdeuOsSentidos',
+                  valor,
+                );
+              },
+            ),
           ],
         ),
 
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PerguntaConvulsionou(),
+            PerguntaConvulsionou(
+              value: viewModel.obterRespostaEspecifica('convulsionou'),
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'convulsionou',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaOrientadoConfuso(),
+            PerguntaOrientadoConfuso(
+              value: viewModel.obterRespostaEspecifica('orientadoOuConfuso'),
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'orientadoOuConfuso',
+                  valor,
+                );
+              },
+            ),
           ],
         ),
       ],
