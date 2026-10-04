@@ -342,12 +342,16 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   final TextEditingController estaAparecendoParteDoBebeController = TextEditingController();
   final TextEditingController estaEmViaPublicaController = TextEditingController();
   final TextEditingController estavaDeCapaceteOuCintoController = TextEditingController();
+  final TextEditingController estavaEmAmbienteFechadoOuInalouFumacaController = TextEditingController();
   final TextEditingController fazAlgumTratamentoController = TextEditingController();
+  final TextEditingController foiQueimadoPeloQueController = TextEditingController();
+  final TextEditingController formouBolhasController = TextEditingController();
   final TextEditingController haFogoOuFumacaController = TextEditingController();
   final TextEditingController haQuantoTempoIngeriuController = TextEditingController();
   final TextEditingController haRiscoDeDesabamentoController = TextEditingController();
   final TextEditingController haVazamentoDeAlgumaCoisaController = TextEditingController();
   final TextEditingController houveMelhoraRemedioController = TextEditingController();
+  final TextEditingController houveQuedaController = TextEditingController();
   final TextEditingController houveTraumaController = TextEditingController();
   final TextEditingController jaTeveADorAntesController = TextEditingController();
   final TextEditingController jaTeveAvcController = TextEditingController();
@@ -376,6 +380,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   final TextEditingController quantosEpisodiosController = TextEditingController();
   final TextEditingController quantosPartosAnterioresController = TextEditingController();
   final TextEditingController queDorEstaSentindoController = TextEditingController();
+  final TextEditingController queimaduraOndeController = TextEditingController();
   final TextEditingController redeEletricaEstaAfetadaController = TextEditingController();
   final TextEditingController sangramentoTemCoagulosController = TextEditingController();
   final TextEditingController sangramentoUltrapassaRoupasController = TextEditingController();
