@@ -66,7 +66,7 @@ class PerguntasRC13 extends StatelessWidget {
               value: viewModel.obterRespostaEspecifica('estaGestante',),
               onChanged: viewModel.alterarEstaGestante,
             ),
-            if (viewModel.mostrarEstaGestante) ...[
+            if (viewModel.mostrarTempoDeGravidez) ...[
               const SizedBox(width: columnGap),
               PerguntaQualTempoGravidez(
                 controller: viewModel.tempoDeGravidezController,
