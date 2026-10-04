@@ -154,7 +154,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  // REGRA PARA EXIBIR PERGUNTA DE TOMANDO OS REMÉDIOS RC7 ------------------------------
+  // REGRA PARA EXIBIR PERGUNTA DE TOMANDO OS REMÉDIOS
   void alterarEEpileptico(String? valor){
     respostasEspecificas['epileptico'] = valor;
 
@@ -168,7 +168,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   bool get mostrarEstaTomandoOsRemedios =>
       respostasEspecificas['epileptico'] == 'sim';
 
-  // REGRA PARA EXIBIR BATEU CABEÇA ANTES OU DEPOIS DA CONVULSÃO ------------------------
+  // REGRA PARA EXIBIR BATEU CABEÇA ANTES OU DEPOIS DA CONVULSÃO
   void alterarBateuACabeca(String? valor) {
     respostasEspecificas['bateuACabeca'] = valor;
 
@@ -182,7 +182,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   bool get mostrarBateuAntesOuDepoisDaConvulsao =>
       respostasEspecificas['bateuACabeca'] == 'sim';
 
-  // REGRA PARA EXIBIR HOUVE MELHORA COM REMÉDIO RC3 ------------------------------------
+  // REGRA PARA EXIBIR HOUVE MELHORA COM REMÉDIO DE FALTA DE AR
   void alterarUsoMedicacaoFaltaDeAr(String? valor) {
     respostasEspecificas['jaFezUsoMedicacaoFaltaDeAr'] = valor;
     
@@ -196,7 +196,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   bool get mostrarHouveMelhoraRemedio =>
       respostasEspecificas['jaFezUsoMedicacaoFaltaDeAr'] == 'sim';
 
-  // REGRA PARA EXIBIR QUAL DOENÇA RC9 --------------------------------------------------
+  // REGRA PARA EXIBIR QUAL DOENÇA MENTAL
    void alterarTemDoencaMental(String? valor) {
     respostasEspecificas['temDoencaMental'] = valor;
     
@@ -210,7 +210,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   bool get mostrarQualDoenca =>
       respostasEspecificas['temDoencaMental'] == 'sim';
 
-  // REGRA PARA EXIBIR QUE DOR ESTÁ SENTINDO RC11 ---------------------------------------
+  // REGRA PARA EXIBIR QUE DOR ESTÁ SENTINDO
   void alterarSenteAlgumaDor(String? valor) {
     respostasEspecificas['senteAlgumaDor'] = valor;
     
@@ -224,7 +224,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   bool get mostrarQueDorEstaSentindo =>
       respostasEspecificas['senteAlgumaDor'] == 'sim';
 
-  // REGRA PARA EXIBIR QUAL TEMPO DE GRAVIDEZ RC13
+  // REGRA PARA EXIBIR QUAL TEMPO DE GRAVIDEZ
   void alterarEstaGestante(String? valor) {
     respostasEspecificas['estaGestante'] = valor;
     
@@ -235,20 +235,127 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  bool get mostrarEstaGestante =>
+  bool get mostrarTempoDeGravidez =>
       respostasEspecificas['estaGestante'] == 'sim';
 
+  // REGRA PARA EXIBIR ONDE ESTÁ A MANCHA
+  void alterarManchaVermelhaCorpo(String? valor) {
+    respostasEspecificas['manchaVermelhaNoCorpo'] = valor;
+    
+    if (valor != 'sim') {
+      respostasEspecificas.remove('ondeEstaAMancha');
+    }
+
+    notifyListeners();
+  }
+
+  bool get mostrarOndeEstaAMancha =>
+      respostasEspecificas['manchaVermelhaNoCorpo'] == 'sim';
+
+  // REGRA PARA EXIBIR QUANTAS CONTRAÇÕES A CADA 10 MINUTOS
+  void alterarEstaComContracao(String? valor) {
+    respostasEspecificas['estaComContracao'] = valor;
+    
+    if (valor != 'sim') {
+      respostasEspecificas.remove('quantasContracoes10Min');
+    }
+
+    notifyListeners();
+  }
+
+  bool get mostrarQuantasContracoes10Min =>
+      respostasEspecificas['estaComContracao'] == 'sim';
+
+  // REGRA PARA EXIBIR A QUANTIDADE ENCHARCA UMA TOALHA
+  void alterarFezesOuVomitoComSangue(String? valor) {
+    respostasEspecificas['fezesOuVomitoComSangue'] = valor;
+    
+    if (valor != 'sim') {
+      respostasEspecificas.remove('quantidadeEncharcaUmaToalha');
+    }
+
+    notifyListeners();
+  }
+
+  bool get mostrarQuantidadeEncharcaUmaToalha =>
+      respostasEspecificas['fezesOuVomitoComSangue'] == 'sim';
+
+  // REGRA PARA EXIBIR QUANTO TEMPO SEM USO DE ALCOOL
+  void alterarUsouAlcool(String? valor) {
+    respostasEspecificas['usouAlcool'] = valor;
+    
+    if (valor != 'sim') {
+      respostasEspecificas.remove('quantoTempoSemAlcool');
+    }
+
+    notifyListeners();
+  }
+
+  bool get mostrarQuantoTempoSemAlcool =>
+      respostasEspecificas['usouAlcool'] == 'sim';
+  
+  // REGRA PARA EXIBIR QUANTO TEMPO SEM USO DE DROGAS
+  void alterarUsouDrogas(String? valor) {
+    respostasEspecificas['usouDrogas'] = valor;
+    
+    if (valor != 'sim') {
+      respostasEspecificas.remove('quantoTempoSemDrogas');
+    }
+
+    notifyListeners();
+  }
+
+  bool get mostrarQuantoTempoSemDrogas =>
+      respostasEspecificas['usouDrogas'] == 'sim';
+
+  // REGRA PARA EXIBIR COMO É ESSA DOR
+  void alterarTemDorAbdominal(String? valor) {
+    respostasEspecificas['temDorAbdominal'] = valor;
+    
+    if (valor != 'sim') {
+      respostasEspecificas.remove('comoEEssaDor');
+    }
+
+    notifyListeners();
+  }
+
+  bool get mostrarComoEEssaDor =>
+      respostasEspecificas['temDorAbdominal'] == 'sim';
+
   // CONTROLLERS
+  final TextEditingController comoEEssaDorController = TextEditingController();
+  final TextEditingController corDoSangueController = TextEditingController();
+  final TextEditingController doencaNoCoracaoController = TextEditingController();
+  final TextEditingController dorToracicaController = TextEditingController();
+  final TextEditingController estaAparecendoParteDoBebeController = TextEditingController();
   final TextEditingController fazAlgumTratamentoController = TextEditingController();
+  final TextEditingController haQuantoTempoIngeriuController = TextEditingController();
   final TextEditingController houveMelhoraRemedioController = TextEditingController();
   final TextEditingController houveTraumaController = TextEditingController();
+  final TextEditingController ondeEstaAManchaController = TextEditingController();
   final TextEditingController perdeuOsSentidosController = TextEditingController();
+  final TextEditingController qualDoencaController = TextEditingController();
+  final TextEditingController qualSubstanciaEQuantidadeController = TextEditingController();
   final TextEditingController quandoComecouADorController = TextEditingController();
+  final TextEditingController quandoIniciouSangramentoController = TextEditingController();
+  final TextEditingController quantasCesareasPreviasController = TextEditingController();
+  final TextEditingController quantasContracoes10MinController = TextEditingController();
+  final TextEditingController quantasGestacoesAnterioresController = TextEditingController();
   final TextEditingController quantasVezesController = TextEditingController();
+  final TextEditingController quantidadeEncharcaUmaToalhaController = TextEditingController();
   final TextEditingController quantoTempoFazController = TextEditingController();
+  final TextEditingController quantoTempoSemAlcoolController = TextEditingController();
+  final TextEditingController quantoTempoSemDrogasController = TextEditingController();
+  final TextEditingController quantosAbortosAnterioresController = TextEditingController();
+  final TextEditingController quantosEpisodiosController = TextEditingController();
+  final TextEditingController quantosPartosAnterioresController = TextEditingController();
   final TextEditingController queDorEstaSentindoController = TextEditingController();
+  final TextEditingController sangramentoTemCoagulosController = TextEditingController();
+  final TextEditingController sangramentoUltrapassaRoupasController = TextEditingController();
+  final TextEditingController temCostumeDeBeberController = TextEditingController();
   final TextEditingController tempoDeGravidezController = TextEditingController();
   final TextEditingController tentouOuFalandoSeMatarController = TextEditingController();
   final TextEditingController teveAlgumDesmaioController = TextEditingController();
   final TextEditingController teveQuantasVezesController = TextEditingController();
+  final TextEditingController teveSangramentosAnterioresController = TextEditingController();
 }

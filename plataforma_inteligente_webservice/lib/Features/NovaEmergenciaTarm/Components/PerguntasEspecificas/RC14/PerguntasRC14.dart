@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../NovaEmergenciaTarmViewModel.dart';
+
 import '../Components/PerguntaQuandoComecouDor.dart';
 import '../Components/PerguntaConsegueMexerCabeca.dart';
 import '../Components/PerguntaDorDeCabeca.dart';
@@ -10,8 +12,11 @@ import '../Components/PerguntaManchaVermelhaCorpo.dart';
 import '../Components/PerguntaOndeEstaMancha.dart';
 
 class PerguntasRC14 extends StatelessWidget {
+  final NovaEmergenciaTarmViewModel viewModel;
+
   const PerguntasRC14({
     super.key,
+    required this.viewModel,
   });
 
   @override
@@ -24,24 +29,77 @@ class PerguntasRC14 extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PerguntaQuandoComecouDor(),
+            PerguntaQuandoComecouDor(
+              controller: viewModel.quandoComecouADorController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'quandoComecouADor',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaConsegueMexerCabeca(),
+            PerguntaConsegueMexerCabeca(
+              value: viewModel.obterRespostaEspecifica('consegueMexerACabeca'),
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'consegueMexerACabeca',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaDorDeCabeca(),
+            PerguntaDorDeCabeca(
+              value: viewModel.obterRespostaEspecifica('dorDeCabeca'),
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'dorDeCabeca',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaLuzIncomoda(),
+            PerguntaLuzIncomoda(
+              value: viewModel.obterRespostaEspecifica('luzIncomoda'),
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'luzIncomoda',
+                  valor,
+                );
+              },
+            ),
           ],
         ),
 
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PerguntaTevePancadaPescoco(),
+            PerguntaTevePancadaPescoco(
+              value: viewModel.obterRespostaEspecifica('tevePancadaNoPescoco'),
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'tevePancadaNoPescoco',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaManchaVermelhaCorpo(),
-            const SizedBox(width: columnGap),
-            PerguntaOndeEstaMancha(),
+            PerguntaManchaVermelhaCorpo(
+              value: viewModel.obterRespostaEspecifica('manchaVermelhaNoCorpo',),
+              onChanged: viewModel.alterarManchaVermelhaCorpo,
+            ),
+            if (viewModel.mostrarOndeEstaAMancha) ...[
+              const SizedBox(width: columnGap),
+              PerguntaOndeEstaMancha(
+                controller: viewModel.ondeEstaAManchaController,
+                onChanged: (valor) {
+                  viewModel.alterarRespostaEspecifica(
+                    'ondeEstaAMancha',
+                    valor,
+                  );
+                },
+              ),
+            ],
           ],
         ),
       ],

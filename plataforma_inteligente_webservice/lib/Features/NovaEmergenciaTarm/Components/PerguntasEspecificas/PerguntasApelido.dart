@@ -105,7 +105,7 @@ class PerguntasApelido extends StatelessWidget {
         return PerguntasRC13(viewModel: viewModel);
 
       case Apelidos.rc14:
-        return const PerguntasRC14();
+        return PerguntasRC14(viewModel: viewModel);
 
       case Apelidos.rc15:
         return const PerguntasRC15();
@@ -117,10 +117,10 @@ class PerguntasApelido extends StatelessWidget {
         return const PerguntasRC17();
 
       case Apelidos.rc18:
-        return const PerguntasRC18();
+        return PerguntasRC18(viewModel: viewModel);
 
       case Apelidos.rc19:
-        return const PerguntasRC19();
+        return PerguntasRC19(viewModel: viewModel);
 
       case Apelidos.rc20:
         return const PerguntasRC20();
@@ -129,7 +129,7 @@ class PerguntasApelido extends StatelessWidget {
         return const PerguntasRC21();
 
       case Apelidos.rc22:
-        return const PerguntasRC22();
+        return PerguntasRC22(viewModel: viewModel);
       
       case Apelidos.rc23:
         return const PerguntasRC23();
@@ -150,10 +150,10 @@ class PerguntasApelido extends StatelessWidget {
         return _semPerguntas('(RM9) Maus tratos');
 
       case Apelidos.ro1:
-        return const PerguntasRO1();
+        return PerguntasRO1(viewModel: viewModel);
 
       case Apelidos.ro2:
-        return const PerguntasRO2();
+        return PerguntasRO2(viewModel: viewModel);
 
       case Apelidos.rp1:
         return const PerguntasRP1();
@@ -174,7 +174,7 @@ class PerguntasApelido extends StatelessWidget {
         return const PerguntasRT4();
 
       case Apelidos.rt5:
-        return const PerguntasRT5();
+        return PerguntasRT5(viewModel: viewModel);
 
       case Apelidos.rt6:
         return const PerguntasRT6();
