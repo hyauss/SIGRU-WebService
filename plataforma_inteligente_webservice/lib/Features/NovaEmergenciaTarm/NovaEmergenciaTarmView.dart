@@ -4,6 +4,7 @@ import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Color/
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Header/SigruHeader.dart';
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Text/TextDesignSystem.dart';
 import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/NovaEmergenciaTarmViewModel.dart';
+import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Buttons/ActionFormButton.dart';
 
 import 'Components/DadosOcorrenciaSection.dart';
 import 'Components/DadosPacienteSection.dart';
@@ -106,16 +107,30 @@ class _NovaEmergenciaTarmViewState
                                 AnimatedBuilder(
                                   animation: viewModel,
                                   builder: (context, _) {
-                                    return PrimaryButton(
-                                      label: viewModel.isSalvando
-                                          ? 'Salvando...'
-                                          : 'Salvar ocorrência',
-                                      icon: viewModel.isSalvando
-                                          ? Icons.hourglass_top
-                                          : Icons.save,
-                                      onPressed: viewModel.isSalvando
-                                          ? () {}
-                                          : () => viewModel.salvarEmergencia(context),
+                                    return Row(
+                                      children: [
+                                        ActionFormButton(
+                                          label: viewModel.isSalvando
+                                              ? 'Registrando...'
+                                              : 'Registrar',
+                                          backgroundColor: const Color(0xFF354A9F),
+                                          foregroundColor: Colors.white,
+                                          onPressed: viewModel.isSalvando
+                                              ? null
+                                              : () => viewModel.salvarEmergencia(context),
+                                        ),
+
+                                        const SizedBox(width: 60),
+
+                                        ActionFormButton(
+                                          label: 'Cancelar',
+                                          backgroundColor: const Color(0xFFFF9D2E),
+                                          foregroundColor: Colors.black,
+                                          onPressed: () {
+                                            Navigator.pop(context);
+                                          },
+                                        ),
+                                      ],
                                     );
                                   },
                                 ),
