@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../NovaEmergenciaTarmViewModel.dart';
+
 import '../Components/PerguntaAgressivoComOutros.dart';
 import '../Components/PerguntaPerdeuSentidos.dart';
 import '../Components/PerguntaOrientadoConfuso.dart';
@@ -15,8 +17,11 @@ import '../Components/PerguntaTemDoencaMental.dart';
 import '../Components/PerguntaQualDoenca.dart';
 
 class PerguntasRC9 extends StatelessWidget {
+  final NovaEmergenciaTarmViewModel viewModel;
+
   const PerguntasRC9({
     super.key,
+    required this.viewModel,
   });
 
   @override
@@ -29,37 +34,122 @@ class PerguntasRC9 extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PerguntaAgressivoComOutros(),
+            PerguntaAgressivoComOutros(
+              value: viewModel.obterRespostaEspecifica('agressivoComOutros'),
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'agressivoComOutros',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaPerdeuSentidos(),
+            PerguntaPerdeuSentidos(
+              controller: viewModel.perdeuOsSentidosController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'perdeuOsSentidos',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaOrientadoConfuso(),
+            PerguntaOrientadoConfuso(
+              value: viewModel.obterRespostaEspecifica('orientadoOuConfuso'),
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'orientadoOuConfuso',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaAgressivoComSi(),
+            PerguntaAgressivoComSi(
+              value: viewModel.obterRespostaEspecifica('agressivoComSi'),
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'agressivoComSi',
+                  valor,
+                );
+              },
+            ),
           ],
         ),
 
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PerguntaTentouOuFalandoSeMatar(),
+            PerguntaTentouOuFalandoSeMatar(
+              controller: viewModel.tentouOuFalandoSeMatarController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'tentouOuFalandoSeMatar',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaEstaAgitadoInquieto(),
+            PerguntaEstaAgitadoInquieto(
+              value: viewModel.obterRespostaEspecifica('agitadoOuInquieto'),
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'agitadoOuInquieto',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaEstaAlimentado(),
+            PerguntaEstaAlimentado(
+              value: viewModel.obterRespostaEspecifica('estaSeAlimentando'),
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'estaSeAlimentando',
+                  valor,
+                );
+              },
+            ),
           ],
         ),
 
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PerguntaUsouAlcool(),
+            PerguntaUsouAlcool(
+              value: viewModel.obterRespostaEspecifica('usouAlcool'),
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'usouAlcool',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaUsouDrogas(),
+            PerguntaUsouDrogas(
+              value: viewModel.obterRespostaEspecifica('usouDrogas'),
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'usouDrogas',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaTemDoencaMental(),
-            const SizedBox(width: columnGap),
-            PerguntaQualDoenca(),
+            PerguntaTemDoencaMental(
+              value: viewModel.obterRespostaEspecifica('temDoencaMental'),
+              onChanged: viewModel.alterarTemDoencaMental,
+            ),
+            if (viewModel.mostrarQualDoenca) ...[
+              const SizedBox(width: columnGap),
+              PerguntaQualDoenca(
+                controller: viewModel.qualDoencaController,
+                onChanged: (valor) {
+                  viewModel.alterarRespostaEspecifica(
+                    'qualDoenca',
+                    valor,
+                  );
+                },
+              ),
+            ],
           ],
         ),
       ],

@@ -20,9 +20,8 @@ class PerguntaDorCoceira extends StatelessWidget {
         items: const [
           CheckboxFieldItem(label: 'Coceira'),
           CheckboxFieldItem(label: 'Dor'),
-          CheckboxFieldItem(label: 'Nenhum'),
         ],
-        values: values ?? [false, false, false],
+        values: values ?? [false, false],
         direction: Axis.horizontal,
         onChanged: onChanged,
       ),

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/TextField/TextFieldComponent.dart';
 
-class PerguntaEmqualParteCorpo extends StatelessWidget {
+class PerguntaEmQualParteCorpo extends StatelessWidget {
   final TextEditingController? controller;
   final ValueChanged<String?>? onChanged;
 
-  const PerguntaEmqualParteCorpo({
+  const PerguntaEmQualParteCorpo({
     super.key,
     this.controller,
     this.onChanged,

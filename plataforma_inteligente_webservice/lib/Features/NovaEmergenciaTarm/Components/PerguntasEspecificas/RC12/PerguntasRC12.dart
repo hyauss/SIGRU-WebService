@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../NovaEmergenciaTarmViewModel.dart';
+
 import '../Components/PerguntaQuandoComecouFaltaAr.dart';
 import '../Components/PerguntaPerdeuSentidos.dart';
 import '../Components/PerguntaTeveAbaloEmocional.dart';
@@ -8,8 +10,11 @@ import '../Components/PerguntaUsouAlcool.dart';
 import '../Components/PerguntaOrientadoConfuso.dart';
 
 class PerguntasRC12 extends StatelessWidget {
+  final NovaEmergenciaTarmViewModel viewModel;
+
   const PerguntasRC12({
     super.key,
+    required this.viewModel,
   });
 
   @override
@@ -22,20 +27,60 @@ class PerguntasRC12 extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PerguntaQuandoComecouFaltaAr(),
+            PerguntaQuandoComecouFaltaAr(
+              controller: viewModel.quandoComecouFaltaDeArController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'quandoComecouFaltaDeAr',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaPerdeuSentidos(),
+            PerguntaPerdeuSentidos(
+              controller: viewModel.perdeuOsSentidosController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'perdeuOsSentidos',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaTeveAbaloEmocional(),
+            PerguntaTeveAbaloEmocional(
+              value: viewModel.obterRespostaEspecifica('teveAbaloEmocional'),
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'teveAbaloEmocional',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaUsouAlcool(),
+            PerguntaUsouAlcool(
+              value: viewModel.obterRespostaEspecifica('usouAlcool'),
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'usouAlcool',
+                  valor,
+                );
+              },
+            ),
           ],
         ),
 
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PerguntaOrientadoConfuso(),
+            PerguntaOrientadoConfuso(
+              value: viewModel.obterRespostaEspecifica('orientadoOuConfuso'),
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'orientadoOuConfuso',
+                  valor,
+                );
+              },
+            ),
           ],
         ),
       ],

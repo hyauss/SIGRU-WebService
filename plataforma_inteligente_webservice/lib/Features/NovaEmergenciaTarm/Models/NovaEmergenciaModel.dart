@@ -7,6 +7,7 @@ class NovaEmergenciaModel {
   String id;
   DateTime? registradaEm;
   String numeroEmergencia;
+  StatusEmergencia? status;
   // Dados da ocorrência
   String? nomeSolicitante;
   String telefoneSolicitante;
@@ -24,6 +25,21 @@ class NovaEmergenciaModel {
   bool etiologiaPotencialmenteGrave;
   bool semiologiaPotencialmenteGrave;
 
+  String? gravidade;
+  String? ambulanciaDesignadaMR;
+  String? ambulanciaEmpenhadaRO;
+
+  String? get gravidadeCalculada {
+    if (gravidade != null && gravidade!.isNotEmpty) return gravidade;
+    if (etiologiaPotencialmenteGrave || semiologiaPotencialmenteGrave) {
+      return 'Grave';
+    }
+    if (forteValenciaSocial) {
+      return 'Moderada';
+    }
+    return null;
+  }
+
   Apelidos apelido;
 
   // Dados do paciente
@@ -40,7 +56,7 @@ class NovaEmergenciaModel {
   String? queixasAdicionais;
 
   // Perguntas específicas
-  PerguntasEspecificasModel? perguntasEspecificas;
+  List<PerguntaEspecificaModel>? perguntasEspecificas;
 
   NovaEmergenciaModel({
     required this.id,
@@ -60,6 +76,10 @@ class NovaEmergenciaModel {
     this.forteValenciaSocial = false,
     this.etiologiaPotencialmenteGrave = false,
     this.semiologiaPotencialmenteGrave = false,
+    this.status,
+    this.gravidade,
+    this.ambulanciaDesignadaMR,
+    this.ambulanciaEmpenhadaRO,
     required this.apelido,
     this.falaDoPaciente,
     this.consegueFalar,
@@ -76,37 +96,94 @@ class NovaEmergenciaModel {
   });
 
   factory NovaEmergenciaModel.fromJson(Map<String, dynamic> json) {
+    final solicitante = json['solicitante'] is Map ? json['solicitante'] as Map : null;
+    final localizacao = json['localizacao'] is Map ? json['localizacao'] as Map : null;
+    final triagem = json['triagemTarm'] is Map ? json['triagemTarm'] as Map : null;
+    final regulacao = json['regulacaoMedica'] is Map ? json['regulacaoMedica'] as Map : null;
+    final despacho = json['despacho'] is Map ? json['despacho'] as Map : null;
+
+    final id = (json['id'] ?? '').toString();
+    final numeroEmergencia = (json['numeroEmergencia'] ??
+        (id.length > 8 ? id.substring(id.length - 8) : id)).toString();
+
+    // Tipo de Ligação
+    final rawTipo = (json['tipoLigacao'])?.toString();
+    final tipoLigacao = TipoLigacao.fromString(rawTipo) ?? TipoLigacao.atendimento;
+
+    // Apelido
+    final rawApelido = (triagem?['apelido'] ?? json['apelido'] ?? json['emergencyMotive'])?.toString();
+    final apelido = Apelidos.fromString(rawApelido) ?? Apelidos.rc1;
+
+    // Status
+    final status = json['status'] is StatusEmergencia
+        ? json['status'] as StatusEmergencia
+        : StatusEmergencia.fromString(json['status']?.toString());
+
+    // Perguntas específicas
+    final rawPerguntas = json['perguntasEspecificas'] ?? triagem?['respostasEspecificas'];
+    List<PerguntaEspecificaModel>? perguntas;
+    if (rawPerguntas != null) {
+      if (rawPerguntas is List) {
+        perguntas = rawPerguntas.map((item) {
+          if (item is PerguntaEspecificaModel) return item;
+          if (item is Map<String, dynamic>) return PerguntaEspecificaModel.fromMap(item);
+          if (item is Map) {
+            return PerguntaEspecificaModel(
+              title: (item['title'] ?? item['titulo'] ?? '').toString(),
+              value: (item['value'] ?? item['valor'] ?? '').toString(),
+            );
+          }
+          return PerguntaEspecificaModel(title: '', value: item.toString());
+        }).toList();
+      } else if (rawPerguntas is Map) {
+        perguntas = rawPerguntas.entries.map((e) {
+          return PerguntaEspecificaModel(
+            title: e.key.toString(),
+            value: e.value.toString(),
+          );
+        }).toList();
+      }
+    }
+
     return NovaEmergenciaModel(
-      id: json['id'] as String,
-      numeroEmergencia: json['numeroEmergencia'] as String,
-      nomeSolicitante: json['nomeSolicitante'] as String?,
-      telefoneSolicitante: json['telefoneSolicitante'] as String,
-      tipoLigacao: json['tipoLigacao'],
-      municipio: json['municipio'] as String,
-      bairro: json['bairro'] as String?,
-      logradouro: json['logradouro'] as String,
-      numeroEndereco: json['numeroEndereco'] as String?,
-      avenidaProximaConhecida: json['avenidaProximaConhecida'] as String?,
-      pontoReferenciaAvenida: json['pontoReferenciaAvenida'] as String?,
-      pontoReferenciaLocal: json['pontoReferenciaLocal'] as String,
-      descricaoOcorrencia: json['descricaoOcorrencia'] as String?,
-      forteValenciaSocial: json['forteValenciaSocial'] as bool? ?? false,
-      etiologiaPotencialmenteGrave:
-          json['etiologiaPotencialmenteGrave'] as bool? ?? false,
-      semiologiaPotencialmenteGrave:
-          json['semiologiaPotencialmenteGrave'] as bool? ?? false,
-      apelido: json['apelido'],
-      falaDoPaciente: json['falaDoPaciente'] as String?,
-      consegueFalar: json['consegueFalar'] as String?,
-      mexeOsBracos: json['mexeOsBracos'] as String?,
-      mexeAsPernas: json['mexeAsPernas'] as String?,
-      estaSangrando: json['estaSangrando'] as String?,
-      quantoOndeSangrando: json['quantoOndeSangrando'] as String?,
-      respiracaoPaciente: json['respiracaoPaciente'] as String?,
-      estaComFaltaDeAr: json['estaComFaltaDeAr'] as String?,
-      corPeleNormal: json['corPeleNormal'] as String?,
-      peleQuenteOuFria: json['peleQuenteOuFria'] as String?,
-      queixasAdicionais: json['queixasAdicionais'] as String?,
+      id: id,
+      numeroEmergencia: numeroEmergencia,
+      status: status,
+      nomeSolicitante: (solicitante?['nome'] ?? json['nomeSolicitante'])?.toString(),
+      telefoneSolicitante: (solicitante?['telefone'] ?? json['telefoneSolicitante'] ?? '').toString(),
+      tipoLigacao: tipoLigacao,
+      municipio: (localizacao?['municipio'] ?? localizacao?['cidade'] ?? json['municipio'] ?? '').toString(),
+      bairro: (localizacao?['bairro'] ?? json['bairro'])?.toString(),
+      logradouro: (localizacao?['logradouro'] ?? localizacao?['endereco'] ?? json['logradouro'] ?? json['address'] ?? '').toString(),
+      numeroEndereco: (localizacao?['numero'] ?? json['numeroEndereco'])?.toString(),
+      avenidaProximaConhecida: (localizacao?['avenidaProxima'] ?? json['avenidaProximaConhecida'])?.toString(),
+      pontoReferenciaAvenida: (localizacao?['referenciaAvenida'] ?? json['pontoReferenciaAvenida'])?.toString(),
+      pontoReferenciaLocal: (localizacao?['referenciaLocal'] ?? localizacao?['referencia'] ?? json['pontoReferenciaLocal'] ?? '').toString(),
+      descricaoOcorrencia: (triagem?['descricaoOcorrencia'] ?? json['descricaoOcorrencia'] ?? json['observations'])?.toString(),
+      forteValenciaSocial: (triagem?['forteValenciaSocial'] ?? json['forteValenciaSocial']) as bool? ?? false,
+      etiologiaPotencialmenteGrave: (triagem?['etiologiaPotencialmenteGrave'] ?? json['etiologiaPotencialmenteGrave']) as bool? ?? false,
+      semiologiaPotencialmenteGrave: (triagem?['semiologiaPotencialmenteGrave'] ?? json['semiologiaPotencialmenteGrave']) as bool? ?? false,
+      gravidade: (regulacao?['classificacaoRisco'] ?? json['gravidade'])?.toString(),
+      ambulanciaDesignadaMR: (regulacao?['tipoAmbulancia'] ?? json['ambulanciaDesignadaMR'])?.toString(),
+      ambulanciaEmpenhadaRO: (despacho?['ambulanciaId'] ?? json['ambulanciaEmpenhadaRO'] ?? json['ambulanceID'])?.toString(),
+      apelido: apelido,
+      falaDoPaciente: (triagem?['falaDoPaciente'] ?? json['falaDoPaciente'])?.toString(),
+      consegueFalar: (triagem?['consegueFalar'] ?? json['consegueFalar'])?.toString(),
+      mexeOsBracos: (triagem?['mexeOsBracos'] ?? json['mexeOsBracos'])?.toString(),
+      mexeAsPernas: (triagem?['mexeAsPernas'] ?? json['mexeAsPernas'])?.toString(),
+      estaSangrando: (triagem?['estaSangrando'] ?? json['estaSangrando'])?.toString(),
+      quantoOndeSangrando: (triagem?['quantoOndeSangrando'] ?? json['quantoOndeSangrando'])?.toString(),
+      respiracaoPaciente: (triagem?['respiracaoPaciente'] ?? json['respiracaoPaciente'])?.toString(),
+      estaComFaltaDeAr: (triagem?['estaComFaltaDeAr'] ?? json['estaComFaltaDeAr'])?.toString(),
+      corPeleNormal: (triagem?['corPeleNormal'] ?? json['corPeleNormal'])?.toString(),
+      peleQuenteOuFria: (triagem?['peleQuenteOuFria'] ?? json['peleQuenteOuFria'])?.toString(),
+      queixasAdicionais: (triagem?['queixasAdicionais'] ?? json['queixasAdicionais'])?.toString(),
+      perguntasEspecificas: perguntas,
+      registradaEm: json['dataHoraAbertura'] != null
+          ? DateTime.tryParse(json['dataHoraAbertura'].toString())
+          : (json['timeOfOccurrence'] != null
+              ? DateTime.tryParse(json['timeOfOccurrence'].toString())
+              : null),
     );
   }
 }

@@ -4,6 +4,7 @@ import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Helper
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Paddings/AppPaddings.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/BackgroundPillComponent.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/Title2AndSub2Component.dart';
+import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/TitleAndStatus.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/TitleAndSubComponent.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/TitleComponent.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/SelectedEmergencyViewModel.dart';
@@ -87,9 +88,9 @@ class _SelectedEmergencyViewState extends State<SelectedEmergencyView> {
                             ),
                             optionalField(
                               title: "Status",
-                              value: occurrence?.nomeSolicitante,
+                              value: occurrence?.status?.label,
                               builder: ({required title, required value}) =>
-                                  TitleAndSubComponent(
+                                  TitleAndStatus(
                                 title: title,
                                 value: value,
                               ),
@@ -142,45 +143,151 @@ class _SelectedEmergencyViewState extends State<SelectedEmergencyView> {
                         Row(
                           spacing: 46,
                           children: [
-                            Title2AndSub2Component(title: "Número", value: "value"),
-                            Title2AndSub2Component(title: "Avenida próxima conhecida", value: "value"),
-                            Title2AndSub2Component(title: "Ponto de referência do local", value: "value"),
-                            Title2AndSub2Component(title: "Município", value: "value"),
-                          ],
+                            optionalField(
+                              title: "Número",
+                              value: occurrence?.numeroEndereco,
+                              builder: ({required title, required value}) =>
+                                  Title2AndSub2Component(
+                                title: title,
+                                value: value,
+                              ),
+                            ),
+                            optionalField(
+                              title: "Avenida próxima conhecida",
+                              value: occurrence?.avenidaProximaConhecida,
+                              builder: ({required title, required value}) =>
+                                  Title2AndSub2Component(
+                                title: title,
+                                value: value,
+                              ),
+                            ),
+                            optionalField(
+                              title: "Ponto de referência do local",
+                              value: occurrence?.pontoReferenciaLocal,
+                              builder: ({required title, required value}) =>
+                                  Title2AndSub2Component(
+                                title: title,
+                                value: value,
+                              ),
+                            ),
+                            optionalField(
+                              title: "Bairro",
+                              value: occurrence?.bairro,
+                              builder: ({required title, required value}) =>
+                                  Title2AndSub2Component(
+                                title: title,
+                                value: value,
+                              ),
+                            ),
+                          ].whereType<Widget>().toList(),
                         ),
                         Row(
                           spacing: 46,
                           children: [
-                            Title2AndSub2Component(title: "Descrição da ocorrência", value: "value"),
-                            Title2AndSub2Component(title: "Gravidade", value: "value"),
-                            Title2AndSub2Component(title: "Ambulância designada pelo MR", value: "value"),
-                            Title2AndSub2Component(title: "Ambulância empenhada pelo RO", value: "value"),
-                          ],
+                            optionalField(
+                              title: "Descrição da ocorrência",
+                              value: occurrence?.descricaoOcorrencia,
+                              builder: ({required title, required value}) =>
+                                  Title2AndSub2Component(
+                                title: title,
+                                value: value,
+                              ),
+                            ),
+                            optionalField(
+                              title: "Gravidade",
+                              value: occurrence?.gravidadeCalculada ?? occurrence?.gravidade,
+                              builder: ({required title, required value}) =>
+                                  Title2AndSub2Component(
+                                title: title,
+                                value: value,
+                              ),
+                            ),
+                            optionalField(
+                              title: "Ambulância designada pelo MR",
+                              value: occurrence?.ambulanciaDesignadaMR,
+                              builder: ({required title, required value}) =>
+                                  Title2AndSub2Component(
+                                title: title,
+                                value: value,
+                              ),
+                            ),
+                            optionalField(
+                              title: "Ambulância empenhada pelo RO",
+                              value: occurrence?.ambulanciaEmpenhadaRO,
+                              builder: ({required title, required value}) =>
+                                  Title2AndSub2Component(
+                                title: title,
+                                value: value,
+                              ),
+                            ),
+                          ].whereType<Widget>().toList(),
                         ),
                         SizedBox(height: 50,),
                         TitleComponent(title: "Dados do paciente"),
                         Row(
                           spacing: 46,
                           children: [
-                            Title2AndSub2Component(title: "Como está a fala do paciente?", value: "value"),
-                            Title2AndSub2Component(title: "Mexe os braços?", value: "value"),
-                            Title2AndSub2Component(title: "Pele quente ou fria?", value: "value"),
-                            Title2AndSub2Component(title: "Está sangrando?", value: "value"),
-                          ],
+                            optionalField(
+                              title: "Como está a fala do paciente?",
+                              value: occurrence?.falaDoPaciente,
+                              builder: ({required title, required value}) =>
+                                  Title2AndSub2Component(
+                                title: title,
+                                value: value,
+                              ),
+                            ),
+                            optionalField(
+                              title: "Mexe os braços?",
+                              value: occurrence?.mexeOsBracos,
+                              builder: ({required title, required value}) =>
+                                  Title2AndSub2Component(
+                                title: title,
+                                value: value,
+                              ),
+                            ),
+                            optionalField(
+                              title: "Pele quente ou fria?",
+                              value: occurrence?.peleQuenteOuFria,
+                              builder: ({required title, required value}) =>
+                                  Title2AndSub2Component(
+                                title: title,
+                                value: value,
+                              ),
+                            ),
+                            optionalField(
+                              title: "Está sangrando?",
+                              value: occurrence?.estaSangrando,
+                              builder: ({required title, required value}) =>
+                                  Title2AndSub2Component(
+                                title: title,
+                                value: value,
+                              ),
+                            ),
+                          ].whereType<Widget>().toList(),
                         ),
                         SizedBox(height: 40,),
                         TitleComponent(title: "Perguntas específicas"),
-                        Row(
+                        Wrap(
                           spacing: 46,
-                          children: [
-                            Title2AndSub2Component(title: "adsa", value: "value"),
-                            Title2AndSub2Component(title: "adsa", value: "value"),
-                            Title2AndSub2Component(title: "adsa", value: "value"),
-                          ],
+                          runSpacing: 20,
+                          children: (occurrence?.perguntasEspecificas ?? [])
+                              .map(
+                                (pergunta) => optionalField(
+                                  title: pergunta.title,
+                                  value: pergunta.value,
+                                  builder: ({required title, required value}) =>
+                                      Title2AndSub2Component(
+                                    title: title,
+                                    value: value,
+                                  ),
+                                ),
+                              )
+                              .whereType<Widget>()
+                              .toList(),
                         ),
                         SizedBox(height: 59,),
                           TitleComponent(title: "Observações"),
-                          Text("data")
+                          Text(occurrence?.queixasAdicionais ?? "data")
                       ],
                     ),
                   ),

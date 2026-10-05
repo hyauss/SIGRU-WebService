@@ -2,15 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:mask_text_input_formatter/mask_text_input_formatter.dart';
 
 class TextFieldComponent extends StatelessWidget {
-    final String label;
-    final int maxLines;
-    final TextEditingController? controller;
-    final ValueChanged<String?>? onChanged;
-    final TextInputType keyboardType;
-    final String? hintText;
-    final MaskTextInputFormatter? inputFormatter;
-    
-    const TextFieldComponent({
+  final String label;
+  final int maxLines;
+  final TextEditingController? controller;
+  final ValueChanged<String?>? onChanged;
+  final TextInputType keyboardType;
+  final String? hintText;
+  final MaskTextInputFormatter? inputFormatter;
+  final double bottomPadding;
+
+  const TextFieldComponent({
     super.key,
     required this.label,
     this.maxLines = 1,
@@ -19,12 +20,13 @@ class TextFieldComponent extends StatelessWidget {
     this.keyboardType = TextInputType.text,
     this.hintText,
     this.inputFormatter,
-    });
+    this.bottomPadding = 24,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: EdgeInsets.only(bottom: bottomPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -41,9 +43,9 @@ class TextFieldComponent extends StatelessWidget {
             controller: controller,
             maxLines: maxLines,
             onChanged: onChanged,
-            inputFormatters: inputFormatter != null
-                ? [inputFormatter!]
-                : null,
+            keyboardType: keyboardType,
+            inputFormatters:
+                inputFormatter != null ? [inputFormatter!] : null,
             style: const TextStyle(
               fontFamily: 'Inter',
               fontSize: 14,

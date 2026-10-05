@@ -17,11 +17,11 @@ class _LoginViewState extends State<LoginView> {
     switch (role) {
       case UserRoleEnum.assistantTechnician:
         destinationName = 'Emergências Ativas (TÉCNICO AUXILIAR)';
-        // Quando criarmos a rota da tela:
-        // Navigator.pushReplacementNamed(context, '/emergencias_ativas');
+        Navigator.pushReplacementNamed(context, '/emergencias_ativas');
         break;
       case UserRoleEnum.medicalRegulator:
         destinationName = 'Painel do MÉDICO REGULADOR';
+        Navigator.pushReplacementNamed(context, '/medico_regulador_ativas');
         break;
       case UserRoleEnum.radioOperator:
         destinationName = 'Painel de Frota do RÁDIO OPERADOR';
