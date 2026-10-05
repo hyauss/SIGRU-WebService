@@ -154,6 +154,24 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  void alterarDorCoceira(int index) {
+    if (index == 0) {
+      final valorAtual =
+          respostasEspecificas['coceira'] ?? false;
+
+      respostasEspecificas['coceira'] = !valorAtual;
+    }
+
+    if (index == 1) {
+      final valorAtual =
+          respostasEspecificas['dor'] ?? false;
+
+      respostasEspecificas['dor'] = !valorAtual;
+    }
+
+    notifyListeners();
+  }
+
   // REGRA PARA EXIBIR PERGUNTA DE TOMANDO OS REMÉDIOS
   void alterarEEpileptico(String? valor){
     respostasEspecificas['epileptico'] = valor;
