@@ -45,7 +45,7 @@ class MyApp extends StatelessWidget {
         ),
         
         // Define qual tela abre assim que o app inicia:
-        initialRoute: '/historico_emergencias',
+        initialRoute: '/',
 
         routes: {
           '/': (context) => const LoginView(),

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import '../../DesingSystem/Components/Header/SigruHeader.dart';
-import '../../DesingSystem/Components/EmptyState/EmptyEmergenciasWidget.dart';
-import '../../DesingSystem/Components/Table/EmergenciasTableWidget.dart';
-import '../../DesingSystem/Components/Color/AppColors.dart';
-import '../../DesingSystem/Components/Inputs/SearchInputField.dart';
+
 import '../../DesingSystem/Components/Buttons/PrimaryButton.dart';
+import '../../DesingSystem/Components/Color/AppColors.dart';
+import '../../DesingSystem/Components/EmptyState/EmptyEmergenciasWidget.dart';
+import '../../DesingSystem/Components/Header/SigruHeader.dart';
+import '../../DesingSystem/Components/Inputs/SearchInputField.dart';
+import '../../DesingSystem/Components/Table/EmergenciasTableWidget.dart';
 import '../../DesingSystem/Components/Tabs/EmergencyTabsWidget.dart';
 import 'ActiveEmergencieService.dart';
 import 'ActiveEmergencieViewModel.dart';
@@ -63,7 +64,9 @@ class _ActiveEmergencieViewState extends State<ActiveEmergencieView> {
                   PrimaryButton(
                     label: 'Nova emergência',
                     icon: Icons.add,
-                    onPressed: () {},
+                    onPressed: () {
+                      Navigator.pushNamed(context, '/nova_emergencia');
+                    },
                   ),
                   const SizedBox(height: 24),
 
