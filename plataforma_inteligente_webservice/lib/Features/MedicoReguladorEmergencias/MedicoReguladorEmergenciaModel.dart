@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 
 enum TipoAcaoMR {
   regular,        // Botão Preto: Regular >
@@ -8,6 +7,7 @@ enum TipoAcaoMR {
 }
 
 class MedicoReguladorEmergenciaModel {
+  final String? id;
   final String numero;
   final String apelido;
   final String tipoLigacao;
@@ -16,6 +16,7 @@ class MedicoReguladorEmergenciaModel {
   final TipoAcaoMR acaoTipo;
 
   MedicoReguladorEmergenciaModel({
+    this.id,
     required this.numero,
     required this.apelido,
     required this.tipoLigacao,

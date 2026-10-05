@@ -95,4 +95,37 @@ class NovaEmergenciaTarmService {
       throw Exception('Falha ao buscar emergência #$id: $e');
     }
   }
+
+  /// Pesquisa ocorrências por tipo (telefone, nome, logradouro) e query.
+  Future<List<Map<String, dynamic>>> buscarEmergencias({
+    String? token,
+    required String tipo,
+    required String query,
+  }) async {
+    final uri = Uri.parse('${ApiConfig.baseUrl}/occurrence/search').replace(
+      queryParameters: {
+        'tipo': tipo,
+        'query': query,
+      },
+    );
+
+    final headers = {
+      'Content-Type': 'application/json',
+      if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+    };
+
+    try {
+      final response = await http.get(uri, headers: headers);
+      if (response.statusCode == 200) {
+        final List<dynamic> list = jsonDecode(utf8.decode(response.bodyBytes));
+        return list.cast<Map<String, dynamic>>();
+      } else {
+        throw Exception(
+          'Erro ao pesquisar emergências: ${response.statusCode} - ${response.body}',
+        );
+      }
+    } catch (e) {
+      throw Exception('Falha ao pesquisar emergências: $e');
+    }
+  }
 }

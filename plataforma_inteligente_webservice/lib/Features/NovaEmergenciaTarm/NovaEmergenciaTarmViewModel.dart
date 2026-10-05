@@ -401,25 +401,18 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  void buscarEmergencias() {
-    // TODO: QUANDO TIVER BACK SERÁ CHAMADO AQUI
-    emergenciasEncontradas = [
-      EmergenciaModel(
-        telefoneSolicitante: '(11) 98765-4321',
-        apelido: '(RC2) Alergia',
-        logradouro: 'Avenida Exemplo 321, Mooca - SP',
-        falaDoPaciente: 'Balbuciando',
-        consegueFalar: 'Sim',
-        mexeOsBracos: 'Não',
-        mexeAsPernas: 'Sim',
-        estaSangrando: 'Não',
-        respiracaoPaciente: 'Normal',
-        estaComFaltaDeAr: 'Não',
-        corPeleNormal: 'Sim',
-        peleQuenteOuFria: 'Quente',
-      ),
-    ];
-
+  Future<void> buscarEmergencias() async {
+    try {
+      final token = await SecureStorage.getToken();
+      final results = await _tarmService.buscarEmergencias(
+        token: token,
+        tipo: tipoBuscaEmergencia,
+        query: buscaEmergenciaController.text.trim(),
+      );
+      emergenciasEncontradas = results.map((e) => EmergenciaModel.fromJson(e)).toList();
+    } catch (e) {
+      emergenciasEncontradas = [];
+    }
     notifyListeners();
   }
 
