@@ -7,6 +7,7 @@ class NovaEmergenciaModel {
   String id;
   DateTime? registradaEm;
   String numeroEmergencia;
+  StatusEmergencia? status;
   // Dados da ocorrência
   String? nomeSolicitante;
   String telefoneSolicitante;
@@ -24,6 +25,21 @@ class NovaEmergenciaModel {
   bool etiologiaPotencialmenteGrave;
   bool semiologiaPotencialmenteGrave;
 
+  String? gravidade;
+  String? ambulanciaDesignadaMR;
+  String? ambulanciaEmpenhadaRO;
+
+  String? get gravidadeCalculada {
+    if (gravidade != null && gravidade!.isNotEmpty) return gravidade;
+    if (etiologiaPotencialmenteGrave || semiologiaPotencialmenteGrave) {
+      return 'Grave';
+    }
+    if (forteValenciaSocial) {
+      return 'Moderada';
+    }
+    return null;
+  }
+
   Apelidos apelido;
 
   // Dados do paciente
@@ -40,7 +56,7 @@ class NovaEmergenciaModel {
   String? queixasAdicionais;
 
   // Perguntas específicas
-  PerguntasEspecificasModel? perguntasEspecificas;
+  List<PerguntaEspecificaModel>? perguntasEspecificas;
 
   NovaEmergenciaModel({
     required this.id,
@@ -60,6 +76,10 @@ class NovaEmergenciaModel {
     this.forteValenciaSocial = false,
     this.etiologiaPotencialmenteGrave = false,
     this.semiologiaPotencialmenteGrave = false,
+    this.status,
+    this.gravidade,
+    this.ambulanciaDesignadaMR,
+    this.ambulanciaEmpenhadaRO,
     required this.apelido,
     this.falaDoPaciente,
     this.consegueFalar,
@@ -79,6 +99,7 @@ class NovaEmergenciaModel {
     return NovaEmergenciaModel(
       id: json['id'] as String,
       numeroEmergencia: json['numeroEmergencia'] as String,
+      status: json['status'] as String?,
       nomeSolicitante: json['nomeSolicitante'] as String?,
       telefoneSolicitante: json['telefoneSolicitante'] as String,
       tipoLigacao: json['tipoLigacao'],
@@ -95,6 +116,9 @@ class NovaEmergenciaModel {
           json['etiologiaPotencialmenteGrave'] as bool? ?? false,
       semiologiaPotencialmenteGrave:
           json['semiologiaPotencialmenteGrave'] as bool? ?? false,
+      gravidade: json['gravidade'] as String?,
+      ambulanciaDesignadaMR: json['ambulanciaDesignadaMR'] as String?,
+      ambulanciaEmpenhadaRO: json['ambulanciaEmpenhadaRO'] as String?,
       apelido: json['apelido'],
       falaDoPaciente: json['falaDoPaciente'] as String?,
       consegueFalar: json['consegueFalar'] as String?,
@@ -107,6 +131,30 @@ class NovaEmergenciaModel {
       corPeleNormal: json['corPeleNormal'] as String?,
       peleQuenteOuFria: json['peleQuenteOuFria'] as String?,
       queixasAdicionais: json['queixasAdicionais'] as String?,
+      perguntasEspecificas: json['perguntasEspecificas'] != null
+          ? (json['perguntasEspecificas'] is List
+              ? (json['perguntasEspecificas'] as List).map((item) {
+                  if (item is PerguntaEspecificaModel) return item;
+                  if (item is Map<String, dynamic>) {
+                    return PerguntaEspecificaModel.fromMap(item);
+                  }
+                  if (item is Map) {
+                    return PerguntaEspecificaModel(
+                      title: (item['title'] ?? item['titulo'] ?? '').toString(),
+                      value: (item['value'] ?? item['valor'] ?? '').toString(),
+                    );
+                  }
+                  return PerguntaEspecificaModel(title: '', value: item.toString());
+                }).toList()
+              : (json['perguntasEspecificas'] is Map
+                  ? (json['perguntasEspecificas'] as Map).entries.map((e) {
+                      return PerguntaEspecificaModel(
+                        title: e.key.toString(),
+                        value: e.value.toString(),
+                      );
+                    }).toList()
+                  : null))
+          : null,
     );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/Models/DadosOcorrenciaModel.dart';
 import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/Models/NovaEmergenciaModel.dart';
+import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/Models/PerguntasEspecificas/PerguntasEspecificasModel.dart';
 
 class SelectedEmergencyService {
   Future<NovaEmergenciaModel> getEmergencyById(
@@ -29,6 +30,7 @@ class SelectedEmergencyService {
     return NovaEmergenciaModel(
       id: id,
       numeroEmergencia: "0001131",
+      status: 'Com o TARM',
       nomeSolicitante: 'Maria da Silva',
       telefoneSolicitante: '(31) 99999-9999',
       tipoLigacao: TipoLigacao.atendimento,
@@ -43,6 +45,9 @@ class SelectedEmergencyService {
       forteValenciaSocial: false,
       etiologiaPotencialmenteGrave: false,
       semiologiaPotencialmenteGrave: true,
+      gravidade: 'Semiologia potencialmente grave',
+      ambulanciaDesignadaMR: 'USA',
+      ambulanciaEmpenhadaRO: 'USA 01',
       apelido: Apelidos.rc1,
       falaDoPaciente: 'Sim',
       consegueFalar: 'Sim',
@@ -54,6 +59,20 @@ class SelectedEmergencyService {
       corPeleNormal: 'Sim',
       peleQuenteOuFria: 'Quente',
       queixasAdicionais: 'Sem outras queixas.',
+      perguntasEspecificas: [
+        PerguntaEspecificaModel(
+          title: 'Quanto tempo faz?',
+          value: 'Há 30 minutos',
+        ),
+        PerguntaEspecificaModel(
+          title: 'Teve algum desmaio?',
+          value: 'Não',
+        ),
+        PerguntaEspecificaModel(
+          title: 'Convulsionou?',
+          value: 'Não',
+        ),
+      ],
       registradaEm: DateTime.now(),
     );
   }
