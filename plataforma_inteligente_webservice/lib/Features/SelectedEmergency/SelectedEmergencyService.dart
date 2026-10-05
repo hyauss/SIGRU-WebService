@@ -30,7 +30,7 @@ class SelectedEmergencyService {
     return NovaEmergenciaModel(
       id: id,
       numeroEmergencia: "0001131",
-      status: 'Com o TARM',
+      status: StatusEmergencia.comTarm,
       nomeSolicitante: 'Maria da Silva',
       telefoneSolicitante: '(31) 99999-9999',
       tipoLigacao: TipoLigacao.atendimento,

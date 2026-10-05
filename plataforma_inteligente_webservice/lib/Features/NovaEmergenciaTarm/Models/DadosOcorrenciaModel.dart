@@ -61,3 +61,29 @@ enum Apelidos {
 
   const Apelidos(this.label);
 }
+
+enum StatusEmergencia {
+  comTarm('Com o TARM'),
+  comMr('Com o MR'),
+  aguardandoEmpenho('Aguardando empenho'),
+  emAtendimento('Em atendimento'),
+  finalizado('Finalizado'),
+  cancelado('Cancelado');
+
+  final String label;
+
+  const StatusEmergencia(this.label);
+
+  static StatusEmergencia? fromString(String? value) {
+    if (value == null) return null;
+    for (final status in StatusEmergencia.values) {
+      if (status.label.toLowerCase() == value.toLowerCase() ||
+          status.name.toLowerCase() == value.toLowerCase()) {
+        return status;
+      }
+    }
+    return null;
+  }
+}
+
+typedef Status = StatusEmergencia;

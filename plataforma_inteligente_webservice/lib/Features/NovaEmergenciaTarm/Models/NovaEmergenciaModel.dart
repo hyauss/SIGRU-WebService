@@ -99,7 +99,9 @@ class NovaEmergenciaModel {
     return NovaEmergenciaModel(
       id: json['id'] as String,
       numeroEmergencia: json['numeroEmergencia'] as String,
-      status: json['status'] as String?,
+      status: json['status'] is StatusEmergencia
+          ? json['status'] as StatusEmergencia
+          : StatusEmergencia.fromString(json['status'] as String?),
       nomeSolicitante: json['nomeSolicitante'] as String?,
       telefoneSolicitante: json['telefoneSolicitante'] as String,
       tipoLigacao: json['tipoLigacao'],

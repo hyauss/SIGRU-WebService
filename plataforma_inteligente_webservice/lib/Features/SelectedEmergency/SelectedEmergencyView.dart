@@ -87,7 +87,7 @@ class _SelectedEmergencyViewState extends State<SelectedEmergencyView> {
                             ),
                             optionalField(
                               title: "Status",
-                              value: occurrence?.status ?? occurrence?.nomeSolicitante,
+                              value: occurrence?.status?.label,
                               builder: ({required title, required value}) =>
                                   TitleAndSubComponent(
                                 title: title,
