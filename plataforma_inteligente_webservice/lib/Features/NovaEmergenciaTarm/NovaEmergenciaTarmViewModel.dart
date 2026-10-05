@@ -91,6 +91,23 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   bool get mostrarBuscaEmergencia =>
       isCobranca || isDesistencia;
 
+  bool get mostrarBotaoRegistrar {
+    final telefonePreenchido =
+        telefoneSolicitanteController.text.trim().isNotEmpty;
+
+    final tipoPreenchido = tipoLigacao != null;
+
+    if (!telefonePreenchido || !tipoPreenchido) {
+      return false;
+    }
+
+    if (isCobranca || isDesistencia) {
+      return emergenciaSelecionada != null;
+    }
+
+    return true;
+  }
+
   // Funções para alteração do valor
   void alterarTipoLigacao(TipoLigacao? valor) {
     tipoLigacao = valor;
@@ -535,7 +552,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
       return false;
     }
 
-    if (isAtendimento) {
+    if (isAtendimento || isAmvImv) {
       if (municipioController.text.trim().isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(

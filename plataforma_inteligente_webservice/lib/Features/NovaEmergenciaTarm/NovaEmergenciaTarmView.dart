@@ -105,22 +105,27 @@ class _NovaEmergenciaTarmViewState
                                   ),
                                 ),
                                 AnimatedBuilder(
-                                  animation: viewModel,
+                                  animation: Listenable.merge([
+                                    viewModel,
+                                    viewModel.telefoneSolicitanteController,
+                                  ]),
                                   builder: (context, _) {
                                     return Row(
                                       children: [
-                                        ActionFormButton(
-                                          label: viewModel.isSalvando
-                                              ? 'Registrando...'
-                                              : 'Registrar',
-                                          backgroundColor: const Color(0xFF354A9F),
-                                          foregroundColor: Colors.white,
-                                          onPressed: viewModel.isSalvando
-                                              ? null
-                                              : () => viewModel.salvarEmergencia(context),
-                                        ),
+                                        if (viewModel.mostrarBotaoRegistrar) ...[
+                                          ActionFormButton(
+                                            label: viewModel.isSalvando
+                                                ? 'Registrando...'
+                                                : 'Registrar',
+                                            backgroundColor: const Color(0xFF354A9F),
+                                            foregroundColor: Colors.white,
+                                            onPressed: viewModel.isSalvando
+                                                ? null
+                                                : () => viewModel.salvarEmergencia(context),
+                                          ),
 
-                                        const SizedBox(width: 60),
+                                          const SizedBox(width: 60),
+                                        ],
 
                                         ActionFormButton(
                                           label: 'Cancelar',
