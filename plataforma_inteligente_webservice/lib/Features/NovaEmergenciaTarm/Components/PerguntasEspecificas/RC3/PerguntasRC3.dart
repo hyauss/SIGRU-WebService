@@ -1,14 +1,20 @@
 import 'package:flutter/material.dart';
 
+import '../../../NovaEmergenciaTarmViewModel.dart';
+
 import '../Components/PerguntaTeveAlgumDesmaio.dart';
 import '../Components/PerguntaCostumaSentirFaltaAr.dart';
 import '../Components/PerguntaUsoMedicacaoFaltaAr.dart';
 import '../Components/PerguntaHouveMelhoraRemedio.dart';
+
 import '../Components/PerguntaFazAlgumTratamento.dart';
 
 class PerguntasRC3 extends StatelessWidget {
+  final NovaEmergenciaTarmViewModel viewModel;
+
   const PerguntasRC3({
     super.key,
+    required this.viewModel,
   });
 
   @override
@@ -21,20 +27,57 @@ class PerguntasRC3 extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PerguntaTeveAlgumDesmaio(),
+            PerguntaTeveAlgumDesmaio(
+              controller: viewModel.teveAlgumDesmaioController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'teveAlgumDesmaio',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaCostumaSentirFaltaAr(),
+            PerguntaCostumaSentirFaltaAr(
+              value: viewModel.obterRespostaEspecifica('costumaSentirFaltaDeAr'),
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'costumaSentirFaltaDeAr',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaUsoMedicacaoFaltaAr(),
-            const SizedBox(width: columnGap),
-            PerguntaHouveMelhoraRemedio(),
+            PerguntaUsoMedicacaoFaltaAr(
+              value: viewModel.obterRespostaEspecifica('jaFezUsoMedicacaoFaltaDeAr',),
+              onChanged: viewModel.alterarUsoMedicacaoFaltaDeAr,
+            ),
+            if (viewModel.mostrarHouveMelhoraRemedio) ...[
+              const SizedBox(width: columnGap),
+              PerguntaHouveMelhoraRemedio(
+                controller: viewModel.houveMelhoraRemedioController,
+                onChanged: (valor) {
+                  viewModel.alterarRespostaEspecifica(
+                    'houveMelhoraComRemedio',
+                    valor,
+                  );
+                },
+              ),
+            ],
           ],
         ),
 
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PerguntaFazAlgumTratamento(),
+            PerguntaFazAlgumTratamento(
+              controller: viewModel.fazAlgumTratamentoController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'fazAlgumTratamento',
+                  valor,
+                );
+              },
+            ),
           ],
         ),
       ],

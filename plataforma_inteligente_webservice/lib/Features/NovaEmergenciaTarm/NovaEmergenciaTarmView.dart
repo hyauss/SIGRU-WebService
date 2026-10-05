@@ -8,6 +8,7 @@ import 'Components/DadosOcorrenciaSection.dart';
 import 'Components/DadosPacienteSection.dart';
 import 'Components/NovaEmergenciaCard.dart';
 import 'Components/PerguntasEspecificasSection.dart';
+import 'Components/BuscaEmergenciaSection.dart';
 
 class NovaEmergenciaTarmView extends StatefulWidget {
   const NovaEmergenciaTarmView({super.key});
@@ -104,13 +105,22 @@ class _NovaEmergenciaTarmViewState
                                       viewModel: viewModel,
                                     ),
 
-                                    DadosPacienteSection(
-                                      viewModel: viewModel,
-                                    ),
+                                    if (viewModel.mostrarBuscaEmergencia)
+                                      BuscaEmergenciaSection(
+                                        viewModel: viewModel,
+                                      ),
 
-                                    PerguntasEspecificasSection(
-                                      viewModel: viewModel,
-                                    ),
+                                    if (viewModel.mostrarDadosPaciente)
+                                      DadosPacienteSection(
+                                        viewModel: viewModel,
+                                        mostrarRespostaAnterior:
+                                            viewModel.mostrarRespostaAnterior,
+                                      ),
+
+                                    if (viewModel.isAtendimento)
+                                      PerguntasEspecificasSection(
+                                        viewModel: viewModel,
+                                      ),
                                   ],
                                 );
                               },

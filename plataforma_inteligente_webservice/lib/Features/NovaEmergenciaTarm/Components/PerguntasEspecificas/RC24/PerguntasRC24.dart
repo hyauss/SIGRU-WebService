@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../NovaEmergenciaTarmViewModel.dart';
+
 import '../Components/PerguntaQuandoComecou.dart';
 import '../Components/PerguntaEstavaDeCapaceteCinto.dart';
 import '../Components/PerguntaPerdeuSentidos.dart';
@@ -9,8 +11,11 @@ import '../Components/PerguntaTemAlgumFerimento.dart';
 import '../Components/PerguntaOssoAparecendo.dart';
 
 class PerguntasRC24 extends StatelessWidget {
+  final NovaEmergenciaTarmViewModel viewModel;
+
   const PerguntasRC24({
     super.key,
+    required this.viewModel,
   });
 
   @override
@@ -23,22 +28,70 @@ class PerguntasRC24 extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PerguntaQuandoComecou(),
+            PerguntaQuandoComecou(
+              controller: viewModel.quandoComecouController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'quandoComecou',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaEstavaDeCapaceteCinto(),
+            PerguntaEstavaDeCapaceteCinto(
+              controller: viewModel.estavaDeCapaceteOuCintoController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'estavaDeCapaceteOuCinto',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaPerdeuSentidos(),
+            PerguntaPerdeuSentidos(
+              controller: viewModel.perdeuOsSentidosController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'perdeuOsSentidos',
+                  valor,
+                );
+              },
+            ),
           ],
         ),
 
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PerguntaTemAlgumaDeformidade(),
+            PerguntaTemAlgumaDeformidade(
+              controller: viewModel.temAlgumaDeformidadeController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'temAlgumaDeformidade',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaTemAlgumFerimento(),
+            PerguntaTemAlgumFerimento(
+              controller: viewModel.temAlgumFerimentoController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'temAlgumFerimento',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaOssoAparecendo(),
+            PerguntaOssoAparecendo(
+              controller: viewModel.ossoAparecendoController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'ossoAparecendo',
+                  valor,
+                );
+              },
+            ),
           ],
         ),
       ],

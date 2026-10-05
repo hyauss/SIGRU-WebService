@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../NovaEmergenciaTarmViewModel.dart';
+
 import '../Components/PerguntaQuandoFoiEpisodio.dart';
 import '../Components/PerguntaEstaEmViaPublica.dart';
 import '../Components/PerguntaEstavaDeCapaceteCinto.dart';
@@ -10,8 +12,11 @@ import '../Components/PerguntaBateuACabeca.dart';
 import '../Components/PerguntaOrientadoConfuso.dart';
 
 class PerguntasRT8 extends StatelessWidget {
+  final NovaEmergenciaTarmViewModel viewModel;
+  
   const PerguntasRT8({
     super.key,
+    required this.viewModel,
   });
 
   @override
@@ -24,24 +29,80 @@ class PerguntasRT8 extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PerguntaQuandoFoiEpisodio(),
+            PerguntaQuandoFoiEpisodio(
+              controller: viewModel.quandoFoiOEpisodioController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'quandoFoiOEpisodio',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaEstaEmViaPublica(),
+            PerguntaEstaEmViaPublica(
+              controller: viewModel.estaEmViaPublicaController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'estaEmViaPublica',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaEstavaDeCapaceteCinto(),
+            PerguntaEstavaDeCapaceteCinto(
+              controller: viewModel.estavaDeCapaceteOuCintoController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'estavaDeCapaceteOuCinto',
+                  valor,
+                );
+              },
+            ),
           ],
         ),
 
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PerguntaDeformidadeBracoPerna(),
+            PerguntaDeformidadeBracoPerna(
+              controller: viewModel.deformidadeNosBracosOuPernasController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'deformidadeNosBracosOuPernas',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaPerdeuSentidos(),
+            PerguntaPerdeuSentidos(
+              controller: viewModel.perdeuOsSentidosController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'perdeuOsSentidos',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaBateuACabeca(),
+            PerguntaBateuACabeca(
+              value: viewModel.obterRespostaEspecifica('bateuACabeca'),
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'bateuACabeca',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaOrientadoConfuso(),
+            PerguntaOrientadoConfuso(
+              value: viewModel.obterRespostaEspecifica('orientadoOuConfuso'),
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'orientadoOuConfuso',
+                  valor,
+                );
+              },
+            ),
           ],
         ),
       ],

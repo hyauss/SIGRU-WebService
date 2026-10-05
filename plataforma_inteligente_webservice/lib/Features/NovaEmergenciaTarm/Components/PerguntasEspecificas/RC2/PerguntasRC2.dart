@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../NovaEmergenciaTarmViewModel.dart';
+
 import '../Components/PerguntaAlergicoAQue.dart';
 import '../Components/PerguntaTeveAlgumDesmaio.dart';
 import '../Components/PerguntaComoEstaLinguaERosto.dart';
@@ -7,8 +9,11 @@ import '../Components/PerguntaBarulhoRespirar.dart';
 import '../Components/PerguntaFazAlgumTratamento.dart';
 
 class PerguntasRC2 extends StatelessWidget {
+  final NovaEmergenciaTarmViewModel viewModel;
+
   const PerguntasRC2({
     super.key,
+    required this.viewModel,
   });
 
   @override
@@ -21,20 +26,60 @@ class PerguntasRC2 extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PerguntaAlergicoAQue(),
+            PerguntaAlergicoAQue(
+              controller: viewModel.alergicoAQueController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'alergicoAQue',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaTeveAlgumDesmaio(),
+            PerguntaTeveAlgumDesmaio(
+              controller: viewModel.teveAlgumDesmaioController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'teveAlgumDesmaio',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaBarulhoRespirar(),
+            PerguntaBarulhoRespirar(
+              value: viewModel.obterRespostaEspecifica('barulhoAoRespirar'),
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'barulhoAoRespirar',
+                  valor,
+                );
+              },
+            ),
           ],
         ),
 
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PerguntaComoEstaLinguaERosto(),
+            PerguntaComoEstaLinguaERosto(
+              controller: viewModel.comoEstaLinguaERostoController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'comoEstaLinguaERosto',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaFazAlgumTratamento(),
+            PerguntaFazAlgumTratamento(
+              controller: viewModel.fazAlgumTratamentoController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'fazAlgumTratamento',
+                  valor,
+                );
+              },
+            ),
           ],
         ),
       ],

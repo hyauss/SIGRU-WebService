@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../NovaEmergenciaTarmViewModel.dart';
+
 import '../Components/PerguntaComoOcorreu.dart';
 import '../Components/PerguntaPerdeuSentidos.dart';
 import '../Components/PerguntaBarulhoRespirar.dart';
@@ -7,8 +9,11 @@ import '../Components/PerguntaBarulhoRespirar.dart';
 import '../Components/PerguntaOrientadoConfuso.dart';
 
 class PerguntasRC8 extends StatelessWidget {
+  final NovaEmergenciaTarmViewModel viewModel;
+
   const PerguntasRC8({
     super.key,
+    required this.viewModel,
   });
 
   @override
@@ -21,18 +26,50 @@ class PerguntasRC8 extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PerguntaComoOcorreu(),
+            PerguntaComoOcorreu(
+              controller: viewModel.comoOcorreuController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'comoOcorreu',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaPerdeuSentidos(),
+            PerguntaPerdeuSentidos(
+              controller: viewModel.perdeuOsSentidosController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'perdeuOsSentidos',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaBarulhoRespirar(),
+            PerguntaBarulhoRespirar(
+              value: viewModel.obterRespostaEspecifica('barulhoAoRespirar'),
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'barulhoAoRespirar',
+                  valor,
+                );
+              },
+            ),
           ],
         ),
 
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PerguntaOrientadoConfuso(),
+            PerguntaOrientadoConfuso(
+              value: viewModel.obterRespostaEspecifica('orientadoOuConfuso'),
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'orientadoOuConfuso',
+                  valor,
+                );
+              },
+            ),
           ],
         ),
       ],
