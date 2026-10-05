@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import '../../DesingSystem/Components/Badges/StatusBadge.dart';
 import '../../DesingSystem/Components/Color/AppColors.dart';
 import '../../DesingSystem/Components/Header/SigruHeader.dart';
+import '../../DesingSystem/Components/Map/MapPlaceholder.dart';
 import 'Models/PainelEmergencyModel.dart';
 import 'Models/PainelResourceModel.dart';
 import '../Empenhar/EmpenharView.dart';
+import '../Empenhar/EmergenciaEmpenhadaView.dart';
 import 'PainelPrincipalService.dart';
 import 'PainelPrincipalViewModel.dart';
 
@@ -55,13 +57,45 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
       selectedResource,
     );
     if (!mounted) return;
+    if (resourceName == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            _viewModel.error ?? 'Não foi possível empenhar a emergência.',
+          ),
+        ),
+      );
+      return;
+    }
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          resourceName == null
-              ? _viewModel.error ?? 'Não foi possível empenhar a emergência.'
-              : 'Emergência ${emergency.number} empenhada para $resourceName',
+          'Emergência ${emergency.number} empenhada para $resourceName',
         ),
+      ),
+    );
+  }
+
+  Future<void> _openAssignedEmergency(PainelEmergencyModel emergency) async {
+    final resource = _viewModel.resources.firstWhere(
+      (item) => item.name == emergency.resource,
+      orElse:
+          () => PainelResourceModel(
+            name: emergency.resource,
+            status: emergency.status,
+            location: emergency.city,
+          ),
+    );
+
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(
+        builder:
+            (_) => EmergenciaEmpenhadaView(
+              emergency: emergency,
+              resource: resource,
+            ),
       ),
     );
   }
@@ -80,9 +114,10 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
       backgroundColor: AppColors.pageBackground,
       body: Column(
         children: [
-          SigruHeader(
-            onLogout: () => Navigator.pushReplacementNamed(context, '/'),
-          ),
+          // SigruHeader(
+          //   onLogout: () => Navigator.pushReplacementNamed(context, '/'),
+          // ),
+          const SigruHeader(),
           Expanded(
             child:
                 _viewModel.isLoading
@@ -136,9 +171,10 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
                                     emergencies: _viewModel.assignedEmergencies,
                                     showSeverity: true,
                                     onTap: _openEmergency,
+                                    onOpenAssigned: _openAssignedEmergency,
                                   ),
                                   const SizedBox(height: 16),
-                                  _buildResourcesPanel(_viewModel.resources),
+                                  _buildResourcesSection(_viewModel.resources),
                                 ],
                               ),
                             ),
@@ -191,6 +227,7 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
     required bool showSeverity,
     ValueChanged<PainelEmergencyModel>? onAssign,
     ValueChanged<PainelEmergencyModel>? onTap,
+    ValueChanged<PainelEmergencyModel>? onOpenAssigned,
   }) {
     final hasAssignmentAction = onAssign != null;
     final columns = <DataColumn>[
@@ -260,12 +297,16 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
                       )
                     else ...[
                       DataCell(StatusBadge(status: emergency.status)),
-                      const DataCell(
+                      DataCell(
                         Icon(
                           Icons.chevron_right,
                           size: 18,
                           color: Colors.black87,
                         ),
+                        onTap:
+                            onOpenAssigned == null
+                                ? null
+                                : () => onOpenAssigned(emergency),
                       ),
                     ],
                   ],
@@ -286,11 +327,12 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
           dataRowMinHeight: 32,
           dataRowMaxHeight: 38,
           horizontalMargin: 8,
-          columnSpacing: 36,
+          columnSpacing: 16,
           columns: const [
             DataColumn(label: _TableHeading('Recurso')),
             DataColumn(label: _TableHeading('Status')),
-            DataColumn(label: _TableHeading('Município')),
+            DataColumn(label: SizedBox.shrink()),
+            DataColumn(label: SizedBox.shrink()),
           ],
           rows:
               resources.map((resource) {
@@ -298,12 +340,47 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
                   cells: [
                     DataCell(_SmallText(resource.name)),
                     DataCell(_ResourceBadge(resource.status)),
-                    DataCell(_SmallText(resource.location)),
+                    const DataCell(_LocateOnMapButton()),
+                    const DataCell(
+                      Icon(
+                        Icons.chevron_right,
+                        size: 18,
+                        color: Colors.black87,
+                      ),
+                    ),
                   ],
                 );
               }).toList(),
         ),
       ),
+    );
+  }
+
+  Widget _buildResourcesSection(List<PainelResourceModel> resources) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 760) {
+          return Column(
+            children: [
+              _buildResourcesPanel(resources),
+              const SizedBox(height: 16),
+              const _Panel(title: 'Mapa', child: MapPlaceholder(height: 240)),
+            ],
+          );
+        }
+
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(flex: 3, child: _buildResourcesPanel(resources)),
+            const SizedBox(width: 16),
+            const Expanded(
+              flex: 2,
+              child: _Panel(title: 'Mapa', child: MapPlaceholder(height: 240)),
+            ),
+          ],
+        );
+      },
     );
   }
 }
@@ -441,6 +518,30 @@ class _ResourceBadge extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(fontSize: 9),
+      ),
+    );
+  }
+}
+
+class _LocateOnMapButton extends StatelessWidget {
+  const _LocateOnMapButton();
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton.icon(
+      onPressed: null,
+      icon: const Icon(Icons.location_on_outlined, size: 11),
+      label: const Text('Localizar no mapa'),
+      style: TextButton.styleFrom(
+        backgroundColor: Colors.black,
+        foregroundColor: Colors.white,
+        disabledBackgroundColor: Colors.black,
+        disabledForegroundColor: Colors.white,
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        minimumSize: const Size(0, 22),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+        textStyle: const TextStyle(fontSize: 9, fontWeight: FontWeight.w400),
       ),
     );
   }

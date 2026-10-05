@@ -1,4 +1,5 @@
 class PainelEmergencyModel {
+  final String? occurrenceId;
   final String number;
   final String severity;
   final String nickname;
@@ -8,7 +9,13 @@ class PainelEmergencyModel {
   final String status;
   final bool hasBrevityRequest;
 
+  String get detailsId {
+    final id = occurrenceId?.trim();
+    return id == null || id.isEmpty ? number : id;
+  }
+
   const PainelEmergencyModel({
+    this.occurrenceId,
     required this.number,
     required this.severity,
     required this.nickname,
@@ -25,6 +32,7 @@ class PainelEmergencyModel {
     bool? hasBrevityRequest,
   }) {
     return PainelEmergencyModel(
+      occurrenceId: occurrenceId,
       number: number,
       severity: severity,
       nickname: nickname,
