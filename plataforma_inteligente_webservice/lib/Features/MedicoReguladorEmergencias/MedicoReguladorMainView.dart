@@ -7,6 +7,9 @@ import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Tabs/E
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Inputs/SearchInputField.dart';
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Table/MedicoReguladorTableWidget.dart';
 
+// Import do Modal de Desistência
+import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Modal/DesistenciaSolicitacao.dart';
+
 // Camadas da Feature
 import 'MedicoReguladorEmergenciaModel.dart';
 import 'MedicoReguladorEmergencieService.dart';
@@ -39,6 +42,35 @@ class __MedicoReguladorMainContentState
   EmergencyTab _activeTab = EmergencyTab.ativas;
 
   @override
+  void initState() {
+    super.initState();
+    // Dispara o modal automaticamente logo após a renderização da tela
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _exibirModalDesistencia(context);
+    });
+  }
+
+  void _exibirModalDesistencia(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => DesistenciaSolicitacaoModal(
+        solicitacaoCancelada: '(RT1) Afogamento',
+        dataHora: '24/06/2026 às 08:58',
+        motivoCancelamento:
+            'O solicitante informou que a vítima foi retirada da água por populares e não necessita mais de atendimento de urgência.',
+        onConfirmar: () {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Desistência registrada com sucesso!'),
+              backgroundColor: Color(0xFF16A34A),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<MedicoReguladorEmergencieViewModel>();
 
@@ -56,7 +88,6 @@ class __MedicoReguladorMainContentState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Abas e Barra de Busca ALINHADAS NA MESMA LINHA
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -116,29 +147,39 @@ class __MedicoReguladorMainContentState
           ),
         ],
       ),
+      // Botão Flutuante para testar o modal a qualquer momento
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _exibirModalDesistencia(context),
+        backgroundColor: const Color(0xFFF97316),
+        icon: const Icon(Icons.notifications_active, color: Colors.white),
+        label: const Text(
+          'Testar Modal Desistência',
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        ),
+      ),
     );
   }
 
   void _handleAction(BuildContext context, MedicoReguladorEmergenciaModel item) {
     switch (item.acaoTipo) {
       case TipoAcaoMR.regular:
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Iniciando regulação para o chamado ${item.numero}')),
-        );
+        _exibirModalDesistencia(context);
         break;
+
       case TipoAcaoMR.riscoRelatado:
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Risco relatado para o chamado ${item.numero}')),
-        );
+        // Modal de Risco
         break;
+
       case TipoAcaoMR.definirConduta:
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Definindo conduta para o chamado ${item.numero}')),
-        );
+        Navigator.pushNamed(context, '/selected_emergency');
         break;
+
       case TipoAcaoMR.finalizar:
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Finalizando emergência ${item.numero}')),
+          SnackBar(
+            content: Text('Emergência ${item.numero} finalizada.'),
+            backgroundColor: const Color(0xFF16A34A),
+          ),
         );
         break;
     }
