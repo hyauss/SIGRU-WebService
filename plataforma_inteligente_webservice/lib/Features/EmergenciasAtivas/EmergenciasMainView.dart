@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
-import '../../DesingSystem/Components/Header/SigruHeader.dart';
+
+import '../../DesingSystem/Components/Buttons/PrimaryButton.dart';
+import '../../DesingSystem/Components/Color/AppColors.dart';
 import '../../DesingSystem/Components/EmptyState/EmptyEmergenciasWidget.dart';
+import '../../DesingSystem/Components/Header/SigruHeader.dart';
+import '../../DesingSystem/Components/Inputs/SearchInputField.dart';
 import '../../DesingSystem/Components/Table/EmergenciasTableWidget.dart';
 import '../../DesingSystem/Components/Table/HistoricoTableWidget.dart';
-import '../../DesingSystem/Components/Color/AppColors.dart';
-import '../../DesingSystem/Components/Inputs/SearchInputField.dart';
-import '../../DesingSystem/Components/Buttons/PrimaryButton.dart';
 import '../../DesingSystem/Components/Tabs/EmergencyTabsWidget.dart';
-
-import 'ActiveEmergencieService.dart';
-import 'ActiveEmergencieViewModel.dart';
 import '../HistoricoEmergencias/HistoricoEmergencieService.dart';
 import '../HistoricoEmergencias/HistoricoEmergencieViewModel.dart';
+import 'ActiveEmergencieService.dart';
+import 'ActiveEmergencieViewModel.dart';
 
 class EmergenciasMainView extends StatefulWidget {
   const EmergenciasMainView({Key? key}) : super(key: key);
@@ -76,9 +76,7 @@ class _EmergenciasMainViewState extends State<EmergenciasMainView> {
       body: Column(
         children: [
           // 1. Cabeçalho Superior SIGRU (Estático, sem recarregar)
-          SigruHeader(
-            onLogout: () => Navigator.pushReplacementNamed(context, '/'),
-          ),
+          SigruHeader(),
 
           // 2. Conteúdo Principal
           Expanded(
@@ -106,7 +104,9 @@ class _EmergenciasMainViewState extends State<EmergenciasMainView> {
                   PrimaryButton(
                     label: 'Nova emergência',
                     icon: Icons.add,
-                    onPressed: () {},
+                    onPressed: () {
+                      Navigator.pushNamed(context, '/nova_emergencia');
+                    },
                   ),
                   const SizedBox(height: 24),
 

@@ -96,7 +96,7 @@ class MedicoReguladorTableWidget extends StatelessWidget {
                         Navigator.pushNamed(
                           context,
                           '/selected_emergency',
-                          arguments: e.numero,
+                          arguments: e.id ?? e.numero,
                         );
                       },
                       child: Text(
@@ -116,7 +116,7 @@ class MedicoReguladorTableWidget extends StatelessWidget {
                         Navigator.pushNamed(
                           context,
                           '/selected_emergency',
-                          arguments: e.numero,
+                          arguments: e.id ?? e.numero,
                         );
                       },
                       child: Text(

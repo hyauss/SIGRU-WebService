@@ -1,110 +1,75 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import '../../DesingSystem/Core/ApiConfig.dart';
+import '../../DesingSystem/Core/SecureStorage.dart';
 import '../../DesingSystem/Models/HistoricoEmergenciaModel.dart';
 
 class HistoricoEmergencieService {
-  /// Busca o histórico de emergências encerradas (Simulando resposta da API)
+  /// Busca o histórico de emergências encerradas direto da API do backend.
   Future<List<HistoricoEmergenciaModel>> fetchHistorico({bool forceEmpty = false}) async {
-    // Simula tempo de resposta do servidor (1 segundo)
-    await Future.delayed(const Duration(seconds: 1));
-
     if (forceEmpty) return [];
 
-    return [
-      HistoricoEmergenciaModel(
-        id: '12345678911',
-        numero: '12345678911',
-        apelido: '(RT1) Afogamento',
-        tipoLigacao: 'ATENDIMENTO',
-        encerradoEm: '20:20:20 01/01/2026',
-        motivo: 'Desistência',
-      ),
-      HistoricoEmergenciaModel(
-        id: '12345678911',
-        numero: '12345678910',
-        apelido: 'Desistência: (RT1) Afogamento ',
-        tipoLigacao: 'DESISTÊNCIA',
-        encerradoEm: '20:20:20 01/01/2026',
-        motivo: 'Finalizado',
-      ),
-      HistoricoEmergenciaModel(
-        id: '12345678911',
-        numero: '12345678917',
-        apelido: 'Trote',
-        tipoLigacao: 'TROTE',
-        encerradoEm: '20:20:20 01/01/2026',
-        motivo: 'Finalizado',
-      ),
-      HistoricoEmergenciaModel(
-        id: '12345678911',
-        numero: '12345678912',
-        apelido: '(RC7) Convulsão',
-        tipoLigacao: 'ATENDIMENTO',
-        encerradoEm: '20:20:20 31/12/2025',
-        motivo: 'MR orientou',
-      ),
-      HistoricoEmergenciaModel(
-        id: '12345678911',
-        numero: '12345678913',
-        apelido: 'Cobrança: (RC7) Convulsão ',
-        tipoLigacao: 'COBRANÇA',
-        encerradoEm: '20:20:20 01/01/2026',
-        motivo: 'Finalizado',
-      ),
-      HistoricoEmergenciaModel(
-        id: '12345678911',
-        numero: '12345678914',
-        apelido: 'Cancelada',
-        tipoLigacao: 'NÃO DEFINIDO',
-        encerradoEm: '20:20:20 31/12/2025',
-        motivo: 'Cancelado',
-      ),
-      HistoricoEmergenciaModel(
-        id: '12345678911',
-        numero: '12345678915',
-        apelido: 'Engano',
-        tipoLigacao: 'ENGANO',
-        encerradoEm: '20:20:20 31/12/2025',
-        motivo: 'Finalizado',
-      ),
-      HistoricoEmergenciaModel(
-        id: '12345678911',
-        numero: '12345678915',
-        apelido: 'Informações',
-        tipoLigacao: 'INFORMAÇÕES',
-        encerradoEm: '20:20:20 31/12/2025',
-        motivo: 'Finalizado',
-      ),
-      HistoricoEmergenciaModel(
-        id: '12345678911',
-        numero: '12345678915',
-        apelido: 'Orientação',
-        tipoLigacao: 'ORIENTAÇÃO',
-        encerradoEm: '20:20:20 31/12/2025',
-        motivo: 'Finalizado',
-      ),
-      HistoricoEmergenciaModel(
-        id: '12345678911',
-        numero: '12345678916',
-        apelido: '(RT4) Ferimentos perfuro-penetrantes',
-        tipoLigacao: 'ATENDIMENTO',
-        encerradoEm: '20:20:20 31/12/2025',
-        motivo: 'Atendimento realizado',
-      ),
-      HistoricoEmergenciaModel(
-        id: '12345678911',
-        numero: '12345678916',
-        apelido: '(RT4) Ferimentos perfuro-penetrantes',
-        tipoLigacao: 'ATENDIMENTO',
-        encerradoEm: '20:20:20 31/12/2025',
-        motivo: 'Atendido por terceiros',
-      ),
-      HistoricoEmergenciaModel(
-        id: '12345678911',
-        numero: '12345678916',
-        apelido: '(RC24) Problemas em extremidades',
-        tipoLigacao: 'ATENDIMENTO',
-        encerradoEm: '20:20:20 31/12/2025',
-        motivo: 'Outro órgão acionado',
-      ),
-    ];
+    final url = Uri.parse('${ApiConfig.baseUrl}/occurrence/historico');
+    final token = await SecureStorage.getToken();
+
+    final headers = {
+      'Content-Type': 'application/json',
+      if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+    };
+
+    try {
+      final response = await http.get(url, headers: headers);
+
+      if (response.statusCode == 200) {
+        final List<dynamic> list = jsonDecode(utf8.decode(response.bodyBytes));
+        return list.map((item) {
+          final id = (item['id'] ?? '').toString();
+          final numero = (item['numeroEmergencia'] ?? id).toString();
+          final triagem = item['triagemTarm'] is Map ? item['triagemTarm'] as Map : null;
+          final regulacao = item['regulacaoMedica'] is Map ? item['regulacaoMedica'] as Map : null;
+          final apelido = (triagem?['apelido'] ?? item['apelido'] ?? item['emergencyMotive'] ?? 'Não informado').toString();
+          final tipoLigacao = (item['tipoLigacao'] ?? 'ATENDIMENTO').toString();
+          final rawStatus = (item['status'] ?? '').toString().toUpperCase();
+
+          // Formatação da data de encerramento
+          DateTime? data = DateTime.tryParse(item['dataHoraFechamento']?.toString() ?? '') ??
+              DateTime.tryParse(item['dataHoraAbertura']?.toString() ?? '');
+          String encerradoEm = data != null
+              ? '${data.hour.toString().padLeft(2, '0')}:${data.minute.toString().padLeft(2, '0')}:${data.second.toString().padLeft(2, '0')} ${data.day.toString().padLeft(2, '0')}/${data.month.toString().padLeft(2, '0')}/${data.year}'
+              : 'Não registrado';
+
+          // Determinação do motivo
+          String motivo = 'Finalizado';
+          if (item['motivo'] != null && item['motivo'].toString().isNotEmpty) {
+            motivo = item['motivo'].toString();
+          } else if (regulacao?['motivoFinalizacao'] != null &&
+              regulacao!['motivoFinalizacao'].toString().isNotEmpty) {
+            motivo = regulacao['motivoFinalizacao'].toString();
+          } else if (tipoLigacao.toUpperCase().contains('DESISTÊNCIA') ||
+              tipoLigacao.toUpperCase().contains('DESISTENCIA')) {
+            motivo = 'Desistência';
+          } else if (rawStatus == 'CANCELADA') {
+            motivo = 'Cancelado';
+          } else if (regulacao?['precisaAmbulancia'] == false) {
+            motivo = 'MR orientou';
+          }
+
+          return HistoricoEmergenciaModel(
+            id: id,
+            numero: numero,
+            apelido: apelido,
+            tipoLigacao: tipoLigacao,
+            encerradoEm: encerradoEm,
+            motivo: motivo,
+          );
+        }).toList();
+      } else {
+        throw Exception(
+          'Erro ao buscar histórico de emergências: ${response.statusCode} - ${response.body}',
+        );
+      }
+    } catch (e) {
+      throw Exception('Falha na comunicação ao buscar histórico de emergências: $e');
+    }
   }
 }

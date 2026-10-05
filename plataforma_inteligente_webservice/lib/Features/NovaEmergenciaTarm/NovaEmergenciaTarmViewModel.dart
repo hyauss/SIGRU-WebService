@@ -1,9 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:plataforma_inteligente_webservice/DesingSystem/Core/SecureStorage.dart';
 import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/Models/DadosOcorrenciaModel.dart';
+import 'NovaEmergenciaTarmService.dart';
 import 'Models/EmergenciaModel.dart';
 
 class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   
+  final NovaEmergenciaTarmService _tarmService = NovaEmergenciaTarmService();
+  bool isSalvando = false;
+
+  // Controladores dos dados da ocorrência
+  final TextEditingController nomeSolicitanteController = TextEditingController();
+  final TextEditingController telefoneSolicitanteController = TextEditingController();
+  final TextEditingController municipioController = TextEditingController();
+  final TextEditingController bairroController = TextEditingController();
+  final TextEditingController logradouroController = TextEditingController();
+  final TextEditingController numeroController = TextEditingController();
+  final TextEditingController avenidaProximaController = TextEditingController();
+  final TextEditingController pontoReferenciaAvenidaController = TextEditingController();
+  final TextEditingController pontoReferenciaLocalController = TextEditingController();
+  final TextEditingController descricaoOcorrenciaController = TextEditingController();
+
   //Emergencia? emergenciaSelecionada;
   
   // Dados da ocorrência
@@ -384,25 +401,18 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  void buscarEmergencias() {
-    // TODO: QUANDO TIVER BACK SERÁ CHAMADO AQUI
-    emergenciasEncontradas = [
-      EmergenciaModel(
-        telefoneSolicitante: '(11) 98765-4321',
-        apelido: '(RC2) Alergia',
-        logradouro: 'Avenida Exemplo 321, Mooca - SP',
-        falaDoPaciente: 'Balbuciando',
-        consegueFalar: 'Sim',
-        mexeOsBracos: 'Não',
-        mexeAsPernas: 'Sim',
-        estaSangrando: 'Não',
-        respiracaoPaciente: 'Normal',
-        estaComFaltaDeAr: 'Não',
-        corPeleNormal: 'Sim',
-        peleQuenteOuFria: 'Quente',
-      ),
-    ];
-
+  Future<void> buscarEmergencias() async {
+    try {
+      final token = await SecureStorage.getToken();
+      final results = await _tarmService.buscarEmergencias(
+        token: token,
+        tipo: tipoBuscaEmergencia,
+        query: buscaEmergenciaController.text.trim(),
+      );
+      emergenciasEncontradas = results.map((e) => EmergenciaModel.fromJson(e)).toList();
+    } catch (e) {
+      emergenciasEncontradas = [];
+    }
     notifyListeners();
   }
 
@@ -496,4 +506,152 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   final TextEditingController teveAlgumDesmaioController = TextEditingController();
   final TextEditingController teveQuantasVezesController = TextEditingController();
   final TextEditingController teveSangramentosAnterioresController = TextEditingController();
+
+  Future<bool> salvarEmergencia(BuildContext context) async {
+    if (tipoLigacao == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Por favor, selecione o tipo da ligação.'),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return false;
+    }
+
+    if (telefoneSolicitanteController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Por favor, informe o telefone do solicitante.'),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return false;
+    }
+
+    if (isAtendimento) {
+      if (municipioController.text.trim().isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Por favor, informe o município.'),
+            backgroundColor: Colors.orange,
+          ),
+        );
+        return false;
+      }
+
+      if (logradouroController.text.trim().isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Por favor, informe o logradouro.'),
+            backgroundColor: Colors.orange,
+          ),
+        );
+        return false;
+      }
+
+      if (pontoReferenciaLocalController.text.trim().isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Por favor, informe o ponto de referência do local.'),
+            backgroundColor: Colors.orange,
+          ),
+        );
+        return false;
+      }
+
+      if (apelido == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Por favor, selecione o apelido da ocorrência.'),
+            backgroundColor: Colors.orange,
+          ),
+        );
+        return false;
+      }
+    }
+
+    isSalvando = true;
+    notifyListeners();
+
+    try {
+      final token = await SecureStorage.getToken();
+
+      final response = await _tarmService.registrarEmergencia(
+        token: token,
+        tipoLigacao: tipoLigacao!.label,
+        solicitante: {
+          'nome': nomeSolicitanteController.text.trim(),
+          'telefone': telefoneSolicitanteController.text.trim(),
+        },
+        localizacao: {
+          'municipio': municipioController.text.trim(),
+          'bairro': bairroController.text.trim(),
+          'logradouro': logradouroController.text.trim(),
+          'numero': numeroController.text.trim(),
+          'avenidaProxima': avenidaProximaController.text.trim(),
+          'referenciaAvenida': pontoReferenciaAvenidaController.text.trim(),
+          'referenciaLocal': pontoReferenciaLocalController.text.trim(),
+        },
+        triagemTarm: {
+          'apelido': apelido?.label,
+          'descricaoOcorrencia': descricaoOcorrenciaController.text.trim(),
+          'forteValenciaSocial': forteValenciaSocial,
+          'etiologiaPotencialmenteGrave': etiologiaPotencialmenteGrave,
+          'semiologiaPotencialmenteGrave': semiologiaPotencialmenteGrave,
+          'falaDoPaciente': falaDoPaciente,
+          'consegueFalar': consegueFalar,
+          'mexeOsBracos': mexeOsBracos,
+          'mexeAsPernas': mexeAsPernas,
+          'respiracaoPaciente': respiracaoPaciente,
+          'estaComFaltaDeAr': estaComFaltaDeAr,
+          'corPeleNormal': corPeleNormal,
+          'peleQuenteOuFria': peleQuenteOuFria,
+          'estaSangrando': estaSangrando,
+          'quantoOndeSangrando': quantoOndeSangrando,
+          'queixasAdicionais': queixasAdicionais,
+          'respostasEspecificas': Map<String, dynamic>.from(respostasEspecificas),
+        },
+      );
+
+      if (context.mounted) {
+        final id = response['id'] ?? '';
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Ocorrência registrada com sucesso! ${id.isNotEmpty ? '(ID: $id)' : ''}'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+      return true;
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Erro ao salvar ocorrência: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+      return false;
+    } finally {
+      isSalvando = false;
+      notifyListeners();
+    }
+  }
+
+  @override
+  void dispose() {
+    nomeSolicitanteController.dispose();
+    telefoneSolicitanteController.dispose();
+    municipioController.dispose();
+    bairroController.dispose();
+    logradouroController.dispose();
+    numeroController.dispose();
+    avenidaProximaController.dispose();
+    pontoReferenciaAvenidaController.dispose();
+    pontoReferenciaLocalController.dispose();
+    descricaoOcorrenciaController.dispose();
+    buscaEmergenciaController.dispose();
+    super.dispose();
+  }
 }
