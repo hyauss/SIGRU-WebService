@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/Models/DadosOcorrenciaModel.dart';
 import '../Color/AppColors.dart';
 
 class StatusBadge extends StatelessWidget {
   final String status;
 
   const StatusBadge({Key? key, required this.status}) : super(key: key);
+
+  StatusBadge.fromEnum(StatusEmergencia statusEnum, {Key? key})
+      : status = statusEnum.label,
+        super(key: key);
 
   @override
   Widget build(BuildContext context) {

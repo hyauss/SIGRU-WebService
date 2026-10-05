@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/NovaEmergenciaTarmViewModel.dart';
-
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Color/AppColors.dart';
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Header/SigruHeader.dart';
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Text/TextDesignSystem.dart';
+import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/NovaEmergenciaTarmViewModel.dart';
 
 import 'Components/DadosOcorrenciaSection.dart';
 import 'Components/DadosPacienteSection.dart';
-import 'Components/PerguntasEspecificasSection.dart';
 import 'Components/NovaEmergenciaCard.dart';
+import 'Components/PerguntasEspecificasSection.dart';
 
 class NovaEmergenciaTarmView extends StatefulWidget {
   const NovaEmergenciaTarmView({super.key});
