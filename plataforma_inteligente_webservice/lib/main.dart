@@ -48,10 +48,8 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
         
-        // Altere aqui a rota inicial conforme o perfil que deseja testar no momento:
-        // - '/tarm_ativas'            -> Tela Principal do TARM
-        // - '/medico_regulador_ativas' -> Tela Principal do Médico Regulador
-        initialRoute: '/medico_regulador_ativas',
+        // Define qual tela abre assim que o app inicia:
+        initialRoute: '/',
 
         routes: {
           // 1. Autenticação
