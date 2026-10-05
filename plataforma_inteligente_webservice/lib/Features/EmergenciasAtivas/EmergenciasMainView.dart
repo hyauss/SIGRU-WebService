@@ -1,0 +1,135 @@
+import 'package:flutter/material.dart';
+import '../../DesingSystem/Components/Header/SigruHeader.dart';
+import '../../DesingSystem/Components/EmptyState/EmptyEmergenciasWidget.dart';
+import '../../DesingSystem/Components/Table/EmergenciasTableWidget.dart';
+import '../../DesingSystem/Components/Table/HistoricoTableWidget.dart';
+import '../../DesingSystem/Components/Color/AppColors.dart';
+import '../../DesingSystem/Components/Inputs/SearchInputField.dart';
+import '../../DesingSystem/Components/Buttons/PrimaryButton.dart';
+import '../../DesingSystem/Components/Tabs/EmergencyTabsWidget.dart';
+
+import 'ActiveEmergencieService.dart';
+import 'ActiveEmergencieViewModel.dart';
+import '../HistoricoEmergencias/HistoricoEmergencieService.dart';
+import '../HistoricoEmergencias/HistoricoEmergencieViewModel.dart';
+
+class EmergenciasMainView extends StatefulWidget {
+  const EmergenciasMainView({Key? key}) : super(key: key);
+
+  @override
+  State<EmergenciasMainView> createState() => _EmergenciasMainViewState();
+}
+
+class _EmergenciasMainViewState extends State<EmergenciasMainView> {
+  EmergencyTab _currentTab = EmergencyTab.ativas;
+
+  late final ActiveEmergencieViewModel _activeViewModel;
+  late final HistoricoEmergencieViewModel _historicoViewModel;
+
+  @override
+  void initState() {
+    super.initState();
+    _activeViewModel = ActiveEmergencieViewModel(ActiveEmergencieService());
+    _historicoViewModel = HistoricoEmergencieViewModel(HistoricoEmergencieService());
+
+    _activeViewModel.addListener(_onStateChanged);
+    _historicoViewModel.addListener(_onStateChanged);
+
+    _activeViewModel.loadEmergencias();
+    _historicoViewModel.loadHistorico();
+  }
+
+  void _onStateChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _activeViewModel.removeListener(_onStateChanged);
+    _historicoViewModel.removeListener(_onStateChanged);
+    super.dispose();
+  }
+
+  void _onSearchChanged(String query) {
+    if (_currentTab == EmergencyTab.ativas) {
+      _activeViewModel.filterSearch(query);
+    } else {
+      _historicoViewModel.filterSearch(query);
+    }
+  }
+
+  void _onTabChanged(EmergencyTab newTab) {
+    if (_currentTab == newTab) return;
+    setState(() {
+      _currentTab = newTab;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bool isAtivas = _currentTab == EmergencyTab.ativas;
+    final bool isLoading = isAtivas ? _activeViewModel.isLoading : _historicoViewModel.isLoading;
+    final bool isEmpty = isAtivas ? _activeViewModel.isEmpty : _historicoViewModel.isEmpty;
+
+    return Scaffold(
+      backgroundColor: AppColors.pageBackground,
+      body: Column(
+        children: [
+          // 1. Cabeçalho Superior SIGRU (Estático, sem recarregar)
+          SigruHeader(
+            onLogout: () => Navigator.pushReplacementNamed(context, '/'),
+          ),
+
+          // 2. Conteúdo Principal
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Abas e Campo de Busca
+                  Row(
+                    children: [
+                      EmergencyTabsWidget(
+                        activeTab: _currentTab,
+                        onTabChanged: _onTabChanged,
+                      ),
+                      const Spacer(),
+                      SearchInputField(
+                        onChanged: _onSearchChanged,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Botão Nova Emergência
+                  PrimaryButton(
+                    label: 'Nova emergência',
+                    icon: Icons.add,
+                    onPressed: () {},
+                  ),
+                  const SizedBox(height: 24),
+
+                  // 3. Alternância suave: Apenas a tabela/estado vazio é substituído!
+                  if (isLoading)
+                    const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(40.0),
+                        child: CircularProgressIndicator(color: AppColors.primaryBlack),
+                      ),
+                    )
+                  else if (isEmpty)
+                    const EmptyEmergenciasWidget()
+                  else if (isAtivas)
+                    EmergenciasTableWidget(emergencias: _activeViewModel.emergencias)
+                  else
+                    HistoricoTableWidget(historico: _historicoViewModel.historico),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
