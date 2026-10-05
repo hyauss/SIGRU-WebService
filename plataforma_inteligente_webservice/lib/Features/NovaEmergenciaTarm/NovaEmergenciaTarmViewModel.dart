@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/Models/DadosOcorrenciaModel.dart';
+import 'Models/EmergenciaModel.dart';
 
 class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   
@@ -44,11 +45,11 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   bool get isAtendimento =>
       tipoLigacao == TipoLigacao.atendimento;
 
+  bool get isCobranca =>
+      tipoLigacao == TipoLigacao.cobranca;
+
   bool get mostrarDadosCompletosOcorrencia =>
       isAmvImv || isAtendimento;
-
-  bool get mostrarDadosPaciente =>
-      isAtendimento;
 
   bool get mostrarQuantoOndeSangrando =>
       isAtendimento && estaSangrando == 'sim';
@@ -61,9 +62,17 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
       etiologiaPotencialmenteGrave ||
       semiologiaPotencialmenteGrave;
 
-  /* bool get mostrarRespostaAnterior =>
-    tipoLigacao == TipoLigacao.cobranca &&
-    emergenciaSelecionada != null; */
+  bool get mostrarDadosPaciente =>
+    isAtendimento ||
+    (isCobranca && emergenciaSelecionada != null);
+
+  bool get mostrarRespostaAnterior =>
+    isCobranca && emergenciaSelecionada != null;
+
+  bool get isDesistencia => tipoLigacao == TipoLigacao.desistencia;
+
+  bool get mostrarBuscaEmergencia =>
+      isCobranca || isDesistencia;
 
   // Funções para alteração do valor
   void alterarTipoLigacao(TipoLigacao? valor) {
@@ -339,6 +348,79 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
 
   bool get mostrarComoEEssaDor =>
       respostasEspecificas['temDorAbdominal'] == 'sim';
+
+  // Busca da emergência
+  String tipoBuscaEmergencia = 'telefone';
+
+  final TextEditingController buscaEmergenciaController =
+      TextEditingController();
+
+  List<EmergenciaModel> emergenciasEncontradas = [];
+
+  EmergenciaModel? emergenciaSelecionada;
+
+  void alterarTipoBuscaEmergencia(String? valor) {
+    if (valor == null) return;
+
+    tipoBuscaEmergencia = valor;
+
+    buscaEmergenciaController.clear();
+    emergenciasEncontradas.clear();
+    emergenciaSelecionada = null;
+
+    notifyListeners();
+  }
+
+  void limparBuscaEmergencia() {
+    buscaEmergenciaController.clear();
+    emergenciasEncontradas.clear();
+    emergenciaSelecionada = null;
+
+    notifyListeners();
+  }
+
+  void selecionarEmergencia(EmergenciaModel? emergencia) {
+    emergenciaSelecionada = emergencia;
+    notifyListeners();
+  }
+
+  void buscarEmergencias() {
+    // TODO: QUANDO TIVER BACK SERÁ CHAMADO AQUI
+    emergenciasEncontradas = [
+      EmergenciaModel(
+        telefoneSolicitante: '(11) 98765-4321',
+        apelido: '(RC2) Alergia',
+        logradouro: 'Avenida Exemplo 321, Mooca - SP',
+        falaDoPaciente: 'Balbuciando',
+        consegueFalar: 'Sim',
+        mexeOsBracos: 'Não',
+        mexeAsPernas: 'Sim',
+        estaSangrando: 'Não',
+        respiracaoPaciente: 'Normal',
+        estaComFaltaDeAr: 'Não',
+        corPeleNormal: 'Sim',
+        peleQuenteOuFria: 'Quente',
+      ),
+    ];
+
+    notifyListeners();
+  }
+
+  String get labelCampoBuscaEmergencia {
+    switch (tipoBuscaEmergencia) {
+      case 'telefone':
+        return 'Informe o telefone do solicitante';
+
+      case 'nome':
+        return 'Informe o nome do solicitante';
+
+      case 'logradouro':
+        return 'Informe o logradouro';
+
+      default:
+        return '';
+    }
+  }
 
   // CONTROLLERS
   final TextEditingController alergicoAQueController = TextEditingController();

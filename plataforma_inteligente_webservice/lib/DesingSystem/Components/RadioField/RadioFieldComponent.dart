@@ -16,6 +16,7 @@ class RadioFieldComponent<T> extends StatelessWidget {
   final T? value;
   final ValueChanged<T?>? onChanged;
   final Axis direction;
+  final double bottomPadding;
 
   const RadioFieldComponent({
     super.key,
@@ -24,6 +25,7 @@ class RadioFieldComponent<T> extends StatelessWidget {
     required this.value,
     this.onChanged,
     this.direction = Axis.horizontal,
+    this.bottomPadding = 24,
   });
 
   @override
@@ -31,7 +33,7 @@ class RadioFieldComponent<T> extends StatelessWidget {
     final isHorizontal = direction == Axis.horizontal;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: EdgeInsets.only(bottom: bottomPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -49,6 +51,7 @@ class RadioFieldComponent<T> extends StatelessWidget {
           Flex(
             direction: direction,
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               for (int i = 0; i < items.length; i++) ...[
                 Row(
@@ -58,15 +61,18 @@ class RadioFieldComponent<T> extends StatelessWidget {
                       value: items[i].value,
                       groupValue: value,
                       onChanged: onChanged,
-                      fillColor: WidgetStateProperty.resolveWith<Color>((states) {
+                      fillColor:
+                          WidgetStateProperty.resolveWith<Color>((states) {
                         if (states.contains(WidgetState.selected)) {
                           return const Color(0xFF30AFF9);
                         }
 
                         return const Color(0xFF757575);
                       }),
-                      overlayColor: WidgetStateProperty.all(Colors.transparent),
-                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      overlayColor:
+                          WidgetStateProperty.all(Colors.transparent),
+                      materialTapTargetSize:
+                          MaterialTapTargetSize.shrinkWrap,
                       visualDensity: VisualDensity.compact,
                     ),
                     Text(

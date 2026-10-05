@@ -79,148 +79,150 @@ class DadosOcorrenciaSection extends StatelessWidget {
         ),
 
 
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: TextFieldComponent(
-                label: 'Município *',
+        if (viewModel.isAtendimento) ...[
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: TextFieldComponent(
+                  label: 'Município *',
+                ),
               ),
-            ),
 
-            const SizedBox(width: 40),
+              const SizedBox(width: 40),
 
-            Expanded(
-              child: TextFieldComponent(
-                label: 'Bairro',
+              Expanded(
+                child: TextFieldComponent(
+                  label: 'Bairro',
+                ),
               ),
-            ),
 
-            const SizedBox(width: 40),
+              const SizedBox(width: 40),
 
-            Expanded(
-              child: TextFieldComponent(
-                label: 'Logradouro *',
+              Expanded(
+                child: TextFieldComponent(
+                  label: 'Logradouro *',
+                ),
               ),
-            ),
 
-            const SizedBox(width: 40),
+              const SizedBox(width: 40),
 
-            Expanded(
-              child: TextFieldComponent(
-                label: 'Número',
+              Expanded(
+                child: TextFieldComponent(
+                  label: 'Número',
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
 
-
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: TextFieldComponent(
-                label: 'Avenida próxima conhecida',
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: TextFieldComponent(
+                  label: 'Avenida próxima conhecida',
+                ),
               ),
-            ),
 
-            const SizedBox(width: 40),
+              const SizedBox(width: 40),
 
-            Expanded(
-              flex: 3,
-              child: TextFieldComponent(
-                label: 'Ponto de referência da avenida para chegar no endereço',
+              Expanded(
+                flex: 3,
+                child: TextFieldComponent(
+                  label:
+                      'Ponto de referência da avenida para chegar no endereço',
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
 
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              flex: 4,
-              child: TextFieldComponent(
-                label: 'Ponto de referência do local *',
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 4,
+                child: TextFieldComponent(
+                  label: 'Ponto de referência do local *',
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
 
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              flex: 4,
-              child: TextFieldComponent(
-                label: 'Descrição da ocorrência',
-                maxLines: 4,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 4,
+                child: TextFieldComponent(
+                  label: 'Descrição da ocorrência',
+                  maxLines: 4,
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
 
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              flex: 4,
-              child: CheckboxFieldComponent(
-                label: '3S detectado?',
-                items: [
-                  CheckboxFieldItem(
-                    label: 'Forte valência social'
-                  ),
-                  CheckboxFieldItem(
-                    label: 'Etiologia potencialmente grave'
-                  ),
-                  CheckboxFieldItem(
-                    label: 'Semiologia potencialmente grave'
-                  ),
-                ],
-                values: [
-                  viewModel.forteValenciaSocial,
-                  viewModel.etiologiaPotencialmenteGrave,
-                  viewModel.semiologiaPotencialmenteGrave,
-                ],
-                onChanged: (index) {
-                  viewModel.alterar3S(index);
-                },
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 4,
+                child: CheckboxFieldComponent(
+                  label: '3S detectado?',
+                  items: [
+                    CheckboxFieldItem(
+                      label: 'Forte valência social',
+                    ),
+                    CheckboxFieldItem(
+                      label: 'Etiologia potencialmente grave',
+                    ),
+                    CheckboxFieldItem(
+                      label: 'Semiologia potencialmente grave',
+                    ),
+                  ],
+                  values: [
+                    viewModel.forteValenciaSocial,
+                    viewModel.etiologiaPotencialmenteGrave,
+                    viewModel.semiologiaPotencialmenteGrave,
+                  ],
+                  onChanged: (index) {
+                    viewModel.alterar3S(index);
+                  },
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
 
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              flex: 2,
-              child: DropDownComponent<Apelidos>(
-                label: 'Apelido *',
-                items: Apelidos.values,
-                itemLabel: (apelido) => apelido.label,
-                value: viewModel.apelido,
-                searchable: true,
-                onChanged: (value) {
-                  viewModel.alterarApelido(value);
-                },
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 2,
+                child: DropDownComponent<Apelidos>(
+                  label: 'Apelido *',
+                  items: Apelidos.values,
+                  itemLabel: (apelido) => apelido.label,
+                  value: viewModel.apelido,
+                  searchable: true,
+                  onChanged: (value) {
+                    viewModel.alterarApelido(value);
+                  },
+                ),
               ),
-            ),
 
-            const SizedBox(width: 40),
-            
-            const Expanded(
-              child: SizedBox(),
-            ),
+              const SizedBox(width: 40),
 
-            const SizedBox(width: 40),
-            
-            const Expanded(
-              child: SizedBox(),
-            ),
-          ],
-        ),
+              const Expanded(
+                child: SizedBox(),
+              ),
+
+              const SizedBox(width: 40),
+
+              const Expanded(
+                child: SizedBox(),
+              ),
+            ],
+          ),
+],
       ],
     );
   }
