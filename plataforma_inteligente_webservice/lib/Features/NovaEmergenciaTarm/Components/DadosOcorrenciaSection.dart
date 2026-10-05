@@ -4,7 +4,7 @@ import 'package:plataforma_inteligente_webservice/DesingSystem/Components/TextFi
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/DropDown/DropDownComponent.dart';
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/CheckboxField/CheckboxFieldComponent.dart';
 import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/Models/DadosOcorrenciaModel.dart';
-import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/NovaEmergenciaTarmViewModel.dart';
+import '../NovaEmergenciaTarmViewModel.dart';
 
 class DadosOcorrenciaSection extends StatelessWidget {
   final NovaEmergenciaTarmViewModel viewModel;
@@ -42,6 +42,7 @@ class DadosOcorrenciaSection extends StatelessWidget {
             Expanded(
               child: TextFieldComponent(
                 label: 'Nome do solicitante',
+                controller: viewModel.nomeSolicitanteController,
               ),
             ),
 
@@ -52,6 +53,7 @@ class DadosOcorrenciaSection extends StatelessWidget {
                 label: 'Telefone do solicitante *',
                 keyboardType: TextInputType.phone,
                 inputFormatter: telefoneMask,
+                controller: viewModel.telefoneSolicitanteController,
               ),
             ),
 
@@ -86,6 +88,7 @@ class DadosOcorrenciaSection extends StatelessWidget {
               Expanded(
                 child: TextFieldComponent(
                   label: 'Município *',
+                  controller: viewModel.municipioController,
                 ),
               ),
 
@@ -94,6 +97,7 @@ class DadosOcorrenciaSection extends StatelessWidget {
               Expanded(
                 child: TextFieldComponent(
                   label: 'Bairro',
+                  controller: viewModel.bairroController,
                 ),
               ),
 
@@ -102,6 +106,7 @@ class DadosOcorrenciaSection extends StatelessWidget {
               Expanded(
                 child: TextFieldComponent(
                   label: 'Logradouro *',
+                  controller: viewModel.logradouroController,
                 ),
               ),
 
@@ -110,6 +115,7 @@ class DadosOcorrenciaSection extends StatelessWidget {
               Expanded(
                 child: TextFieldComponent(
                   label: 'Número',
+                  controller: viewModel.numeroController,
                 ),
               ),
             ],
@@ -121,6 +127,7 @@ class DadosOcorrenciaSection extends StatelessWidget {
               Expanded(
                 child: TextFieldComponent(
                   label: 'Avenida próxima conhecida',
+                  controller: viewModel.avenidaProximaController,
                 ),
               ),
 
@@ -131,6 +138,7 @@ class DadosOcorrenciaSection extends StatelessWidget {
                 child: TextFieldComponent(
                   label:
                       'Ponto de referência da avenida para chegar no endereço',
+                  controller: viewModel.pontoReferenciaAvenidaController,
                 ),
               ),
             ],
@@ -143,6 +151,7 @@ class DadosOcorrenciaSection extends StatelessWidget {
                 flex: 4,
                 child: TextFieldComponent(
                   label: 'Ponto de referência do local *',
+                  controller: viewModel.pontoReferenciaLocalController,
                 ),
               ),
             ],
@@ -156,6 +165,7 @@ class DadosOcorrenciaSection extends StatelessWidget {
                 child: TextFieldComponent(
                   label: 'Descrição da ocorrência',
                   maxLines: 4,
+                  controller: viewModel.descricaoOcorrenciaController,
                 ),
               ),
             ],
