@@ -77,6 +77,13 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   // Funções para alteração do valor
   void alterarTipoLigacao(TipoLigacao? valor) {
     tipoLigacao = valor;
+
+    if (valor == TipoLigacao.amvImv) {
+      apelido = Apelidos.rt3;
+    } else {
+      apelido = null;
+    }
+    
     notifyListeners();
   }
 

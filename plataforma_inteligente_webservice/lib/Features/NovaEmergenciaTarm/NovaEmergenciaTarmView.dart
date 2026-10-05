@@ -117,7 +117,7 @@ class _NovaEmergenciaTarmViewState
                                             viewModel.mostrarRespostaAnterior,
                                       ),
 
-                                    if (viewModel.isAtendimento)
+                                    if (viewModel.isAtendimento || viewModel.isAmvImv)
                                       PerguntasEspecificasSection(
                                         viewModel: viewModel,
                                       ),
