@@ -391,6 +391,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
       respostasEspecificas['temDorAbdominal'] == 'sim';
 
   // Busca da emergência
+  bool buscaEmergenciaRealizada = false;
   String tipoBuscaEmergencia = 'telefone';
 
   final TextEditingController buscaEmergenciaController =
@@ -408,6 +409,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
     buscaEmergenciaController.clear();
     emergenciasEncontradas.clear();
     emergenciaSelecionada = null;
+    buscaEmergenciaRealizada = false;
 
     notifyListeners();
   }
@@ -416,6 +418,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
     buscaEmergenciaController.clear();
     emergenciasEncontradas.clear();
     emergenciaSelecionada = null;
+    buscaEmergenciaRealizada = false;
 
     notifyListeners();
   }
@@ -434,8 +437,10 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
         query: buscaEmergenciaController.text.trim(),
       );
       emergenciasEncontradas = results.map((e) => EmergenciaModel.fromJson(e)).toList();
+      buscaEmergenciaRealizada = true;
     } catch (e) {
       emergenciasEncontradas = [];
+      buscaEmergenciaRealizada = true;
     }
     notifyListeners();
   }

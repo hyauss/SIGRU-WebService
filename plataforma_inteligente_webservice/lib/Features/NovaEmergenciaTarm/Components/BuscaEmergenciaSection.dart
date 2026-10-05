@@ -145,25 +145,25 @@ class BuscaEmergenciaSection extends StatelessWidget {
             const SizedBox(width: 24),
 
             Expanded(
-            flex: 2,
-            child: viewModel.emergenciasEncontradas.isNotEmpty
-                ? Column(
-                    children: viewModel.emergenciasEncontradas
-                        .map(
+              flex: 2,
+              child: viewModel.emergenciasEncontradas.isNotEmpty
+                  ? Column(
+                      children: viewModel.emergenciasEncontradas
+                          .map(
                             (emergencia) => _EmergenciaResultado(
-                            emergencia: emergencia,
-                            selecionada:
-                                viewModel.emergenciaSelecionada == emergencia,
-                            onSelected: () {
-                                viewModel.selecionarEmergencia(
-                                emergencia,
-                                );
-                            },
+                              emergencia: emergencia,
+                              selecionada:
+                                  viewModel.emergenciaSelecionada == emergencia,
+                              onSelected: () {
+                                viewModel.selecionarEmergencia(emergencia);
+                              },
                             ),
-                        )
-                        .toList(),
+                          )
+                          .toList(),
                     )
-                : const SizedBox.shrink(),
+                  : viewModel.buscaEmergenciaRealizada
+                      ? const _NenhumaEmergenciaEncontrada()
+                      : const SizedBox.shrink(),
             ),
           ],
         ),
@@ -275,6 +275,43 @@ class _InformacaoResultado extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _NenhumaEmergenciaEncontrada extends StatelessWidget {
+  const _NenhumaEmergenciaEncontrada();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(
+              'lib/DesingSystem/Assets/Icons/baseline-content-paste-off.png',
+              width: 64,
+              height: 64,
+              fit: BoxFit.contain,
+            ),
+
+            const SizedBox(height: 24),
+
+            const Text(
+              'Não foi encontrada nenhuma emergência',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: Colors.black,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
