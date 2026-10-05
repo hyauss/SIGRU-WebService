@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:plataforma_inteligente_webservice/Features/Login/ViewModel/LoginViewModel.dart';
+import 'package:provider/provider.dart';
 
 class SigruHeader extends StatelessWidget {
-  final VoidCallback? onLogout;
 
-  const SigruHeader({Key? key, this.onLogout}) : super(key: key);
+  const SigruHeader({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +33,11 @@ class SigruHeader extends StatelessWidget {
 
           // Botão Desconectar / Logout
           InkWell(
-            onTap: onLogout,
+            onTap: () async {
+              await context.read<LoginViewModel>().logout();
+              Navigator.pushReplacementNamed(context, '/');
+
+            },
             borderRadius: BorderRadius.circular(4),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

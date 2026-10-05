@@ -21,6 +21,7 @@ class _LoginViewState extends State<LoginView> {
         break;
       case UserRoleEnum.medicalRegulator:
         destinationName = 'Painel do MÉDICO REGULADOR';
+        Navigator.pushReplacementNamed(context, '/medico_regulador_ativas');
         break;
       case UserRoleEnum.radioOperator:
         destinationName = 'Painel de Frota do RÁDIO OPERADOR';
