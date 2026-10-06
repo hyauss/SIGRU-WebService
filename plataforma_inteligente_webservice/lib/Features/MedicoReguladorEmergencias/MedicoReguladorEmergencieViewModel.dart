@@ -1,47 +1,60 @@
 import 'package:flutter/material.dart';
 import 'MedicoReguladorEmergenciaModel.dart';
 import 'MedicoReguladorEmergencieService.dart';
+import 'package:plataforma_inteligente_webservice/DesingSystem/Models/HistoricoEmergenciaModel.dart';
 
 class MedicoReguladorEmergencieViewModel extends ChangeNotifier {
-  final MedicoReguladorEmergencieService service;
+  final MedicoReguladorEmergencieService _service;
 
   List<MedicoReguladorEmergenciaModel> _allEmergencias = [];
-  List<MedicoReguladorEmergenciaModel> _filteredEmergencias = [];
+  List<HistoricoEmergenciaModel> _allHistorico = [];
+
+  String _searchQuery = '';
   bool _isLoading = false;
 
-  MedicoReguladorEmergencieViewModel(this.service);
+  MedicoReguladorEmergencieViewModel(this._service);
 
-  List<MedicoReguladorEmergenciaModel> get emergencias => _filteredEmergencias;
   bool get isLoading => _isLoading;
-  bool get isEmpty => !_isLoading && _filteredEmergencias.isEmpty;
+
+  // Retorna as emergências ativas filtradas pela busca
+  List<MedicoReguladorEmergenciaModel> get emergencias {
+    if (_searchQuery.isEmpty) return _allEmergencias;
+    final query = _searchQuery.toLowerCase();
+    return _allEmergencias.where((e) {
+      return e.numero.toLowerCase().contains(query) ||
+          e.apelido.toLowerCase().contains(query) ||
+          e.status.toLowerCase().contains(query) ||
+          e.tipoLigacao.toLowerCase().contains(query);
+    }).toList();
+  }
+
+  // Retorna o histórico filtrado pela busca
+  List<HistoricoEmergenciaModel> get historico {
+    if (_searchQuery.isEmpty) return _allHistorico;
+    final query = _searchQuery.toLowerCase();
+    return _allHistorico.where((h) {
+      return h.numero.toLowerCase().contains(query) ||
+          h.apelido.toLowerCase().contains(query) ||
+          h.tipoLigacao.toLowerCase().contains(query) ||
+          h.motivo.toLowerCase().contains(query) ||
+          h.encerradoEm.toLowerCase().contains(query);
+    }).toList();
+  }
 
   Future<void> loadEmergencias() async {
     _isLoading = true;
     notifyListeners();
 
-    try {
-      _allEmergencias = await service.fetchEmergenciasAtivas();
-      _filteredEmergencias = List.from(_allEmergencias);
-    } catch (e) {
-      _allEmergencias = [];
-      _filteredEmergencias = [];
-    } finally {
-      _isLoading = false;
-      notifyListeners();
-    }
+    _allEmergencias = await _service.fetchEmergenciasAtivas();
+    _allHistorico = await _service.fetchHistorico();
+
+    _isLoading = false;
+    notifyListeners();
   }
 
+  // Atualiza o termo de busca e notifica a View para reconstruir a tabela
   void filterSearch(String query) {
-    if (query.isEmpty) {
-      _filteredEmergencias = List.from(_allEmergencias);
-    } else {
-      _filteredEmergencias = _allEmergencias.where((item) {
-        final q = query.toLowerCase();
-        return item.numero.toLowerCase().contains(q) ||
-            item.apelido.toLowerCase().contains(q) ||
-            item.status.toLowerCase().contains(q);
-      }).toList();
-    }
+    _searchQuery = query.trim();
     notifyListeners();
   }
 }

@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-// Componentes do Design System
+// Componentes do Design System (Header, Tabs e Inputs)
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Header/SigruHeader.dart';
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Tabs/EmergencyTabsWidget.dart';
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Inputs/SearchInputField.dart';
+
+// Tabelas do Design System
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Table/MedicoReguladorTableWidget.dart';
+import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Table/HistoricoTableWidget.dart';
 
-// Import do Modal de Desistência
-import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Modal/DesistenciaSolicitacao.dart';
+// Modais
+import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Modal/RiscoRelatado.dart';
 
-// Camadas da Feature
+// ViewModel e Models
 import 'MedicoReguladorEmergenciaModel.dart';
 import 'MedicoReguladorEmergencieService.dart';
 import 'MedicoReguladorEmergencieViewModel.dart';
@@ -42,35 +45,6 @@ class __MedicoReguladorMainContentState
   EmergencyTab _activeTab = EmergencyTab.ativas;
 
   @override
-  void initState() {
-    super.initState();
-    // Dispara o modal automaticamente logo após a renderização da tela
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _exibirModalDesistencia(context);
-    });
-  }
-
-  void _exibirModalDesistencia(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) => DesistenciaSolicitacaoModal(
-        solicitacaoCancelada: '(RT1) Afogamento',
-        dataHora: '24/06/2026 às 08:58',
-        motivoCancelamento:
-            'O solicitante informou que a vítima foi retirada da água por populares e não necessita mais de atendimento de urgência.',
-        onConfirmar: () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Desistência registrada com sucesso!'),
-              backgroundColor: Color(0xFF16A34A),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<MedicoReguladorEmergencieViewModel>();
 
@@ -78,8 +52,10 @@ class __MedicoReguladorMainContentState
       backgroundColor: const Color(0xFFF9FAFB),
       body: Column(
         children: [
-          // 1. Cabeçalho Principal
-          const SigruHeader(),
+          // 1. Cabeçalho com suporte a Desconectar
+          SigruHeader(
+            onLogout: () => _desconectar(context),
+          ),
 
           // 2. Conteúdo Principal
           Expanded(
@@ -88,6 +64,7 @@ class __MedicoReguladorMainContentState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Abas e Campo de Busca
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -103,9 +80,11 @@ class __MedicoReguladorMainContentState
                       SizedBox(
                         width: 320,
                         child: SearchInputField(
-                          hintText: 'Buscar por número, apelido ou status...',
+                          hintText: 'Buscar...',
                           onChanged: (value) {
-                            viewModel.filterSearch(value);
+                            context
+                                .read<MedicoReguladorEmergencieViewModel>()
+                                .filterSearch(value);
                           },
                         ),
                       ),
@@ -113,7 +92,7 @@ class __MedicoReguladorMainContentState
                   ),
                   const SizedBox(height: 20),
 
-                  // Tabela
+                  // Alternância de Tabelas (Ativas x Histórico)
                   if (viewModel.isLoading)
                     const Center(
                       child: Padding(
@@ -121,40 +100,57 @@ class __MedicoReguladorMainContentState
                         child: CircularProgressIndicator(),
                       ),
                     )
-                  else if (viewModel.isEmpty)
-                    const Center(
-                      child: Padding(
-                        padding: EdgeInsets.all(40.0),
-                        child: Text(
-                          'Nenhuma emergência encontrada.',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.grey,
-                          ),
-                        ),
+                  else if (_activeTab == EmergencyTab.ativas) ...[
+                    if (viewModel.emergencias.isEmpty)
+                      _buildEmptyState('Sem emergências ativas')
+                    else
+                      MedicoReguladorTableWidget(
+                        emergencias: viewModel.emergencias,
+                        onActionTap: (item) {
+                          _handleAction(context, item);
+                        },
                       ),
-                    )
-                  else
-                    MedicoReguladorTableWidget(
-                      emergencias: viewModel.emergencias,
-                      onActionTap: (item) {
-                        _handleAction(context, item);
-                      },
-                    ),
+                  ] else ...[
+                    if (viewModel.historico.isEmpty)
+                      _buildEmptyState('Sem emergências no histórico')
+                    else
+                      HistoricoTableWidget(
+                        historico: viewModel.historico,
+                      ),
+                  ],
                 ],
               ),
             ),
           ),
         ],
       ),
-      // Botão Flutuante para testar o modal a qualquer momento
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _exibirModalDesistencia(context),
-        backgroundColor: const Color(0xFFF97316),
-        icon: const Icon(Icons.notifications_active, color: Colors.white),
-        label: const Text(
-          'Testar Modal Desistência',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+    );
+  }
+
+  // Componente para o Estado Vazio (Idêntico ao TARM)
+  Widget _buildEmptyState(String mensagem) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 80.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            const Icon(
+              Icons.assignment_outlined,
+              size: 64,
+              color: Color(0xFF4B5563),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              mensagem,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF1F2937),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -163,11 +159,28 @@ class __MedicoReguladorMainContentState
   void _handleAction(BuildContext context, MedicoReguladorEmergenciaModel item) {
     switch (item.acaoTipo) {
       case TipoAcaoMR.regular:
-        _exibirModalDesistencia(context);
+        Navigator.pushNamed(context, '/selected_emergency');
         break;
 
       case TipoAcaoMR.riscoRelatado:
-        // Modal de Risco
+        showDialog(
+          context: context,
+          builder: (context) => RiscoRelatadoModal(
+            numeroChamado: item.numero,
+            relatoEquipe:
+                'Equipe no local relata vias de acesso bloqueadas e solicitação de apoio.',
+            onConfirmar: (orgao, retorno) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    'Acionamento do $orgao registrado com sucesso para o chamado ${item.numero}!',
+                  ),
+                  backgroundColor: const Color(0xFF16A34A),
+                ),
+              );
+            },
+          ),
+        );
         break;
 
       case TipoAcaoMR.definirConduta:
@@ -177,11 +190,15 @@ class __MedicoReguladorMainContentState
       case TipoAcaoMR.finalizar:
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Emergência ${item.numero} finalizada.'),
+            content: Text('Emergência ${item.numero} finalizada com sucesso.'),
             backgroundColor: const Color(0xFF16A34A),
           ),
         );
         break;
     }
+  }
+
+  void _desconectar(BuildContext context) {
+    Navigator.pushNamedAndRemoveUntil(context, '/', (route) => false);
   }
 }
