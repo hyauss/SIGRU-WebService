@@ -6,18 +6,22 @@ class NovaEmergenciaTarmService {
   /// Registra uma nova emergência criada pelo TARM no backend.
   Future<Map<String, dynamic>> registrarEmergencia({
     String? token,
-    required String tipoLigacao,
+    String? tipoLigacao,
     required Map<String, dynamic> solicitante,
     required Map<String, dynamic> localizacao,
     required Map<String, dynamic> triagemTarm,
+    Map<String, dynamic>? cancelamento,
   }) async {
     final url = Uri.parse('${ApiConfig.baseUrl}/occurrence');
 
     final body = jsonEncode({
-      'tipoLigacao': tipoLigacao,
+      if (tipoLigacao != null)
+        'tipoLigacao': tipoLigacao,
       'solicitante': solicitante,
       'localizacao': localizacao,
       'triagemTarm': triagemTarm,
+      if (cancelamento != null)
+        'cancelamento': cancelamento,
     });
 
     final headers = {

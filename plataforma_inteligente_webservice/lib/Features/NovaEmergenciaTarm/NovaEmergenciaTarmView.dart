@@ -122,7 +122,18 @@ class _NovaEmergenciaTarmViewState
                                             foregroundColor: Colors.white,
                                             onPressed: viewModel.isSalvando
                                                 ? null
-                                                : () => viewModel.salvarEmergencia(context),
+                                                : () async {
+                                                    final sucesso =
+                                                        await viewModel.salvarEmergencia(context);
+
+                                                    if (sucesso && context.mounted) {
+                                                      Navigator.pushNamedAndRemoveUntil(
+                                                        context,
+                                                        '/tarm_ativas',
+                                                        (route) => false,
+                                                      );
+                                                    }
+                                                  },
                                           ),
 
                                           const SizedBox(width: 60),
@@ -138,9 +149,20 @@ class _NovaEmergenciaTarmViewState
                                               barrierDismissible: false,
                                               builder: (context) {
                                                 return CancelamentoEmergenciaModal(
-                                                  onConfirmar: (motivo, descricao) {
-                                                    print('Motivo: $motivo');
-                                                    print('Descrição: $descricao');
+                                                  onConfirmar: (motivo, descricao) async {
+                                                    final sucesso = await viewModel.salvarEmergencia(
+                                                      context,
+                                                      motivoCancelamento: motivo,
+                                                      descricaoCancelamento: descricao,
+                                                    );
+
+                                                    if (sucesso && context.mounted) {
+                                                      Navigator.pushNamedAndRemoveUntil(
+                                                        context,
+                                                        '/tarm_ativas',
+                                                        (route) => false,
+                                                      );
+                                                    }
                                                   },
                                                 );
                                               },

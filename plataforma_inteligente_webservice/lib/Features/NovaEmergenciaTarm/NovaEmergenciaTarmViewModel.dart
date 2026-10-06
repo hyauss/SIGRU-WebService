@@ -683,8 +683,10 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   final TextEditingController teveQuantasVezesController = TextEditingController();
   final TextEditingController teveSangramentosAnterioresController = TextEditingController();
 
-  Future<bool> salvarEmergencia(BuildContext context) async {
-    if (tipoLigacao == null) {
+  Future<bool> salvarEmergencia(BuildContext context, {String? motivoCancelamento, String? descricaoCancelamento,}) async {
+    final isCancelamento = motivoCancelamento != null;
+
+    if (!isCancelamento && tipoLigacao == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Por favor, selecione o tipo da ligação.'),
@@ -704,7 +706,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
       return false;
     }
 
-    if (isAtendimento || isAmvImv) {
+    if (!isCancelamento && (isAtendimento || isAmvImv)) {
       if (municipioController.text.trim().isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -763,7 +765,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
 
       final response = await _tarmService.registrarEmergencia(
         token: token,
-        tipoLigacao: tipoLigacao!.label,
+        tipoLigacao: tipoLigacao?.label,
         solicitante: {
           'nome': nomeSolicitanteController.text.trim(),
           'telefone': telefoneSolicitanteController.text.trim(),
@@ -796,6 +798,12 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
           'queixasAdicionais': queixasAdicionais,
           'respostasEspecificas': respostasEspecificasParaEnvio,
         },
+        cancelamento: motivoCancelamento != null
+            ? {
+                'motivo': motivoCancelamento,
+                'descricao': descricaoCancelamento ?? '',
+              }
+            : null,
       );
 
       if (context.mounted) {
