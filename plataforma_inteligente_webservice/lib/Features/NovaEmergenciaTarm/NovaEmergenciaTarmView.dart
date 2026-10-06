@@ -12,6 +12,7 @@ import 'Components/NovaEmergenciaCard.dart';
 import 'Components/PerguntasEspecificasSection.dart';
 import 'NovaEmergenciaTarmViewModel.dart';
 import 'Components/BuscaEmergenciaSection.dart';
+import '../../DesingSystem/Components/Modal/CancelamentoEmergenciaModal.dart';
 
 class NovaEmergenciaTarmView extends StatefulWidget {
   const NovaEmergenciaTarmView({super.key});
@@ -132,7 +133,18 @@ class _NovaEmergenciaTarmViewState
                                           backgroundColor: const Color(0xFFFF9D2E),
                                           foregroundColor: Colors.black,
                                           onPressed: () {
-                                            Navigator.pop(context);
+                                            showDialog(
+                                              context: context,
+                                              barrierDismissible: false,
+                                              builder: (context) {
+                                                return CancelamentoEmergenciaModal(
+                                                  onConfirmar: (motivo, descricao) {
+                                                    print('Motivo: $motivo');
+                                                    print('Descrição: $descricao');
+                                                  },
+                                                );
+                                              },
+                                            );
                                           },
                                         ),
                                       ],
