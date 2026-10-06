@@ -52,7 +52,7 @@ class _SelectedEmergencyViewState extends State<SelectedEmergencyView> {
                           children: [
                             optionalField(
                               title: "Apelido",
-                              value: occurrence?.apelido.label,
+                              value: occurrence?.apelido?.label ?? '-',
                               builder: ({required title, required value}) =>
                                   TitleAndSubComponent(
                                 title: "Apelido",
@@ -270,11 +270,12 @@ class _SelectedEmergencyViewState extends State<SelectedEmergencyView> {
                         Wrap(
                           spacing: 46,
                           runSpacing: 20,
-                          children: (occurrence?.perguntasEspecificas ?? [])
+                          children: (occurrence?.perguntasEspecificas?.toMap() ?? {})
+                              .entries
                               .map(
                                 (pergunta) => optionalField(
-                                  title: pergunta.title,
-                                  value: pergunta.value,
+                                  title: pergunta.key,
+                                  value: pergunta.value.toString(),
                                   builder: ({required title, required value}) =>
                                       Title2AndSub2Component(
                                     title: title,
