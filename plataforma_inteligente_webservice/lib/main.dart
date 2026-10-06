@@ -48,11 +48,11 @@ class MyApp extends StatelessWidget {
         ),
         
         // Define qual tela abre assim que o app inicia:
-        initialRoute: '/painel_principal',
+        initialRoute: '/',
 
         routes: {
           // 1. Autenticação
-          '/': (context) => const PainelPrincipalView(),
+          '/': (context) => const LoginView(),
 
           // 2. Módulo TARM (Telefonista Auxiliar de Regulação Médica)
           '/tarm_ativas': (context) => const EmergenciasMainView(),
@@ -71,6 +71,7 @@ class MyApp extends StatelessWidget {
             }
             return SelectedEmergencyView(id: id);
           },
+          '/painel_principal': (context) => const PainelPrincipalView(),
         },
       ),
     );
