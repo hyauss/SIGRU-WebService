@@ -10,6 +10,7 @@ import 'package:plataforma_inteligente_webservice/Features/Login/View/LoginView.
 import 'package:plataforma_inteligente_webservice/Features/Login/ViewModel/LoginViewModel.dart';
 import 'package:plataforma_inteligente_webservice/Features/MedicoReguladorEmergencias/MedicoReguladorMainView.dart';
 import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/NovaEmergenciaTarmView.dart';
+import 'package:plataforma_inteligente_webservice/Features/RadioOperador/PainelPrincipal/PainelPrincipalView.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/SelectedEmergencyService.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/SelectedEmergencyView.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/SelectedEmergencyViewModel.dart';
@@ -47,11 +48,11 @@ class MyApp extends StatelessWidget {
         ),
         
         // Define qual tela abre assim que o app inicia:
-        initialRoute: '/',
+        initialRoute: '/painel_principal',
 
         routes: {
           // 1. Autenticação
-          '/': (context) => const LoginView(),
+          '/': (context) => const PainelPrincipalView(),
 
           // 2. Módulo TARM (Telefonista Auxiliar de Regulação Médica)
           '/tarm_ativas': (context) => const EmergenciasMainView(),
