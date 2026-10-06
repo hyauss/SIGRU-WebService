@@ -7,11 +7,13 @@ import '../../../Features/MedicoReguladorEmergencias/MedicoReguladorEmergenciaMo
 class MedicoReguladorTableWidget extends StatelessWidget {
   final List<MedicoReguladorEmergenciaModel> emergencias;
   final Function(MedicoReguladorEmergenciaModel)? onActionTap;
+  final bool showAcaoColumn; // Define se exibe a coluna 'Ação' (Ativas) ou não (Histórico)
 
   const MedicoReguladorTableWidget({
     Key? key,
     required this.emergencias,
     this.onActionTap,
+    this.showAcaoColumn = true,
   }) : super(key: key);
 
   @override
@@ -35,8 +37,8 @@ class MedicoReguladorTableWidget extends StatelessWidget {
             dataRowMaxHeight: 52,
             horizontalMargin: 16,
             columnSpacing: 24,
-            columns: const [
-              DataColumn(
+            columns: [
+              const DataColumn(
                 label: Text(
                   'Número',
                   style: TextStyle(
@@ -46,7 +48,7 @@ class MedicoReguladorTableWidget extends StatelessWidget {
                   ),
                 ),
               ),
-              DataColumn(
+              const DataColumn(
                 label: Text(
                   'Apelido',
                   style: TextStyle(
@@ -56,7 +58,7 @@ class MedicoReguladorTableWidget extends StatelessWidget {
                   ),
                 ),
               ),
-              DataColumn(
+              const DataColumn(
                 label: Text(
                   'Tipo da ligação',
                   style: TextStyle(
@@ -66,7 +68,7 @@ class MedicoReguladorTableWidget extends StatelessWidget {
                   ),
                 ),
               ),
-              DataColumn(
+              const DataColumn(
                 label: Text(
                   'Status',
                   style: TextStyle(
@@ -76,28 +78,26 @@ class MedicoReguladorTableWidget extends StatelessWidget {
                   ),
                 ),
               ),
-              DataColumn(
-                label: Text(
-                  'Ação',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
+              if (showAcaoColumn)
+                const DataColumn(
+                  label: Text(
+                    'Ação',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 ),
-              ),
             ],
             rows: emergencias.map((e) {
               return DataRow(
                 cells: [
+                  // 1. Número
                   DataCell(
                     InkWell(
                       onTap: () {
-                        Navigator.pushNamed(
-                          context,
-                          '/selected_emergency',
-                          arguments: e.numero,
-                        );
+                        Navigator.pushNamed(context, '/selected_emergency');
                       },
                       child: Text(
                         e.numero,
@@ -110,14 +110,11 @@ class MedicoReguladorTableWidget extends StatelessWidget {
                       ),
                     ),
                   ),
+                  // 2. Apelido
                   DataCell(
                     InkWell(
                       onTap: () {
-                        Navigator.pushNamed(
-                          context,
-                          '/selected_emergency',
-                          arguments: e.numero,
-                        );
+                        Navigator.pushNamed(context, '/selected_emergency');
                       },
                       child: Text(
                         e.apelido,
@@ -125,6 +122,7 @@ class MedicoReguladorTableWidget extends StatelessWidget {
                       ),
                     ),
                   ),
+                  // 3. Tipo da ligação
                   DataCell(
                     Text(
                       e.tipoLigacao,
@@ -134,6 +132,7 @@ class MedicoReguladorTableWidget extends StatelessWidget {
                       ),
                     ),
                   ),
+                  // 4. Status
                   DataCell(
                     Row(
                       mainAxisSize: MainAxisSize.min,
@@ -146,16 +145,18 @@ class MedicoReguladorTableWidget extends StatelessWidget {
                       ],
                     ),
                   ),
-                  DataCell(
-                    MedicoReguladorActionButton(
-                      acaoTipo: e.acaoTipo,
-                      onPressed: () {
-                        if (onActionTap != null) {
-                          onActionTap!(e);
-                        }
-                      },
+                  // 5. Ação (exibida apenas nas Emergências Ativas)
+                  if (showAcaoColumn)
+                    DataCell(
+                      MedicoReguladorActionButton(
+                        acaoTipo: e.acaoTipo,
+                        onPressed: () {
+                          if (onActionTap != null) {
+                            onActionTap!(e);
+                          }
+                        },
+                      ),
                     ),
-                  ),
                 ],
               );
             }).toList(),
@@ -165,7 +166,6 @@ class MedicoReguladorTableWidget extends StatelessWidget {
     );
   }
 
-  // Componente "Cobrança feita" ajustado conforme a captura do Figma
   Widget _buildCobrancaBadge() {
     const Color cobrancaMaroon = Color(0xFF611C28);
 
@@ -173,7 +173,6 @@ class MedicoReguladorTableWidget extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        // Círculo com ponto de exclamação
         Container(
           width: 22,
           height: 22,
@@ -194,7 +193,6 @@ class MedicoReguladorTableWidget extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 6),
-        // Texto "Cobrança feita"
         const Text(
           'Cobrança\nfeita',
           style: TextStyle(

@@ -49,7 +49,7 @@ class MyApp extends StatelessWidget {
         ),
         
         // Define qual tela abre assim que o app inicia:
-        initialRoute: '/',
+        initialRoute: '/medico_regulador_ativas',
 
         routes: {
           // 1. Autenticação

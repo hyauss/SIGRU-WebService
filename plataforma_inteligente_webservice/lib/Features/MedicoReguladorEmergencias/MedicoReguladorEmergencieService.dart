@@ -1,9 +1,10 @@
 import 'MedicoReguladorEmergenciaModel.dart';
+import 'package:plataforma_inteligente_webservice/DesingSystem/Models/HistoricoEmergenciaModel.dart';
 
 class MedicoReguladorEmergencieService {
+  // Emergências Ativas
   Future<List<MedicoReguladorEmergenciaModel>> fetchEmergenciasAtivas() async {
-    // Simula tempo de resposta do servidor
-    await Future.delayed(const Duration(milliseconds: 600));
+    await Future.delayed(const Duration(milliseconds: 300));
 
     return [
       MedicoReguladorEmergenciaModel(
@@ -34,6 +35,46 @@ class MedicoReguladorEmergencieService {
         tipoLigacao: 'ATENDIMENTO',
         status: 'Em atendimento',
         acaoTipo: TipoAcaoMR.riscoRelatado,
+      ),
+    ];
+  }
+
+  // Histórico de Emergências (Mock do Service)
+  Future<List<HistoricoEmergenciaModel>> fetchHistorico() async {
+    await Future.delayed(const Duration(milliseconds: 300));
+
+    return [
+      HistoricoEmergenciaModel(
+        id: '1',
+        numero: '12345678911',
+        apelido: '(RT1) Afogamento',
+        tipoLigacao: 'ATENDIMENTO',
+        encerradoEm: '20:20:20 01/01/2026',
+        motivo: 'Desistência',
+      ),
+      HistoricoEmergenciaModel(
+        id: '2',
+        numero: '12345678910',
+        apelido: 'Desistência: (RT1) Afogamento',
+        tipoLigacao: 'DESISTÊNCIA',
+        encerradoEm: '20:20:20 01/01/2026',
+        motivo: 'Finalizado',
+      ),
+      HistoricoEmergenciaModel(
+        id: '3',
+        numero: '12345678917',
+        apelido: 'Trote',
+        tipoLigacao: 'TROTE',
+        encerradoEm: '20:20:20 01/01/2026',
+        motivo: 'Finalizado',
+      ),
+      HistoricoEmergenciaModel(
+        id: '4',
+        numero: '12345678912',
+        apelido: '(RC7) Convulsão',
+        tipoLigacao: 'ATENDIMENTO',
+        encerradoEm: '20:20:20 31/12/2025',
+        motivo: 'MR orientou',
       ),
     ];
   }
