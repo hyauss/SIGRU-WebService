@@ -111,7 +111,7 @@ class _EmergencyDetailsTileState extends State<EmergencyDetailsTile> {
         _EmergencyDetailsSection(
           title: 'Resumo',
           fields: [
-            _EmergencyDetailsField('Apelido', details.apelido.label),
+            _EmergencyDetailsField('Apelido', details.apelido?.label ?? '-'),
             _EmergencyDetailsField('Tipo da ligação', details.tipoLigacao.label),
             _EmergencyDetailsField('Registrada em', formattedRegisteredAt),
             _EmergencyDetailsField(
@@ -161,12 +161,16 @@ class _EmergencyDetailsTileState extends State<EmergencyDetailsTile> {
             _EmergencyDetailsField('Está sangrando?', details.estaSangrando),
           ],
         ),
-        if (details.perguntasEspecificas?.isNotEmpty ?? false)
+        if (details.perguntasEspecificas?.toMap().isNotEmpty ?? false)
           _EmergencyDetailsSection(
             title: 'Perguntas específicas',
             fields: [
-              for (final question in details.perguntasEspecificas!)
-                _EmergencyDetailsField(question.title, question.value),
+              for (final question
+                  in details.perguntasEspecificas!.toMap().entries)
+                _EmergencyDetailsField(
+                  question.key,
+                  question.value.toString(),
+                ),
             ],
           ),
       ],

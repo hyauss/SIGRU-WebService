@@ -7,6 +7,7 @@ class DropDownComponent<T extends Object> extends StatelessWidget {
   final T? value;
   final ValueChanged<T?>? onChanged;
   final bool searchable;
+  final bool enabled;
 
   const DropDownComponent({
     super.key,
@@ -16,6 +17,7 @@ class DropDownComponent<T extends Object> extends StatelessWidget {
     this.value,
     this.onChanged,
     this.searchable = false,
+    this.enabled = true,
   });
 
   @override
@@ -63,7 +65,7 @@ class DropDownComponent<T extends Object> extends StatelessWidget {
               ),
             )
             .toList(),
-        onChanged: onChanged,
+        onChanged: enabled ? onChanged : null,
         decoration: _inputDecoration(),
       ),
     );
@@ -112,36 +114,52 @@ class DropDownComponent<T extends Object> extends StatelessWidget {
           child: TextField(
             controller: textEditingController,
             focusNode: focusNode,
-            style: const TextStyle(
+
+            // Bloqueia o campo
+            enabled: enabled,
+
+            style: TextStyle(
               fontFamily: 'Inter',
               fontSize: 14,
+              color: enabled
+                  ? const Color(0xFF2D2D2D)
+                  : const Color(0xFF666666),
             ),
+
             decoration: _inputDecoration().copyWith(
               suffixIcon: IconButton(
-                icon: const Icon(
+                icon: Icon(
                   Icons.arrow_drop_down,
                   size: 24,
+                  color: enabled
+                      ? const Color(0xFF2D2D2D)
+                      : const Color(0xFF666666),
                 ),
-                onPressed: () {
-                  focusNode.requestFocus();
 
-                  // Força o Autocomplete a recalcular as opções
-                  final textoAtual = textEditingController.text;
+                // Bloqueia a seta também
+                onPressed: enabled
+                    ? () {
+                        focusNode.requestFocus();
 
-                  textEditingController.clear();
+                        final textoAtual =
+                            textEditingController.text;
 
-                  // Restaura o texto logo depois.
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    if (textEditingController.text.isEmpty) {
-                      textEditingController.text = textoAtual;
+                        textEditingController.clear();
 
-                      textEditingController.selection =
-                          TextSelection.collapsed(
-                        offset: textoAtual.length,
-                      );
-                    }
-                  });
-                },
+                        WidgetsBinding.instance
+                            .addPostFrameCallback((_) {
+                          if (textEditingController.text.isEmpty) {
+                            textEditingController.text =
+                                textoAtual;
+
+                            textEditingController.selection =
+                                TextSelection.collapsed(
+                              offset: textoAtual.length,
+                            );
+                          }
+                        });
+                      }
+                    : null,
               ),
             ),
           ),
@@ -206,28 +224,44 @@ class DropDownComponent<T extends Object> extends StatelessWidget {
 
   InputDecoration _inputDecoration() {
     return InputDecoration(
+      filled: true,
+      fillColor: enabled
+          ? Colors.white
+          : const Color(0xFFD1CFCF),
+
       contentPadding: const EdgeInsets.symmetric(
         horizontal: 8,
         vertical: 8,
       ),
+
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(5),
         borderSide: const BorderSide(
           color: Color(0xFFD8DADC),
         ),
       ),
+
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(5),
         borderSide: const BorderSide(
           color: Color(0xFFD8DADC),
         ),
       ),
+
+      disabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(5),
+        borderSide: const BorderSide(
+          color: Color(0xFFD8DADC),
+        ),
+      ),
+
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(5),
         borderSide: const BorderSide(
           color: Color(0xFFD8DADC),
         ),
       ),
+
       isDense: true,
     );
   }

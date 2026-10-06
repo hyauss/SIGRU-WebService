@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:plataforma_inteligente_webservice/DesingSystem/Core/SecureStorage.dart';
 import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/Models/DadosOcorrenciaModel.dart';
+import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/Models/PerguntasEspecificas/PerguntasEspecificasFactory.dart';
 import 'NovaEmergenciaTarmService.dart';
 import 'Models/EmergenciaModel.dart';
 
@@ -91,13 +92,59 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   bool get mostrarBuscaEmergencia =>
       isCobranca || isDesistencia;
 
+  bool get mostrarBotaoRegistrar {
+    final telefonePreenchido =
+        telefoneSolicitanteController.text.trim().isNotEmpty;
+
+    final tipoPreenchido = tipoLigacao != null;
+
+    if (!telefonePreenchido || !tipoPreenchido) {
+      return false;
+    }
+
+    if (isCobranca || isDesistencia) {
+      return emergenciaSelecionada != null;
+    }
+
+    return true;
+  }
+
   // Funções para alteração do valor
   void alterarTipoLigacao(TipoLigacao? valor) {
+    if (tipoLigacao != valor) {
+      limparDadosOcorrencia();
+      limparDadosPaciente();
+      limparPerguntasEspecificas();
+      limparBuscaEmergencia();
+    }
+
     tipoLigacao = valor;
+
+    if (valor == TipoLigacao.amvImv) {
+      apelido = Apelidos.rt3;
+    } else {
+      apelido = null;
+    }
+
+    if (valor == TipoLigacao.cobranca ||
+        valor == TipoLigacao.desistencia) {
+      tipoBuscaEmergencia = 'telefone';
+
+      final telefone = telefoneSolicitanteController.text.trim();
+
+      if (telefone.isNotEmpty) {
+        buscaEmergenciaController.text = telefone;
+      }
+    }
+
     notifyListeners();
   }
 
   void alterarApelido(Apelidos? valor) {
+    if (apelido != valor) {
+      limparPerguntasEspecificas();
+    }
+
     apelido = valor;
     notifyListeners();
   }
@@ -196,6 +243,113 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
     }
 
     notifyListeners();
+  }
+
+  void limparPerguntasEspecificas() {
+    respostasEspecificas.clear();
+
+    alergicoAQueController.clear();
+    comoEEssaDorController.clear();
+    comoEstaEnxergandoController.clear();
+    comoEstaLinguaERostoController.clear();
+    comoEstaMovimentoESensibilidadeBracosController.clear();
+    comoEstaMovimentoESensibilidadePernasController.clear();
+    comoEstaUrinaController.clear();
+    comoEstaoBracosEPernasController.clear();
+    comoOcorreuController.clear();
+    consegueDeambularController.clear();
+    corDaPeleDosTesticulosController.clear();
+    corDoSangueController.clear();
+    deQueAlturaController.clear();
+    deformidadeNoToraxController.clear();
+    deformidadeNosBracosOuPernasController.clear();
+    doencaNoCoracaoController.clear();
+    dorToracicaController.clear();
+    emQualParteDoCorpoController.clear();
+    estaAparecendoParteDoBebeController.clear();
+    estaEmViaPublicaController.clear();
+    estavaDeCapaceteOuCintoController.clear();
+    estavaEmAmbienteFechadoOuInalouFumacaController.clear();
+    fazAlgumTratamentoController.clear();
+    foiQueimadoPeloQueController.clear();
+    formouBolhasController.clear();
+    haFogoOuFumacaController.clear();
+    haQuantoTempoIngeriuController.clear();
+    haRiscoDeDesabamentoController.clear();
+    haVazamentoDeAlgumaCoisaController.clear();
+    houveMelhoraRemedioController.clear();
+    houveQuedaController.clear();
+    houveTraumaController.clear();
+    jaTeveADorAntesController.clear();
+    jaTeveAvcController.clear();
+    ladoCorpoDormenteController.clear();
+    mergulhouDeCabecaController.clear();
+    ondeEstaAManchaController.clear();
+    ossoAparecendoController.clear();
+    perdeuOsSentidosController.clear();
+    qualDoencaController.clear();
+    qualSubstanciaEQuantidadeController.clear();
+    quandoComecouController.clear();
+    quandoComecouADorController.clear();
+    quandoComecouFaltaDeArController.clear();
+    quandoFoiAQuedaController.clear();
+    quandoFoiOEpisodioController.clear();
+    quandoIniciouSangramentoController.clear();
+    quantasCesareasPreviasController.clear();
+    quantasContracoes10MinController.clear();
+    quantasGestacoesAnterioresController.clear();
+    quantasVezesController.clear();
+    quantidadeEncharcaUmaToalhaController.clear();
+    quantoTempoFazController.clear();
+    quantoTempoSemAlcoolController.clear();
+    quantoTempoSemDrogasController.clear();
+    quantosAbortosAnterioresController.clear();
+    quantosEpisodiosController.clear();
+    quantosPartosAnterioresController.clear();
+    queDorEstaSentindoController.clear();
+    queimaduraOndeController.clear();
+    redeEletricaEstaAfetadaController.clear();
+    sangramentoTemCoagulosController.clear();
+    sangramentoUltrapassaRoupasController.clear();
+    sentindoMaisAlgumaCoisaController.clear();
+    temAlgumFerimentoController.clear();
+    temAlgumaDeformidadeController.clear();
+    temCostumeDeBeberController.clear();
+    temViscerasAparecendoController.clear();
+    tempoDeGravidezController.clear();
+    tentouOuFalandoSeMatarController.clear();
+    teveAlgumDesmaioController.clear();
+    teveQuantasVezesController.clear();
+    teveSangramentosAnterioresController.clear();
+  }
+
+  void limparDadosOcorrencia() {
+    municipioController.clear();
+    bairroController.clear();
+    logradouroController.clear();
+    numeroController.clear();
+    avenidaProximaController.clear();
+    pontoReferenciaAvenidaController.clear();
+    pontoReferenciaLocalController.clear();
+    descricaoOcorrenciaController.clear();
+
+    forteValenciaSocial = false;
+    etiologiaPotencialmenteGrave = false;
+    semiologiaPotencialmenteGrave = false;
+  }
+
+  void limparDadosPaciente() {
+    falaDoPaciente = null;
+    consegueFalar = null;
+    mexeOsBracos = null;
+    mexeAsPernas = null;
+    respiracaoPaciente = null;
+    estaComFaltaDeAr = null;
+    corPeleNormal = null;
+    peleQuenteOuFria = null;
+    estaSangrando = null;
+    quantoOndeSangrando = null;
+    queixasAdicionais = null;
   }
 
   // REGRA PARA EXIBIR PERGUNTA DE TOMANDO OS REMÉDIOS
@@ -367,6 +521,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
       respostasEspecificas['temDorAbdominal'] == 'sim';
 
   // Busca da emergência
+  bool buscaEmergenciaRealizada = false;
   String tipoBuscaEmergencia = 'telefone';
 
   final TextEditingController buscaEmergenciaController =
@@ -384,6 +539,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
     buscaEmergenciaController.clear();
     emergenciasEncontradas.clear();
     emergenciaSelecionada = null;
+    buscaEmergenciaRealizada = false;
 
     notifyListeners();
   }
@@ -392,6 +548,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
     buscaEmergenciaController.clear();
     emergenciasEncontradas.clear();
     emergenciaSelecionada = null;
+    buscaEmergenciaRealizada = false;
 
     notifyListeners();
   }
@@ -404,15 +561,34 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   Future<void> buscarEmergencias() async {
     try {
       final token = await SecureStorage.getToken();
+
       final results = await _tarmService.buscarEmergencias(
         token: token,
         tipo: tipoBuscaEmergencia,
         query: buscaEmergenciaController.text.trim(),
       );
-      emergenciasEncontradas = results.map((e) => EmergenciaModel.fromJson(e)).toList();
+
+      const statusAtivos = {
+        'ABERTA',
+        'EM_TRIAGEM',
+        'EM_REGULACAO',
+        'AGUARDANDO_DESPACHO',
+        'EM_ATENDIMENTO',
+        'EM_TRANSPORTE',
+        'NO_HOSPITAL',
+      };
+
+      emergenciasEncontradas = results
+          .where((e) => statusAtivos.contains(e['status']))
+          .map((e) => EmergenciaModel.fromJson(e))
+          .toList();
+
+      buscaEmergenciaRealizada = true;
     } catch (e) {
       emergenciasEncontradas = [];
+      buscaEmergenciaRealizada = true;
     }
+
     notifyListeners();
   }
 
@@ -507,8 +683,10 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   final TextEditingController teveQuantasVezesController = TextEditingController();
   final TextEditingController teveSangramentosAnterioresController = TextEditingController();
 
-  Future<bool> salvarEmergencia(BuildContext context) async {
-    if (tipoLigacao == null) {
+  Future<bool> salvarEmergencia(BuildContext context, {String? motivoCancelamento, String? descricaoCancelamento,}) async {
+    final isCancelamento = motivoCancelamento != null;
+
+    if (!isCancelamento && tipoLigacao == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Por favor, selecione o tipo da ligação.'),
@@ -528,7 +706,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
       return false;
     }
 
-    if (isAtendimento) {
+    if (!isCancelamento && (isAtendimento || isAmvImv)) {
       if (municipioController.text.trim().isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -576,9 +754,18 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
     try {
       final token = await SecureStorage.getToken();
 
+      final perguntasEspecificasModel =
+          PerguntasEspecificasFactory.fromMap(
+        apelido,
+        Map<String, dynamic>.from(respostasEspecificas),
+      );
+
+      final respostasEspecificasParaEnvio =
+          perguntasEspecificasModel?.toMap() ?? {};
+
       final response = await _tarmService.registrarEmergencia(
         token: token,
-        tipoLigacao: tipoLigacao!.label,
+        tipoLigacao: tipoLigacao?.label,
         solicitante: {
           'nome': nomeSolicitanteController.text.trim(),
           'telefone': telefoneSolicitanteController.text.trim(),
@@ -609,8 +796,14 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
           'estaSangrando': estaSangrando,
           'quantoOndeSangrando': quantoOndeSangrando,
           'queixasAdicionais': queixasAdicionais,
-          'respostasEspecificas': Map<String, dynamic>.from(respostasEspecificas),
+          'respostasEspecificas': respostasEspecificasParaEnvio,
         },
+        cancelamento: motivoCancelamento != null
+            ? {
+                'motivo': motivoCancelamento,
+                'descricao': descricaoCancelamento ?? '',
+              }
+            : null,
       );
 
       if (context.mounted) {

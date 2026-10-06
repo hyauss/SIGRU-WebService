@@ -1,4 +1,6 @@
-class RC22Model {
+import 'PerguntasEspecificasModel.dart';
+
+class RC22Model implements PerguntasEspecificasModel {
   String? dorToracica;
   String? teveAbaloEmocional;
   String? perdeuOsSentidos;
@@ -18,4 +20,31 @@ class RC22Model {
     this.usouDrogas,
     this.quantoTempoSemDrogas,
   });
+
+  factory RC22Model.fromMap(Map<String, dynamic> map) {
+    return RC22Model(
+      dorToracica: map['dorToracica']?.toString(),
+      teveAbaloEmocional: map['teveAbaloEmocional']?.toString(),
+      perdeuOsSentidos: map['perdeuOsSentidos']?.toString(),
+      doencaNoCoracao: map['doencaNoCoracao']?.toString(),
+      usouAlcool: map['usouAlcool']?.toString(),
+      quantoTempoSemAlcool: map['quantoTempoSemAlcool']?.toString(),
+      usouDrogas: map['usouDrogas']?.toString(),
+      quantoTempoSemDrogas: map['quantoTempoSemDrogas']?.toString(),
+    );
+  }
+
+  @override
+  Map<String, dynamic> toMap() {
+    return {
+      'dorToracica': dorToracica,
+      'teveAbaloEmocional': teveAbaloEmocional,
+      'perdeuOsSentidos': perdeuOsSentidos,
+      'doencaNoCoracao': doencaNoCoracao,
+      'usouAlcool': usouAlcool,
+      'quantoTempoSemAlcool': quantoTempoSemAlcool,
+      'usouDrogas': usouDrogas,
+      'quantoTempoSemDrogas': quantoTempoSemDrogas,
+    }..removeWhere((key, value) => value == null);
+  }
 }

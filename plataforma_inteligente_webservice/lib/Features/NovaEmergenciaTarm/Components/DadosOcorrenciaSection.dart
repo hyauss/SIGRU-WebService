@@ -81,7 +81,7 @@ class DadosOcorrenciaSection extends StatelessWidget {
         ),
 
 
-        if (viewModel.isAtendimento) ...[
+        if (viewModel.isAtendimento || viewModel.isAmvImv) ...[
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -208,11 +208,15 @@ class DadosOcorrenciaSection extends StatelessWidget {
               Expanded(
                 flex: 2,
                 child: DropDownComponent<Apelidos>(
+                  key: ValueKey(
+                    '${viewModel.tipoLigacao}-${viewModel.apelido}',
+                  ),
                   label: 'Apelido *',
                   items: Apelidos.values,
                   itemLabel: (apelido) => apelido.label,
                   value: viewModel.apelido,
                   searchable: true,
+                  enabled: !viewModel.isAmvImv,
                   onChanged: (value) {
                     viewModel.alterarApelido(value);
                   },
@@ -232,7 +236,7 @@ class DadosOcorrenciaSection extends StatelessWidget {
               ),
             ],
           ),
-],
+        ],
       ],
     );
   }

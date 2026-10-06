@@ -3,13 +3,16 @@ import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Button
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Color/AppColors.dart';
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Header/SigruHeader.dart';
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Text/TextDesignSystem.dart';
+import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/NovaEmergenciaTarmViewModel.dart';
+import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Buttons/ActionFormButton.dart';
 
-import 'Components/BuscaEmergenciaSection.dart';
 import 'Components/DadosOcorrenciaSection.dart';
 import 'Components/DadosPacienteSection.dart';
 import 'Components/NovaEmergenciaCard.dart';
 import 'Components/PerguntasEspecificasSection.dart';
 import 'NovaEmergenciaTarmViewModel.dart';
+import 'Components/BuscaEmergenciaSection.dart';
+import '../../DesingSystem/Components/Modal/CancelamentoEmergenciaModal.dart';
 
 class NovaEmergenciaTarmView extends StatefulWidget {
   const NovaEmergenciaTarmView({super.key});
@@ -103,18 +106,70 @@ class _NovaEmergenciaTarmViewState
                                   ),
                                 ),
                                 AnimatedBuilder(
-                                  animation: viewModel,
+                                  animation: Listenable.merge([
+                                    viewModel,
+                                    viewModel.telefoneSolicitanteController,
+                                  ]),
                                   builder: (context, _) {
-                                    return PrimaryButton(
-                                      label: viewModel.isSalvando
-                                          ? 'Salvando...'
-                                          : 'Salvar ocorrência',
-                                      icon: viewModel.isSalvando
-                                          ? Icons.hourglass_top
-                                          : Icons.save,
-                                      onPressed: viewModel.isSalvando
-                                          ? () {}
-                                          : () => viewModel.salvarEmergencia(context),
+                                    return Row(
+                                      children: [
+                                        if (viewModel.mostrarBotaoRegistrar) ...[
+                                          ActionFormButton(
+                                            label: viewModel.isSalvando
+                                                ? 'Registrando...'
+                                                : 'Registrar',
+                                            backgroundColor: const Color(0xFF354A9F),
+                                            foregroundColor: Colors.white,
+                                            onPressed: viewModel.isSalvando
+                                                ? null
+                                                : () async {
+                                                    final sucesso =
+                                                        await viewModel.salvarEmergencia(context);
+
+                                                    if (sucesso && context.mounted) {
+                                                      Navigator.pushNamedAndRemoveUntil(
+                                                        context,
+                                                        '/tarm_ativas',
+                                                        (route) => false,
+                                                      );
+                                                    }
+                                                  },
+                                          ),
+
+                                          const SizedBox(width: 60),
+                                        ],
+
+                                        ActionFormButton(
+                                          label: 'Cancelar',
+                                          backgroundColor: const Color(0xFFFF9D2E),
+                                          foregroundColor: Colors.black,
+                                          onPressed: () {
+                                            showDialog(
+                                              context: context,
+                                              barrierDismissible: false,
+                                              builder: (context) {
+                                                return CancelamentoEmergenciaModal(
+                                                  onConfirmar: (motivo, descricao) async {
+                                                    final sucesso = await viewModel.salvarEmergencia(
+                                                      context,
+                                                      motivoCancelamento: motivo,
+                                                      descricaoCancelamento: descricao,
+                                                    );
+
+                                                    if (sucesso && context.mounted) {
+                                                      Navigator.pushNamedAndRemoveUntil(
+                                                        context,
+                                                        '/tarm_ativas',
+                                                        (route) => false,
+                                                      );
+                                                    }
+                                                  },
+                                                );
+                                              },
+                                            );
+                                          },
+                                        ),
+                                      ],
                                     );
                                   },
                                 ),
@@ -145,7 +200,7 @@ class _NovaEmergenciaTarmViewState
                                             viewModel.mostrarRespostaAnterior,
                                       ),
 
-                                    if (viewModel.isAtendimento)
+                                    if (viewModel.isAtendimento || viewModel.isAmvImv)
                                       PerguntasEspecificasSection(
                                         viewModel: viewModel,
                                       ),

@@ -69,6 +69,7 @@ class MyApp extends StatelessWidget {
             }
             return SelectedEmergencyView(id: id);
           },
+          '/painel_principal': (context) => const PainelPrincipalView(),
         },
       ),
     );

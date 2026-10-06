@@ -15,6 +15,8 @@ class EmergenciaModel {
   final String? peleQuenteOuFria;
   final String? queixasAdicionais;
 
+  final String status;
+
   EmergenciaModel({
     required this.telefoneSolicitante,
     required this.apelido,
@@ -30,6 +32,7 @@ class EmergenciaModel {
     this.corPeleNormal,
     this.peleQuenteOuFria,
     this.queixasAdicionais,
+    required this.status,
   });
 
   factory EmergenciaModel.fromJson(Map<String, dynamic> json) {
@@ -56,6 +59,7 @@ class EmergenciaModel {
       corPeleNormal: (triagem?['corPeleNormal'] ?? json['corPeleNormal'])?.toString(),
       peleQuenteOuFria: (triagem?['peleQuenteOuFria'] ?? json['peleQuenteOuFria'])?.toString(),
       queixasAdicionais: (triagem?['queixasAdicionais'] ?? json['queixasAdicionais'])?.toString(),
+      status: json['status'] ?? '',
     );
   }
 }

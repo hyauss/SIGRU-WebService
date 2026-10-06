@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/RadioField/RadioFieldComponent.dart';
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/TextField/TextFieldComponent.dart';
+import 'package:mask_text_input_formatter/mask_text_input_formatter.dart';
 
 import '../NovaEmergenciaTarmViewModel.dart';
 import '../Models/EmergenciaModel.dart';
@@ -16,6 +17,13 @@ class BuscaEmergenciaSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final telefoneMask = MaskTextInputFormatter(
+      mask: '(##) #####-####',
+      filter: {
+        '#': RegExp(r'[0-9]'),
+      },
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -71,6 +79,12 @@ class BuscaEmergenciaSection extends StatelessWidget {
                   TextFieldComponent(
                     label: viewModel.labelCampoBuscaEmergencia,
                     controller: viewModel.buscaEmergenciaController,
+                    keyboardType: viewModel.tipoBuscaEmergencia == 'telefone'
+                        ? TextInputType.phone
+                        : TextInputType.text,
+                    inputFormatter: viewModel.tipoBuscaEmergencia == 'telefone'
+                        ? telefoneMask
+                        : null,
                   ),
 
                   Row(
@@ -145,25 +159,25 @@ class BuscaEmergenciaSection extends StatelessWidget {
             const SizedBox(width: 24),
 
             Expanded(
-            flex: 2,
-            child: viewModel.emergenciasEncontradas.isNotEmpty
-                ? Column(
-                    children: viewModel.emergenciasEncontradas
-                        .map(
+              flex: 2,
+              child: viewModel.emergenciasEncontradas.isNotEmpty
+                  ? Column(
+                      children: viewModel.emergenciasEncontradas
+                          .map(
                             (emergencia) => _EmergenciaResultado(
-                            emergencia: emergencia,
-                            selecionada:
-                                viewModel.emergenciaSelecionada == emergencia,
-                            onSelected: () {
-                                viewModel.selecionarEmergencia(
-                                emergencia,
-                                );
-                            },
+                              emergencia: emergencia,
+                              selecionada:
+                                  viewModel.emergenciaSelecionada == emergencia,
+                              onSelected: () {
+                                viewModel.selecionarEmergencia(emergencia);
+                              },
                             ),
-                        )
-                        .toList(),
+                          )
+                          .toList(),
                     )
-                : const SizedBox.shrink(),
+                  : viewModel.buscaEmergenciaRealizada
+                      ? const _NenhumaEmergenciaEncontrada()
+                      : const SizedBox.shrink(),
             ),
           ],
         ),
@@ -275,6 +289,43 @@ class _InformacaoResultado extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _NenhumaEmergenciaEncontrada extends StatelessWidget {
+  const _NenhumaEmergenciaEncontrada();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(
+              'lib/DesingSystem/Assets/Icons/baseline-content-paste-off.png',
+              width: 64,
+              height: 64,
+              fit: BoxFit.contain,
+            ),
+
+            const SizedBox(height: 24),
+
+            const Text(
+              'Não foi encontrada nenhuma emergência',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: Colors.black,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

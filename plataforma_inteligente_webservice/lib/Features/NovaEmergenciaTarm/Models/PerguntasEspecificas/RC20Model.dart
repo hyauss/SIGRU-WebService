@@ -1,4 +1,6 @@
-class RC20Model {
+import 'PerguntasEspecificasModel.dart';
+
+class RC20Model implements PerguntasEspecificasModel {
   String? teveAbaloEmocional;
   String? usouAlcool;
   String? convulsionou;
@@ -8,4 +10,21 @@ class RC20Model {
     this.usouAlcool,
     this.convulsionou,
   });
+
+  factory RC20Model.fromMap(Map<String, dynamic> map) {
+    return RC20Model(
+      teveAbaloEmocional: map['teveAbaloEmocional']?.toString(),
+      usouAlcool: map['usouAlcool']?.toString(),
+      convulsionou: map['convulsionou']?.toString(),
+    );
+  }
+
+  @override
+  Map<String, dynamic> toMap() {
+    return {
+      'teveAbaloEmocional': teveAbaloEmocional,
+      'usouAlcool': usouAlcool,
+      'convulsionou': convulsionou,
+    }..removeWhere((key, value) => value == null);
+  }
 }
