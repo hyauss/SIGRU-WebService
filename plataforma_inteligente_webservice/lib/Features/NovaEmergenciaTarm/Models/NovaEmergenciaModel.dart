@@ -1,4 +1,5 @@
 import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/Models/DadosOcorrenciaModel.dart';
+import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/Models/PatientModel.dart';
 import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/Models/PerguntasEspecificas/PerguntasEspecificasModel.dart';
 import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/Models/PerguntasEspecificas/PerguntasEspecificasFactory.dart';
 
@@ -59,6 +60,9 @@ class NovaEmergenciaModel {
   // Perguntas específicas
   PerguntasEspecificasModel? perguntasEspecificas;
 
+  // Dados coletados pelo SAMU (Vítimas/Pacientes)
+  List<PatientModel>? victims;
+
   NovaEmergenciaModel({
     required this.id,
     this.registradaEm,
@@ -94,6 +98,7 @@ class NovaEmergenciaModel {
     this.peleQuenteOuFria,
     this.queixasAdicionais,
     this.perguntasEspecificas,
+    this.victims,
   });
 
   factory NovaEmergenciaModel.fromJson(Map<String, dynamic> json) {
@@ -133,6 +138,17 @@ class NovaEmergenciaModel {
       );
     }
 
+    // Dados coletados pelo SAMU (Vítimas/Pacientes)
+    final atendimentoMovel = json['atendimentoMovel'] is Map ? json['atendimentoMovel'] as Map : null;
+    final rawVictims = json['victims'] ?? atendimentoMovel?['victims'];
+    List<PatientModel>? victims;
+    if (rawVictims is List && rawVictims.isNotEmpty) {
+      victims = rawVictims
+          .whereType<Map>()
+          .map((v) => PatientModel.fromJson(Map<String, dynamic>.from(v)))
+          .toList();
+    }
+
     return NovaEmergenciaModel(
       id: id,
       numeroEmergencia: numeroEmergencia,
@@ -167,6 +183,7 @@ class NovaEmergenciaModel {
       peleQuenteOuFria: (triagem?['peleQuenteOuFria'] ?? json['peleQuenteOuFria'])?.toString(),
       queixasAdicionais: (triagem?['queixasAdicionais'] ?? json['queixasAdicionais'])?.toString(),
       perguntasEspecificas: perguntas,
+      victims: victims,
       registradaEm: json['dataHoraAbertura'] != null
           ? DateTime.tryParse(json['dataHoraAbertura'].toString())
           : (json['timeOfOccurrence'] != null
