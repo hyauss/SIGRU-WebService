@@ -3,6 +3,7 @@ import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Color/
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Helpers/OptionalField.dart';
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Paddings/AppPaddings.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/BackgroundPillComponent.dart';
+import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/SamuPatientExpansionTile.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/Title2AndSub2Component.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/TitleAndStatus.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/TitleAndSubComponent.dart';
@@ -265,6 +266,20 @@ class _SelectedEmergencyViewState extends State<SelectedEmergencyView> {
                             ),
                           ].whereType<Widget>().toList(),
                         ),
+                        if (occurrence?.victims != null && occurrence!.victims!.isNotEmpty) ...[
+                          const SizedBox(height: 40),
+                          const TitleComponent(title: "Dados coletados pelo samu"),
+                          const SizedBox(height: 16),
+                          ...occurrence!.victims!.asMap().entries.map(
+                            (entry) => Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: SamuPatientExpansionTile(
+                                index: entry.key,
+                                patient: entry.value,
+                              ),
+                            ),
+                          ),
+                        ],
                         SizedBox(height: 40,),
                         TitleComponent(title: "Perguntas específicas"),
                         Wrap(
@@ -288,7 +303,7 @@ class _SelectedEmergencyViewState extends State<SelectedEmergencyView> {
                         ),
                         SizedBox(height: 59,),
                           TitleComponent(title: "Observações"),
-                          Text(occurrence?.queixasAdicionais ?? "data")
+                          Text(occurrence?.queixasAdicionais ?? "Não")
                       ],
                     ),
                   ),
