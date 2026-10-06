@@ -80,10 +80,18 @@ class DropDownComponent<T extends Object> extends StatelessWidget {
       optionsBuilder: (TextEditingValue textEditingValue) {
         final query = textEditingValue.text.toLowerCase();
 
+        // Campo vazio -> mostra tudo
         if (query.isEmpty) {
           return items;
         }
 
+        // O texto atual é exatamente o item já selecionado -> mostra tudo
+        if (value != null &&
+            query == itemLabel(value as T).toLowerCase()) {
+          return items;
+        }
+
+        // Usuário está digitando -> filtra
         return items.where(
           (item) => itemLabel(item).toLowerCase().contains(query),
         );
@@ -109,9 +117,31 @@ class DropDownComponent<T extends Object> extends StatelessWidget {
               fontSize: 14,
             ),
             decoration: _inputDecoration().copyWith(
-              suffixIcon: const Icon(
-                Icons.arrow_drop_down,
-                size: 24,
+              suffixIcon: IconButton(
+                icon: const Icon(
+                  Icons.arrow_drop_down,
+                  size: 24,
+                ),
+                onPressed: () {
+                  focusNode.requestFocus();
+
+                  // Força o Autocomplete a recalcular as opções
+                  final textoAtual = textEditingController.text;
+
+                  textEditingController.clear();
+
+                  // Restaura o texto logo depois.
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (textEditingController.text.isEmpty) {
+                      textEditingController.text = textoAtual;
+
+                      textEditingController.selection =
+                          TextSelection.collapsed(
+                        offset: textoAtual.length,
+                      );
+                    }
+                  });
+                },
               ),
             ),
           ),

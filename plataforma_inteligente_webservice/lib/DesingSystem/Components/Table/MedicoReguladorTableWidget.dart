@@ -97,7 +97,11 @@ class MedicoReguladorTableWidget extends StatelessWidget {
                   DataCell(
                     InkWell(
                       onTap: () {
-                        Navigator.pushNamed(context, '/selected_emergency');
+                        Navigator.pushNamed(
+                          context,
+                          '/selected_emergency',
+                          arguments: e.id ?? e.numero,
+                        );
                       },
                       child: Text(
                         e.numero,
@@ -114,7 +118,11 @@ class MedicoReguladorTableWidget extends StatelessWidget {
                   DataCell(
                     InkWell(
                       onTap: () {
-                        Navigator.pushNamed(context, '/selected_emergency');
+                        Navigator.pushNamed(
+                          context,
+                          '/selected_emergency',
+                          arguments: e.id ?? e.numero,
+                        );
                       },
                       child: Text(
                         e.apelido,

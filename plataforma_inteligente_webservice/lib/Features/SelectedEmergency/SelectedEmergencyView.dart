@@ -4,6 +4,7 @@ import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Helper
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Paddings/AppPaddings.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/BackgroundPillComponent.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/Title2AndSub2Component.dart';
+import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/TitleAndStatus.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/TitleAndSubComponent.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/TitleComponent.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/SelectedEmergencyViewModel.dart';
@@ -89,7 +90,7 @@ class _SelectedEmergencyViewState extends State<SelectedEmergencyView> {
                               title: "Status",
                               value: occurrence?.status?.label,
                               builder: ({required title, required value}) =>
-                                  TitleAndSubComponent(
+                                  TitleAndStatus(
                                 title: title,
                                 value: value,
                               ),

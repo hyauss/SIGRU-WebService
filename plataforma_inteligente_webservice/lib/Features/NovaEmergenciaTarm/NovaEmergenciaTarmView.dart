@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Buttons/PrimaryButton.dart';
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Color/AppColors.dart';
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Header/SigruHeader.dart';
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Text/TextDesignSystem.dart';
-import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/NovaEmergenciaTarmViewModel.dart';
 
+import 'Components/BuscaEmergenciaSection.dart';
 import 'Components/DadosOcorrenciaSection.dart';
 import 'Components/DadosPacienteSection.dart';
 import 'Components/NovaEmergenciaCard.dart';
 import 'Components/PerguntasEspecificasSection.dart';
+import 'NovaEmergenciaTarmViewModel.dart';
 
 class NovaEmergenciaTarmView extends StatefulWidget {
   const NovaEmergenciaTarmView({super.key});
@@ -29,6 +31,12 @@ class _NovaEmergenciaTarmViewState
   }
 
   @override
+  void dispose() {
+    viewModel.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.pageBackground,
@@ -38,9 +46,7 @@ class _NovaEmergenciaTarmViewState
           children: [
 
             // Header do Design System
-            SigruHeader(
-              onLogout: () {},
-            ),
+            SigruHeader(),
 
             Expanded(
               child: SingleChildScrollView(
@@ -83,13 +89,36 @@ class _NovaEmergenciaTarmViewState
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
 
-                            Text(
-                              'Nova emergência',
-                              style: const TextStyle(
-                                fontFamily: 'Inter',
-                                fontSize: 30,
-                                fontWeight: FontWeight.w600,
-                              ),
+                            Row(
+                              mainAxisAlignment:
+                                  MainAxisAlignment.spaceBetween,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                const Text(
+                                  'Nova emergência',
+                                  style: TextStyle(
+                                    fontFamily: 'Inter',
+                                    fontSize: 30,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                AnimatedBuilder(
+                                  animation: viewModel,
+                                  builder: (context, _) {
+                                    return PrimaryButton(
+                                      label: viewModel.isSalvando
+                                          ? 'Salvando...'
+                                          : 'Salvar ocorrência',
+                                      icon: viewModel.isSalvando
+                                          ? Icons.hourglass_top
+                                          : Icons.save,
+                                      onPressed: viewModel.isSalvando
+                                          ? () {}
+                                          : () => viewModel.salvarEmergencia(context),
+                                    );
+                                  },
+                                ),
+                              ],
                             ),
 
                             const SizedBox(height: 24),
@@ -104,13 +133,22 @@ class _NovaEmergenciaTarmViewState
                                       viewModel: viewModel,
                                     ),
 
-                                    DadosPacienteSection(
-                                      viewModel: viewModel,
-                                    ),
+                                    if (viewModel.mostrarBuscaEmergencia)
+                                      BuscaEmergenciaSection(
+                                        viewModel: viewModel,
+                                      ),
 
-                                    PerguntasEspecificasSection(
-                                      viewModel: viewModel,
-                                    ),
+                                    if (viewModel.mostrarDadosPaciente)
+                                      DadosPacienteSection(
+                                        viewModel: viewModel,
+                                        mostrarRespostaAnterior:
+                                            viewModel.mostrarRespostaAnterior,
+                                      ),
+
+                                    if (viewModel.isAtendimento)
+                                      PerguntasEspecificasSection(
+                                        viewModel: viewModel,
+                                      ),
                                   ],
                                 );
                               },

@@ -11,6 +11,25 @@ enum TipoLigacao {
   final String label;
 
   const TipoLigacao(this.label);
+
+  static TipoLigacao? fromString(String? value) {
+    if (value == null) return null;
+    final normalized = value.trim().toLowerCase();
+    for (final tipo in TipoLigacao.values) {
+      if (tipo.label.toLowerCase() == normalized ||
+          tipo.name.toLowerCase() == normalized) {
+        return tipo;
+      }
+    }
+    if (normalized.contains('amv') || normalized.contains('imv')) return TipoLigacao.amvImv;
+    if (normalized.contains('cobranc')) return TipoLigacao.cobranca;
+    if (normalized.contains('desist')) return TipoLigacao.desistencia;
+    if (normalized.contains('trote')) return TipoLigacao.trote;
+    if (normalized.contains('engano')) return TipoLigacao.engano;
+    if (normalized.contains('inform')) return TipoLigacao.informacoes;
+    if (normalized.contains('orient')) return TipoLigacao.orientacao;
+    return TipoLigacao.atendimento;
+  }
 }
 
 enum Apelidos {
@@ -60,6 +79,29 @@ enum Apelidos {
   final String label;
 
   const Apelidos(this.label);
+
+  static Apelidos? fromString(String? value) {
+    if (value == null) return null;
+    final normalized = value.trim().toLowerCase();
+    for (final a in Apelidos.values) {
+      if (a.label.toLowerCase() == normalized ||
+          a.name.toLowerCase() == normalized) {
+        return a;
+      }
+    }
+    for (final a in Apelidos.values) {
+      if (normalized.startsWith('(' + a.name.toLowerCase() + ')') ||
+          normalized.startsWith('[' + a.name.toLowerCase() + ']')) {
+        return a;
+      }
+    }
+    for (final a in Apelidos.values) {
+      if (normalized.contains(a.name.toLowerCase())) {
+        return a;
+      }
+    }
+    return Apelidos.rc1;
+  }
 }
 
 enum StatusEmergencia {
@@ -76,13 +118,34 @@ enum StatusEmergencia {
 
   static StatusEmergencia? fromString(String? value) {
     if (value == null) return null;
+    final normalized = value.trim().toLowerCase();
     for (final status in StatusEmergencia.values) {
-      if (status.label.toLowerCase() == value.toLowerCase() ||
-          status.name.toLowerCase() == value.toLowerCase()) {
+      if (status.label.toLowerCase() == normalized ||
+          status.name.toLowerCase() == normalized) {
         return status;
       }
     }
-    return null;
+
+    // Mapeamento dos status do Backend (StatusOcorrencia enum)
+    switch (value.trim().toUpperCase()) {
+      case 'ABERTA':
+      case 'EM_TRIAGEM':
+        return StatusEmergencia.comTarm;
+      case 'EM_REGULACAO':
+        return StatusEmergencia.comMr;
+      case 'AGUARDANDO_DESPACHO':
+        return StatusEmergencia.aguardandoEmpenho;
+      case 'EM_ATENDIMENTO':
+      case 'EM_TRANSPORTE':
+      case 'NO_HOSPITAL':
+        return StatusEmergencia.emAtendimento;
+      case 'FINALIZADA':
+        return StatusEmergencia.finalizado;
+      case 'CANCELADA':
+        return StatusEmergencia.cancelado;
+      default:
+        return StatusEmergencia.comTarm;
+    }
   }
 }
 

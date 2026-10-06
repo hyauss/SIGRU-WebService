@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../NovaEmergenciaTarmViewModel.dart';
+
 import '../Components/PerguntaTeveAlgumDesmaio.dart';
 import '../Components/PerguntaFazAlgumTratamento.dart';
 import '../Components/PerguntaUsouAlcool.dart';
@@ -10,8 +12,11 @@ import '../Components/PerguntaTraumaNaCabeca.dart';
 import '../Components/PerguntaOrientadoConfuso.dart';
 
 class PerguntasRC5 extends StatelessWidget {
+  final NovaEmergenciaTarmViewModel viewModel;
+  
   const PerguntasRC5({
     super.key,
+    required this.viewModel,
   });
 
   @override
@@ -24,31 +29,95 @@ class PerguntasRC5 extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PerguntaFazAlgumTratamento(),
+            PerguntaFazAlgumTratamento(
+              controller: viewModel.fazAlgumTratamentoController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'fazAlgumTratamento',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaUsouAlcool(),
+            PerguntaUsouAlcool(
+              value: viewModel.obterRespostaEspecifica('usouAlcool'),
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'usouAlcool',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaUsouDrogas(),
+            PerguntaUsouDrogas(
+              value: viewModel.obterRespostaEspecifica('usouDrogas'),
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'usouDrogas',
+                  valor,
+                );
+              },
+            ),
           ],
         ),
 
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PerguntaQuantoTempoFaz(),
+            PerguntaQuantoTempoFaz(
+              controller: viewModel.quantoTempoFazController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'quantoTempoFaz',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaDeformidadeBracoPerna(),
+            PerguntaDeformidadeBracoPerna(
+              controller: viewModel.deformidadeNosBracosOuPernasController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'deformidadeNosBracosOuPernas',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaTeveAlgumDesmaio(),
+            PerguntaTeveAlgumDesmaio(
+              controller: viewModel.teveAlgumDesmaioController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'teveAlgumDesmaio',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaTraumaNaCabeca(),
+            PerguntaTraumaNaCabeca(
+              value: viewModel.obterRespostaEspecifica('traumaNaCabeca'),
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'traumaNaCabeca',
+                  valor,
+                );
+              },
+            ),
           ],
         ),
 
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PerguntaOrientadoConfuso(),
+            PerguntaOrientadoConfuso(
+              value: viewModel.obterRespostaEspecifica('orientadoOuConfuso'),
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'orientadoOuConfuso',
+                  valor,
+                );
+              },
+            ),
           ],
         ),
       ],

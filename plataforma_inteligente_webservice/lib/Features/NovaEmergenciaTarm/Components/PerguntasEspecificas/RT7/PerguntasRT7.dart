@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../NovaEmergenciaTarmViewModel.dart';
+
 import '../Components/PerguntaQuandoFoiEpisodio.dart';
 import '../Components/PerguntaQueimaduraOnde.dart';
 import '../Components/PerguntaFormouBolhas.dart';
@@ -12,8 +14,11 @@ import '../Components/PerguntaEstavaAmbienteFechadoInalouFumaca.dart';
 import '../Components/PerguntaOrientadoConfuso.dart';
 
 class PerguntasRT7 extends StatelessWidget {
+  final NovaEmergenciaTarmViewModel viewModel;
+
   const PerguntasRT7({
     super.key,
+    required this.viewModel,
   });
 
   @override
@@ -26,31 +31,95 @@ class PerguntasRT7 extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PerguntaQuandoFoiEpisodio(),
+            PerguntaQuandoFoiEpisodio(
+              controller: viewModel.quandoFoiOEpisodioController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'quandoFoiOEpisodio',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaQueimaduraOnde(),
+            PerguntaQueimaduraOnde(
+              controller: viewModel.queimaduraOndeController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'queimaduraOnde',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaFormouBolhas(),
+            PerguntaFormouBolhas(
+              controller: viewModel.formouBolhasController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'formouBolhas',
+                  valor,
+                );
+              },
+            ),
           ],
         ),
 
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PerguntaFoiQueimadoPeloQue(),
+            PerguntaFoiQueimadoPeloQue(
+              controller: viewModel.foiQueimadoPeloQueController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'foiQueimadoPeloQue',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaHouveQueda(),
+            PerguntaHouveQueda(
+              controller: viewModel.houveQuedaController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'houveQueda',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaPerdeuSentidos(),
+            PerguntaPerdeuSentidos(
+              controller: viewModel.perdeuOsSentidosController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'perdeuOsSentidos',
+                  valor,
+                );
+              },
+            ),
           ],
         ),
 
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PerguntaEstavaAmbienteFechadoInalouFumaca(),
+            PerguntaEstavaAmbienteFechadoInalouFumaca(
+              controller: viewModel.estavaEmAmbienteFechadoOuInalouFumacaController,
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'estavaEmAmbienteFechadoOuInalouFumaca',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaOrientadoConfuso(),
+            PerguntaOrientadoConfuso(
+              value: viewModel.obterRespostaEspecifica('orientadoOuConfuso'),
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'orientadoOuConfuso',
+                  valor,
+                );
+              },
+            ),
           ],
         ),
       ],

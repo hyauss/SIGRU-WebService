@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
 
+import '../../../NovaEmergenciaTarmViewModel.dart';
+
 import '../Components/PerguntaTeveAbaloEmocional.dart';
 import '../Components/PerguntaUsouAlcool.dart';
 import '../Components/PerguntaConvulsionou.dart';
 
 class PerguntasRC20 extends StatelessWidget {
+  final NovaEmergenciaTarmViewModel viewModel;
+
   const PerguntasRC20({
     super.key,
+    required this.viewModel,
   });
 
   @override
@@ -19,11 +24,35 @@ class PerguntasRC20 extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PerguntaTeveAbaloEmocional(),
+            PerguntaTeveAbaloEmocional(
+              value: viewModel.obterRespostaEspecifica('teveAbaloEmocional'),
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'teveAbaloEmocional',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaUsouAlcool(),
+            PerguntaUsouAlcool(
+              value: viewModel.obterRespostaEspecifica('usouAlcool'),
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'usouAlcool',
+                  valor,
+                );
+              },
+            ),
             const SizedBox(width: columnGap),
-            PerguntaConvulsionou(),
+            PerguntaConvulsionou(
+              value: viewModel.obterRespostaEspecifica('convulsionou'),
+              onChanged: (valor) {
+                viewModel.alterarRespostaEspecifica(
+                  'convulsionou',
+                  valor,
+                );
+              },
+            ),
           ],
         ),
       ],
