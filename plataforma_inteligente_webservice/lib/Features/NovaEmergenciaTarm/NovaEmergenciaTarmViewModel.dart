@@ -798,10 +798,6 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
         },
       );
 
-      print('========== OCORRÊNCIA REGISTRADA ==========');
-      print(response);
-      print('===========================================');
-
       if (context.mounted) {
         final id = response['id'] ?? '';
         ScaffoldMessenger.of(context).showSnackBar(
