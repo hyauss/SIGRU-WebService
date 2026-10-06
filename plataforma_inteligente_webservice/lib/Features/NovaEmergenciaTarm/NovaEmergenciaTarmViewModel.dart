@@ -112,9 +112,12 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   // Funções para alteração do valor
   void alterarTipoLigacao(TipoLigacao? valor) {
     if (tipoLigacao != valor) {
+      limparDadosOcorrencia();
+      limparDadosPaciente();
       limparPerguntasEspecificas();
+      limparBuscaEmergencia();
     }
-    
+
     tipoLigacao = valor;
 
     if (valor == TipoLigacao.amvImv) {
@@ -122,7 +125,18 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
     } else {
       apelido = null;
     }
-    
+
+    if (valor == TipoLigacao.cobranca ||
+        valor == TipoLigacao.desistencia) {
+      tipoBuscaEmergencia = 'telefone';
+
+      final telefone = telefoneSolicitanteController.text.trim();
+
+      if (telefone.isNotEmpty) {
+        buscaEmergenciaController.text = telefone;
+      }
+    }
+
     notifyListeners();
   }
 
@@ -307,6 +321,35 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
     teveAlgumDesmaioController.clear();
     teveQuantasVezesController.clear();
     teveSangramentosAnterioresController.clear();
+  }
+
+  void limparDadosOcorrencia() {
+    municipioController.clear();
+    bairroController.clear();
+    logradouroController.clear();
+    numeroController.clear();
+    avenidaProximaController.clear();
+    pontoReferenciaAvenidaController.clear();
+    pontoReferenciaLocalController.clear();
+    descricaoOcorrenciaController.clear();
+
+    forteValenciaSocial = false;
+    etiologiaPotencialmenteGrave = false;
+    semiologiaPotencialmenteGrave = false;
+  }
+
+  void limparDadosPaciente() {
+    falaDoPaciente = null;
+    consegueFalar = null;
+    mexeOsBracos = null;
+    mexeAsPernas = null;
+    respiracaoPaciente = null;
+    estaComFaltaDeAr = null;
+    corPeleNormal = null;
+    peleQuenteOuFria = null;
+    estaSangrando = null;
+    quantoOndeSangrando = null;
+    queixasAdicionais = null;
   }
 
   // REGRA PARA EXIBIR PERGUNTA DE TOMANDO OS REMÉDIOS

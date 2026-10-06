@@ -208,6 +208,9 @@ class DadosOcorrenciaSection extends StatelessWidget {
               Expanded(
                 flex: 2,
                 child: DropDownComponent<Apelidos>(
+                  key: ValueKey(
+                    '${viewModel.tipoLigacao}-${viewModel.apelido}',
+                  ),
                   label: 'Apelido *',
                   items: Apelidos.values,
                   itemLabel: (apelido) => apelido.label,
