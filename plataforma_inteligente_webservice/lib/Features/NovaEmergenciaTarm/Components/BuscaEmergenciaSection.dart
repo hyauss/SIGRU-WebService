@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/RadioField/RadioFieldComponent.dart';
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/TextField/TextFieldComponent.dart';
+import 'package:mask_text_input_formatter/mask_text_input_formatter.dart';
 
 import '../NovaEmergenciaTarmViewModel.dart';
 import '../Models/EmergenciaModel.dart';
@@ -16,6 +17,13 @@ class BuscaEmergenciaSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final telefoneMask = MaskTextInputFormatter(
+      mask: '(##) #####-####',
+      filter: {
+        '#': RegExp(r'[0-9]'),
+      },
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -71,6 +79,12 @@ class BuscaEmergenciaSection extends StatelessWidget {
                   TextFieldComponent(
                     label: viewModel.labelCampoBuscaEmergencia,
                     controller: viewModel.buscaEmergenciaController,
+                    keyboardType: viewModel.tipoBuscaEmergencia == 'telefone'
+                        ? TextInputType.phone
+                        : TextInputType.text,
+                    inputFormatter: viewModel.tipoBuscaEmergencia == 'telefone'
+                        ? telefoneMask
+                        : null,
                   ),
 
                   Row(
