@@ -1,17 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-
 // Componentes do Design System (Header, Tabs e Inputs)
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Header/SigruHeader.dart';
-import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Tabs/EmergencyTabsWidget.dart';
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Inputs/SearchInputField.dart';
-
-// Tabelas do Design System
-import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Table/MedicoReguladorTableWidget.dart';
-import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Table/HistoricoTableWidget.dart';
-
 // Modais
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Modal/RiscoRelatado.dart';
+import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Table/HistoricoTableWidget.dart';
+// Tabelas do Design System
+import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Table/MedicoReguladorTableWidget.dart';
+import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Tabs/EmergencyTabsWidget.dart';
+import 'package:provider/provider.dart';
 
 // ViewModel e Models
 import 'MedicoReguladorEmergenciaModel.dart';
@@ -53,9 +50,7 @@ class __MedicoReguladorMainContentState
       body: Column(
         children: [
           // 1. Cabeçalho com suporte a Desconectar
-          SigruHeader(
-            onLogout: () => _desconectar(context),
-          ),
+          SigruHeader(),
 
           // 2. Conteúdo Principal
           Expanded(
@@ -159,7 +154,7 @@ class __MedicoReguladorMainContentState
   void _handleAction(BuildContext context, MedicoReguladorEmergenciaModel item) {
     switch (item.acaoTipo) {
       case TipoAcaoMR.regular:
-        Navigator.pushNamed(context, '/selected_emergency');
+        Navigator.pushNamed(context, '/selected_emergency',arguments: item.id);
         break;
 
       case TipoAcaoMR.riscoRelatado:
@@ -184,7 +179,7 @@ class __MedicoReguladorMainContentState
         break;
 
       case TipoAcaoMR.definirConduta:
-        Navigator.pushNamed(context, '/selected_emergency');
+        Navigator.pushNamed(context, '/selected_emergency',arguments: item.id);
         break;
 
       case TipoAcaoMR.finalizar:
