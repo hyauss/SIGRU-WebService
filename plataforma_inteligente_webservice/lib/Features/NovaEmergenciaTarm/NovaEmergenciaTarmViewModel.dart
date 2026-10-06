@@ -111,6 +111,10 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
 
   // Funções para alteração do valor
   void alterarTipoLigacao(TipoLigacao? valor) {
+    if (tipoLigacao != valor) {
+      limparPerguntasEspecificas();
+    }
+    
     tipoLigacao = valor;
 
     if (valor == TipoLigacao.amvImv) {
@@ -124,7 +128,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
 
   void alterarApelido(Apelidos? valor) {
     if (apelido != valor) {
-      respostasEspecificas.clear();
+      limparPerguntasEspecificas();
     }
 
     apelido = valor;
@@ -225,6 +229,84 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
     }
 
     notifyListeners();
+  }
+
+  void limparPerguntasEspecificas() {
+    respostasEspecificas.clear();
+
+    alergicoAQueController.clear();
+    comoEEssaDorController.clear();
+    comoEstaEnxergandoController.clear();
+    comoEstaLinguaERostoController.clear();
+    comoEstaMovimentoESensibilidadeBracosController.clear();
+    comoEstaMovimentoESensibilidadePernasController.clear();
+    comoEstaUrinaController.clear();
+    comoEstaoBracosEPernasController.clear();
+    comoOcorreuController.clear();
+    consegueDeambularController.clear();
+    corDaPeleDosTesticulosController.clear();
+    corDoSangueController.clear();
+    deQueAlturaController.clear();
+    deformidadeNoToraxController.clear();
+    deformidadeNosBracosOuPernasController.clear();
+    doencaNoCoracaoController.clear();
+    dorToracicaController.clear();
+    emQualParteDoCorpoController.clear();
+    estaAparecendoParteDoBebeController.clear();
+    estaEmViaPublicaController.clear();
+    estavaDeCapaceteOuCintoController.clear();
+    estavaEmAmbienteFechadoOuInalouFumacaController.clear();
+    fazAlgumTratamentoController.clear();
+    foiQueimadoPeloQueController.clear();
+    formouBolhasController.clear();
+    haFogoOuFumacaController.clear();
+    haQuantoTempoIngeriuController.clear();
+    haRiscoDeDesabamentoController.clear();
+    haVazamentoDeAlgumaCoisaController.clear();
+    houveMelhoraRemedioController.clear();
+    houveQuedaController.clear();
+    houveTraumaController.clear();
+    jaTeveADorAntesController.clear();
+    jaTeveAvcController.clear();
+    ladoCorpoDormenteController.clear();
+    mergulhouDeCabecaController.clear();
+    ondeEstaAManchaController.clear();
+    ossoAparecendoController.clear();
+    perdeuOsSentidosController.clear();
+    qualDoencaController.clear();
+    qualSubstanciaEQuantidadeController.clear();
+    quandoComecouController.clear();
+    quandoComecouADorController.clear();
+    quandoComecouFaltaDeArController.clear();
+    quandoFoiAQuedaController.clear();
+    quandoFoiOEpisodioController.clear();
+    quandoIniciouSangramentoController.clear();
+    quantasCesareasPreviasController.clear();
+    quantasContracoes10MinController.clear();
+    quantasGestacoesAnterioresController.clear();
+    quantasVezesController.clear();
+    quantidadeEncharcaUmaToalhaController.clear();
+    quantoTempoFazController.clear();
+    quantoTempoSemAlcoolController.clear();
+    quantoTempoSemDrogasController.clear();
+    quantosAbortosAnterioresController.clear();
+    quantosEpisodiosController.clear();
+    quantosPartosAnterioresController.clear();
+    queDorEstaSentindoController.clear();
+    queimaduraOndeController.clear();
+    redeEletricaEstaAfetadaController.clear();
+    sangramentoTemCoagulosController.clear();
+    sangramentoUltrapassaRoupasController.clear();
+    sentindoMaisAlgumaCoisaController.clear();
+    temAlgumFerimentoController.clear();
+    temAlgumaDeformidadeController.clear();
+    temCostumeDeBeberController.clear();
+    temViscerasAparecendoController.clear();
+    tempoDeGravidezController.clear();
+    tentouOuFalandoSeMatarController.clear();
+    teveAlgumDesmaioController.clear();
+    teveQuantasVezesController.clear();
+    teveSangramentosAnterioresController.clear();
   }
 
   // REGRA PARA EXIBIR PERGUNTA DE TOMANDO OS REMÉDIOS
