@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../DesingSystem/Components/Color/AppColors.dart';
-import '../../DesingSystem/Components/Header/SigruHeader.dart';
-import '../../DesingSystem/Components/Map/MapPlaceholder.dart';
+import '../../../DesingSystem/Components/Color/AppColors.dart';
+import '../../../DesingSystem/Components/Header/SigruHeader.dart';
+import '../../../DesingSystem/Components/Map/MapPlaceholder.dart';
 import '../PainelPrincipal/Models/PainelEmergencyModel.dart';
 import '../PainelPrincipal/Models/PainelResourceModel.dart';
 import 'EmergencyDetailsTile.dart';
@@ -158,11 +158,22 @@ class _EmergenciaEmpenhadaViewState extends State<EmergenciaEmpenhadaView> {
       ),
       child: Column(
         children: [
-          _SummaryRow('Recurso empenhado', resource.name),
-          _SummaryRow('Status do recurso', resource.status),
-          _SummaryRow('Gravidade', emergency.severity),
-          _SummaryRow('Município', emergency.city),
-          _SummaryRow('Bairro', emergency.neighborhood),
+          _AssignmentDetailRow(
+            label: 'Recurso empenhado',
+            value: Text(resource.nome),
+          ),
+          _AssignmentDetailRow(
+            label: 'Status do recurso',
+            value: _AssignmentStatusBadge(emergency.status),
+          ),
+          _AssignmentDetailRow(
+            label: 'Gravidade',
+            value: Text(emergency.nivelGravidade),
+          ),
+          _AssignmentDetailRow(
+            label: 'Hospital/UPA',
+            value: Text(emergency.hospitalUpa),
+          ),
         ],
       ),
     );
@@ -197,8 +208,6 @@ class _EmergenciaEmpenhadaViewState extends State<EmergenciaEmpenhadaView> {
             const spacing = 10.0;
             final itemWidth =
                 (constraints.maxWidth - spacing * (columns - 1)) / columns;
-            final unavailable = 'Não informado';
-
             return Wrap(
               spacing: spacing,
               runSpacing: spacing,
@@ -208,9 +217,9 @@ class _EmergenciaEmpenhadaViewState extends State<EmergenciaEmpenhadaView> {
                   child: _ResourceCategoryCard(
                     title: 'Diagnóstico e Monitoramento',
                     fields: {
-                      'Falhas': unavailable,
-                      'Testes': unavailable,
-                      'Emissão': unavailable,
+                      'Falhas': resource.falhas,
+                      'Testes': resource.testes,
+                      'Emissão': resource.emissao,
                     },
                   ),
                 ),
@@ -219,8 +228,8 @@ class _EmergenciaEmpenhadaViewState extends State<EmergenciaEmpenhadaView> {
                   child: _ResourceCategoryCard(
                     title: 'Segurança do Veículo',
                     fields: {
-                      'Airbag': unavailable,
-                      'Estabilidade': unavailable,
+                      'Airbag': resource.airbag,
+                      'Estabilidade': resource.estabilidade,
                     },
                   ),
                 ),
@@ -228,7 +237,7 @@ class _EmergenciaEmpenhadaViewState extends State<EmergenciaEmpenhadaView> {
                   width: itemWidth,
                   child: _ResourceCategoryCard(
                     title: 'Sistema Elétrico',
-                    fields: {'Bateria': unavailable},
+                    fields: {'Bateria': resource.bateria},
                   ),
                 ),
                 SizedBox(
@@ -236,8 +245,8 @@ class _EmergenciaEmpenhadaViewState extends State<EmergenciaEmpenhadaView> {
                   child: _ResourceCategoryCard(
                     title: 'Condições e Temperaturas',
                     fields: {
-                      'Temp. Arref.': unavailable,
-                      'Temp. Óleo': unavailable,
+                      'Temp. Arref.': resource.temperaturaArrefecimento,
+                      'Temp. Óleo': resource.temperaturaOleo,
                     },
                   ),
                 ),
@@ -246,8 +255,8 @@ class _EmergenciaEmpenhadaViewState extends State<EmergenciaEmpenhadaView> {
                   child: _ResourceCategoryCard(
                     title: 'Combustível e Alimentação',
                     fields: {
-                      'Combustível': unavailable,
-                      'Pressão Comb.': unavailable,
+                      'Combustível': resource.combustivel,
+                      'Pressão Comb.': resource.pressaoCombustivel,
                     },
                   ),
                 ),
@@ -256,11 +265,11 @@ class _EmergenciaEmpenhadaViewState extends State<EmergenciaEmpenhadaView> {
                   child: _ResourceCategoryCard(
                     title: 'Desempenho do Motor',
                     fields: {
-                      'RPM': unavailable,
-                      'Velocidade': unavailable,
-                      'Fluxo de ar entrada': unavailable,
-                      'Acelerador': unavailable,
-                      'Pressão coletor': unavailable,
+                      'RPM': resource.rpm,
+                      'Velocidade': resource.velocidade,
+                      'Fluxo de ar entrada': resource.fluxoArEntrada,
+                      'Acelerador': resource.acelerador,
+                      'Pressão coletor': resource.pressaoColetor,
                     },
                   ),
                 ),
@@ -269,9 +278,9 @@ class _EmergenciaEmpenhadaViewState extends State<EmergenciaEmpenhadaView> {
                   child: _ResourceCategoryCard(
                     title: 'Identificação do Veículo',
                     fields: {
-                      'Recurso': resource.name,
-                      'VIN': unavailable,
-                      'Placa': unavailable,
+                      'Recurso': resource.nome,
+                      'VIN': resource.vin,
+                      'Placa': resource.placa,
                     },
                   ),
                 ),
@@ -280,10 +289,9 @@ class _EmergenciaEmpenhadaViewState extends State<EmergenciaEmpenhadaView> {
                   child: _ResourceCategoryCard(
                     title: 'Localização',
                     fields: {
-                      'Latitude': unavailable,
-                      'Longitude': unavailable,
-                      'Município': resource.location,
-                      'Endereço': unavailable,
+                      'Latitude': resource.latitude,
+                      'Longitude': resource.longitude,
+                      'Município': resource.localizacao,
                     },
                   ),
                 ),
@@ -370,6 +378,66 @@ class _ResourceDataField extends StatelessWidget {
           const SizedBox(height: 3),
           Text(value, style: const TextStyle(fontSize: 9)),
         ],
+      ),
+    );
+  }
+}
+
+class _AssignmentDetailRow extends StatelessWidget {
+  final String label;
+  final Widget value;
+
+  const _AssignmentDetailRow({required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 7),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: Color(0xFFE8E8E8))),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 142,
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppColors.textSecondary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(child: value),
+        ],
+      ),
+    );
+  }
+}
+
+class _AssignmentStatusBadge extends StatelessWidget {
+  final String status;
+
+  const _AssignmentStatusBadge(this.status);
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+        decoration: BoxDecoration(
+          color: const Color(0xFFD0E8FF),
+          borderRadius: BorderRadius.circular(5),
+        ),
+        child: Text(
+          status,
+          style: const TextStyle(fontSize: 10, color: Colors.black87),
+        ),
       ),
     );
   }

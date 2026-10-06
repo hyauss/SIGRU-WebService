@@ -49,7 +49,7 @@ class PainelPrincipalViewModel extends ChangeNotifier {
   ) async {
     final resourceIndex = _resources.indexWhere(
       (resource) =>
-          resource.name == selectedResource.name &&
+          resource.nome == selectedResource.nome &&
           resource.status == 'Disponível',
     );
     if (resourceIndex == -1) {
@@ -66,14 +66,14 @@ class PainelPrincipalViewModel extends ChangeNotifier {
       );
       _unassignedEmergencies =
           _unassignedEmergencies
-              .where((item) => item.number != emergency.number)
+              .where((item) => item.numero != emergency.numero)
               .toList();
       _assignedEmergencies = [assignedEmergency, ..._assignedEmergencies];
       _resources = List.from(_resources)
         ..[resourceIndex] = resource.copyWith(status: 'Empenhado');
       _error = null;
       notifyListeners();
-      return resource.name;
+      return resource.nome;
     } catch (exception) {
       _error = 'Não foi possível empenhar a emergência: $exception';
       notifyListeners();

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../DesingSystem/Components/Color/AppColors.dart';
-import '../../DesingSystem/Components/Header/SigruHeader.dart';
-import '../../DesingSystem/Components/Map/MapPlaceholder.dart';
+import '../../../DesingSystem/Components/Color/AppColors.dart';
+import '../../../DesingSystem/Components/Header/SigruHeader.dart';
+import '../../../DesingSystem/Components/Map/MapPlaceholder.dart';
 import '../PainelPrincipal/Models/PainelEmergencyModel.dart';
 import '../PainelPrincipal/Models/PainelResourceModel.dart';
 import 'EmergencyDetailsTile.dart';
@@ -76,7 +76,7 @@ class _EmpenharViewState extends State<EmpenharView> {
                                 const Spacer(),
                                 Flexible(
                                   child: Text(
-                                    'Número da emergência: ${emergency.number}',
+                                    'Número da emergência: ${emergency.numero}',
                                     style: const TextStyle(fontSize: 11),
                                     textAlign: TextAlign.end,
                                   ),
@@ -182,19 +182,19 @@ class _EmpenharViewState extends State<EmpenharView> {
               : Column(
                 children: [
                   const _ResourceRow(
-                    resource: 'Recurso',
-                    type: 'Tipo',
-                    health: 'Saúde',
-                    distance: 'Distância aprox.',
+                    recurso: 'Recurso',
+                    tipo: 'Tipo',
+                    estadoSaude: 'Saúde',
+                    distancia: 'Distância aprox.',
                     isHeading: true,
                   ),
                   for (final resource in resources)
                     _ResourceRow(
-                      resource: resource.name,
-                      type: resource.type,
-                      health: resource.health,
-                      distance: resource.approximateDistance,
-                      isSelected: _selectedResource?.name == resource.name,
+                      recurso: resource.nome,
+                      tipo: resource.tipo,
+                      estadoSaude: resource.estadoSaude,
+                      distancia: resource.distanciaAproximada,
+                      isSelected: _selectedResource?.nome == resource.nome,
                       onSelect: () {
                         setState(() => _selectedResource = resource);
                       },
@@ -209,12 +209,24 @@ class _EmpenharViewState extends State<EmpenharView> {
       title: 'Emergência',
       child: Column(
         children: [
-          _DetailRow('Recurso solicitado', emergency.resource),
-          _DetailRow('Município', emergency.city),
-          _DetailRow('Bairro', emergency.neighborhood),
-          _DetailRow('Número', emergency.number),
-          _DetailRow('Apelido', emergency.nickname),
-          _DetailRow('Gravidade', emergency.severity),
+          _DetailRow('Recurso solicitado', emergency.recursoSolicitado),
+          _DetailRow('Município', emergency.municipio),
+          _DetailRow('Bairro', emergency.bairro),
+          _DetailRow('Logradouro', emergency.logradouro),
+          _DetailRow('Número', emergency.numeroEndereco),
+          _DetailRow(
+            'Ponto de referência do local',
+            emergency.pontoReferenciaLocal,
+          ),
+          _DetailRow(
+            'Avenida próxima conhecida',
+            emergency.avenidaProximaConhecida,
+          ),
+          _DetailRow(
+            'Ponto de referência na avenida para acessar o local',
+            emergency.pontoReferenciaAvenida,
+          ),
+          _DetailRow('Gravidade', emergency.nivelGravidade),
         ],
       ),
     );
@@ -263,19 +275,19 @@ class _SectionCard extends StatelessWidget {
 }
 
 class _ResourceRow extends StatelessWidget {
-  final String resource;
-  final String type;
-  final String health;
-  final String distance;
+  final String recurso;
+  final String tipo;
+  final String estadoSaude;
+  final String distancia;
   final bool isHeading;
   final bool isSelected;
   final VoidCallback? onSelect;
 
   const _ResourceRow({
-    required this.resource,
-    required this.type,
-    required this.health,
-    required this.distance,
+    required this.recurso,
+    required this.tipo,
+    required this.estadoSaude,
+    required this.distancia,
     this.isHeading = false,
     this.isSelected = false,
     this.onSelect,
@@ -317,7 +329,7 @@ class _ResourceRow extends StatelessWidget {
             Expanded(
               flex: 3,
               child: _ResourceCell(
-                resource,
+                recurso,
                 color: isHeading ? headingColor : textColor,
                 bold: isHeading,
               ),
@@ -325,7 +337,7 @@ class _ResourceRow extends StatelessWidget {
             Expanded(
               flex: 2,
               child: _ResourceCell(
-                type,
+                tipo,
                 color: isHeading ? headingColor : textColor,
                 bold: isHeading,
               ),
@@ -333,7 +345,7 @@ class _ResourceRow extends StatelessWidget {
             Expanded(
               flex: 2,
               child: _ResourceCell(
-                health,
+                estadoSaude,
                 color: isHeading ? headingColor : textColor,
                 bold: isHeading,
               ),
@@ -341,7 +353,7 @@ class _ResourceRow extends StatelessWidget {
             Expanded(
               flex: 3,
               child: _ResourceCell(
-                distance,
+                distancia,
                 color: isHeading ? headingColor : textColor,
                 bold: isHeading,
               ),
@@ -449,7 +461,11 @@ class _DetailRow extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             flex: 3,
-            child: Text(value, style: const TextStyle(fontSize: 10)),
+            child: Text(
+              value,
+              style: const TextStyle(fontSize: 10),
+              softWrap: true,
+            ),
           ),
         ],
       ),

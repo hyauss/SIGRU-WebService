@@ -1,13 +1,13 @@
-import '../NovaEmergenciaTarm/Models/DadosOcorrenciaModel.dart';
-import '../NovaEmergenciaTarm/Models/NovaEmergenciaModel.dart';
+import '../../NovaEmergenciaTarm/Models/DadosOcorrenciaModel.dart';
+import '../../NovaEmergenciaTarm/Models/NovaEmergenciaModel.dart';
 import '../PainelPrincipal/Models/PainelEmergencyModel.dart';
 
 class EmpenharService {
   Future<NovaEmergenciaModel> getEmergencyDetails(
     PainelEmergencyModel emergency,
   ) async {
-    final nickname = emergency.nickname.toLowerCase();
-    final apelido = switch (nickname) {
+    final apelidoNormalizado = emergency.apelido.toLowerCase();
+    final apelido = switch (apelidoNormalizado) {
       final value when value.contains('alerg') => Apelidos.rc2,
       final value when value.contains('desastre') ||
           value.contains('imv') =>
@@ -20,16 +20,16 @@ class EmpenharService {
     };
 
     return NovaEmergenciaModel(
-      id: emergency.detailsId,
-      numeroEmergencia: emergency.number,
+      id: emergency.idParaDetalhes,
+      numeroEmergencia: emergency.numero,
       telefoneSolicitante: '',
       tipoLigacao: TipoLigacao.atendimento,
-      municipio: emergency.city,
-      bairro: emergency.neighborhood,
+      municipio: emergency.municipio,
+      bairro: emergency.bairro,
       logradouro: '',
       pontoReferenciaLocal: '',
-      descricaoOcorrencia: emergency.nickname,
-      gravidade: emergency.severity,
+      descricaoOcorrencia: emergency.apelido,
+      gravidade: emergency.gravidade,
       apelido: apelido,
     );
   }

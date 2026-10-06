@@ -10,7 +10,7 @@ import 'package:plataforma_inteligente_webservice/Features/Login/View/LoginView.
 import 'package:plataforma_inteligente_webservice/Features/Login/ViewModel/LoginViewModel.dart';
 import 'package:plataforma_inteligente_webservice/Features/MedicoReguladorEmergencias/MedicoReguladorMainView.dart';
 import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/NovaEmergenciaTarmView.dart';
-import 'package:plataforma_inteligente_webservice/Features/PainelPrincipal/PainelPrincipalView.dart';
+import 'package:plataforma_inteligente_webservice/Features/RadioOperador/PainelPrincipal/PainelPrincipalView.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/SelectedEmergencyService.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/SelectedEmergencyView.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/SelectedEmergencyViewModel.dart';

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../DesingSystem/Components/Badges/StatusBadge.dart';
-import '../../DesingSystem/Components/Color/AppColors.dart';
-import '../../DesingSystem/Components/Header/SigruHeader.dart';
-import '../../DesingSystem/Components/Map/MapPlaceholder.dart';
+import '../../../DesingSystem/Components/Badges/StatusBadge.dart';
+import '../../../DesingSystem/Components/Color/AppColors.dart';
+import '../../../DesingSystem/Components/Header/SigruHeader.dart';
+import '../../../DesingSystem/Components/Map/MapPlaceholder.dart';
 import 'Models/PainelEmergencyModel.dart';
 import 'Models/PainelResourceModel.dart';
 import '../Empenhar/EmpenharView.dart';
@@ -71,7 +71,7 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          'Emergência ${emergency.number} empenhada para $resourceName',
+          'Emergência ${emergency.numero} empenhada para $resourceName',
         ),
       ),
     );
@@ -79,12 +79,12 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
 
   Future<void> _openAssignedEmergency(PainelEmergencyModel emergency) async {
     final resource = _viewModel.resources.firstWhere(
-      (item) => item.name == emergency.resource,
+      (item) => item.nome == emergency.recurso,
       orElse:
           () => PainelResourceModel(
-            name: emergency.resource,
+            nome: emergency.recurso,
             status: emergency.status,
-            location: emergency.city,
+            localizacao: emergency.municipio,
           ),
     );
 
@@ -104,7 +104,18 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
     Navigator.pushNamed(
       context,
       '/selected_emergency',
-      arguments: emergency.number,
+      arguments: emergency.numero,
+    );
+  }
+
+  Future<void> _openResourceDetails(PainelResourceModel resource) {
+    return showDialog<void>(
+      context: context,
+      builder:
+          (_) => Align(
+            alignment: const Alignment(0, 0.65),
+            child: _AmbulanceDetailsDialog(resource: resource),
+          ),
     );
   }
 
@@ -261,20 +272,21 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
                 return DataRow(
                   cells: [
                     DataCell(
-                      _SmallText(emergency.number),
+                      _SmallText(emergency.numero),
                       onTap: onTap == null ? null : () => onTap(emergency),
                     ),
                     if (showSeverity)
-                      DataCell(_SeverityDot(color: emergency.severityColor)),
+                      DataCell(_SeverityDot(color: emergency.corGravidade)),
                     DataCell(
                       _EmergencyNickname(
-                        nickname: emergency.nickname,
-                        hasBrevityRequest: emergency.hasBrevityRequest,
+                        apelido: emergency.apelido,
+                        hasSolicitacaoBrevidade:
+                            emergency.hasSolicitacaoBrevidade,
                       ),
                     ),
-                    DataCell(_SmallText(emergency.city)),
-                    DataCell(_SmallText(emergency.neighborhood)),
-                    DataCell(_SmallText(emergency.resource, maxWidth: 170)),
+                    DataCell(_SmallText(emergency.municipio)),
+                    DataCell(_SmallText(emergency.bairro)),
+                    DataCell(_SmallText(emergency.recurso, maxWidth: 170)),
                     if (hasAssignmentAction)
                       DataCell(
                         TextButton(
@@ -338,15 +350,26 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
               resources.map((resource) {
                 return DataRow(
                   cells: [
-                    DataCell(_SmallText(resource.name)),
-                    DataCell(_ResourceBadge(resource.status)),
-                    const DataCell(_LocateOnMapButton()),
-                    const DataCell(
+                    DataCell(
+                      _SmallText(resource.nome),
+                      onTap: () => _openResourceDetails(resource),
+                    ),
+                    DataCell(
+                      _ResourceBadge(resource.status),
+                      onTap: () => _openResourceDetails(resource),
+                    ),
+                    DataCell(
+                      _LocateOnMapButton(
+                        onPressed: () => _openResourceDetails(resource),
+                      ),
+                    ),
+                    DataCell(
                       Icon(
                         Icons.chevron_right,
                         size: 18,
                         color: Colors.black87,
                       ),
+                      onTap: () => _openResourceDetails(resource),
                     ),
                   ],
                 );
@@ -463,12 +486,12 @@ class _SeverityDot extends StatelessWidget {
 }
 
 class _EmergencyNickname extends StatelessWidget {
-  final String nickname;
-  final bool hasBrevityRequest;
+  final String apelido;
+  final bool hasSolicitacaoBrevidade;
 
   const _EmergencyNickname({
-    required this.nickname,
-    required this.hasBrevityRequest,
+    required this.apelido,
+    required this.hasSolicitacaoBrevidade,
   });
 
   @override
@@ -476,8 +499,8 @@ class _EmergencyNickname extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _SmallText(nickname, maxWidth: 230),
-        if (hasBrevityRequest) ...[
+        _SmallText(apelido, maxWidth: 230),
+        if (hasSolicitacaoBrevidade) ...[
           const SizedBox(width: 5),
           Tooltip(
             message: 'Solicitação de brevidade',
@@ -523,13 +546,214 @@ class _ResourceBadge extends StatelessWidget {
   }
 }
 
+class _AmbulanceDetailsDialog extends StatelessWidget {
+  final PainelResourceModel resource;
+
+  const _AmbulanceDetailsDialog({required this.resource});
+
+  @override
+  Widget build(BuildContext context) {
+    final groups = <String, Map<String, String>>{
+      'Diagnóstico e Monitoramento': {
+        'Falhas': resource.falhas,
+        'Testes': resource.testes,
+        'Emissão': resource.emissao,
+      },
+      'Segurança do Veículo': {
+        'Airbag': resource.airbag,
+        'Estabilidade': resource.estabilidade,
+      },
+      'Sistema Elétrico': {'Bateria': resource.bateria},
+      'Condições e Temperaturas': {
+        'Temp. Arref.': resource.temperaturaArrefecimento,
+        'Temp. Óleo': resource.temperaturaOleo,
+      },
+      'Combustível e Alimentação': {
+        'Combustível': resource.combustivel,
+        'Pressão Comb.': resource.pressaoCombustivel,
+      },
+      'Desempenho do Motor': {
+        'RPM': resource.rpm,
+        'Velocidade': resource.velocidade,
+        'Fluxo de ar entrada': resource.fluxoArEntrada,
+        'Acelerador': resource.acelerador,
+        'Pressão coletor': resource.pressaoColetor,
+      },
+      'Identificação do Veículo': {
+        'Recurso': resource.nome,
+        'VIN': resource.vin,
+        'Placa': resource.placa,
+      },
+      'Localização': {
+        'Latitude': resource.latitude,
+        'Longitude': resource.longitude,
+        'Município': resource.localizacao,
+      },
+    };
+
+    return Dialog(
+      insetPadding: const EdgeInsets.all(20),
+      clipBehavior: Clip.antiAlias,
+      child: SizedBox(
+        width: 1080,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * 0.86,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 16,
+                ),
+                color: const Color(0xFFB8D0FF),
+                child: Text(
+                  'DETALHES DO RECURSO: ${resource.nome}',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(12),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final columns =
+                          constraints.maxWidth >= 900
+                              ? 4
+                              : constraints.maxWidth >= 560
+                              ? 2
+                              : 1;
+                      const spacing = 10.0;
+                      final cardWidth =
+                          (constraints.maxWidth - spacing * (columns - 1)) /
+                          columns;
+
+                      return Wrap(
+                        spacing: spacing,
+                        runSpacing: spacing,
+                        children:
+                            groups.entries.map((group) {
+                              return SizedBox(
+                                width: cardWidth,
+                                child: _AmbulanceDetailsGroup(
+                                  title: group.key,
+                                  fields: group.value,
+                                ),
+                              );
+                            }).toList(),
+                      );
+                    },
+                  ),
+                ),
+              ),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                color: const Color(0xFFB8D0FF),
+                alignment: Alignment.centerRight,
+                child: FilledButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFF30479A),
+                  ),
+                  child: const Text('Fechar'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AmbulanceDetailsGroup extends StatelessWidget {
+  final String title;
+  final Map<String, String> fields;
+
+  const _AmbulanceDetailsGroup({
+    required this.title,
+    required this.fields,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(7),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEAEAEA),
+        borderRadius: BorderRadius.circular(5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Text(
+              title,
+              style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600),
+            ),
+          ),
+          Wrap(
+            spacing: 4,
+            runSpacing: 4,
+            children:
+                fields.entries.map((field) {
+                  return Container(
+                    constraints: const BoxConstraints(minWidth: 60),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          field.key,
+                          style: const TextStyle(
+                            fontSize: 8,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          field.value,
+                          style: const TextStyle(fontSize: 9),
+                        ),
+                      ],
+                    ),
+                  );
+                }).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _LocateOnMapButton extends StatelessWidget {
-  const _LocateOnMapButton();
+  final VoidCallback onPressed;
+
+  const _LocateOnMapButton({required this.onPressed});
 
   @override
   Widget build(BuildContext context) {
     return TextButton.icon(
-      onPressed: null,
+      onPressed: onPressed,
       icon: const Icon(Icons.location_on_outlined, size: 11),
       label: const Text('Localizar no mapa'),
       style: TextButton.styleFrom(
@@ -548,7 +772,7 @@ class _LocateOnMapButton extends StatelessWidget {
 }
 
 extension on PainelEmergencyModel {
-  Color get severityColor => switch (severity) {
+  Color get corGravidade => switch (gravidade) {
     'R02' || 'R07' => const Color(0xFFE65B52),
     'R73' || 'R20' => const Color(0xFFF0BE37),
     _ => const Color(0xFF4D9E61),

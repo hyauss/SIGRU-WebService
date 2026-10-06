@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../DesingSystem/Components/Color/AppColors.dart';
-import '../NovaEmergenciaTarm/Models/NovaEmergenciaModel.dart';
+import '../../../DesingSystem/Components/Color/AppColors.dart';
+import '../../NovaEmergenciaTarm/Models/NovaEmergenciaModel.dart';
 import '../PainelPrincipal/Models/PainelEmergencyModel.dart';
 import 'EmpenharService.dart';
 
