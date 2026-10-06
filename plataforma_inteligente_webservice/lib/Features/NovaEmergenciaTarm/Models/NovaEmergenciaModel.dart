@@ -1,5 +1,6 @@
 import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/Models/DadosOcorrenciaModel.dart';
 import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/Models/PerguntasEspecificas/PerguntasEspecificasModel.dart';
+import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/Models/PerguntasEspecificas/PerguntasEspecificasFactory.dart';
 
 class NovaEmergenciaModel {
   //Dados do Banco
@@ -40,7 +41,7 @@ class NovaEmergenciaModel {
     return null;
   }
 
-  Apelidos apelido;
+  Apelidos? apelido;
 
   // Dados do paciente
   String? falaDoPaciente;
@@ -56,7 +57,7 @@ class NovaEmergenciaModel {
   String? queixasAdicionais;
 
   // Perguntas específicas
-  List<PerguntaEspecificaModel>? perguntasEspecificas;
+  PerguntasEspecificasModel? perguntasEspecificas;
 
   NovaEmergenciaModel({
     required this.id,
@@ -80,7 +81,7 @@ class NovaEmergenciaModel {
     this.gravidade,
     this.ambulanciaDesignadaMR,
     this.ambulanciaEmpenhadaRO,
-    required this.apelido,
+    this.apelido,
     this.falaDoPaciente,
     this.consegueFalar,
     this.mexeOsBracos,
@@ -112,7 +113,7 @@ class NovaEmergenciaModel {
 
     // Apelido
     final rawApelido = (triagem?['apelido'] ?? json['apelido'] ?? json['emergencyMotive'])?.toString();
-    final apelido = Apelidos.fromString(rawApelido) ?? Apelidos.rc1;
+    final apelido = Apelidos.fromString(rawApelido);
 
     // Status
     final status = json['status'] is StatusEmergencia
@@ -120,29 +121,16 @@ class NovaEmergenciaModel {
         : StatusEmergencia.fromString(json['status']?.toString());
 
     // Perguntas específicas
-    final rawPerguntas = json['perguntasEspecificas'] ?? triagem?['respostasEspecificas'];
-    List<PerguntaEspecificaModel>? perguntas;
-    if (rawPerguntas != null) {
-      if (rawPerguntas is List) {
-        perguntas = rawPerguntas.map((item) {
-          if (item is PerguntaEspecificaModel) return item;
-          if (item is Map<String, dynamic>) return PerguntaEspecificaModel.fromMap(item);
-          if (item is Map) {
-            return PerguntaEspecificaModel(
-              title: (item['title'] ?? item['titulo'] ?? '').toString(),
-              value: (item['value'] ?? item['valor'] ?? '').toString(),
-            );
-          }
-          return PerguntaEspecificaModel(title: '', value: item.toString());
-        }).toList();
-      } else if (rawPerguntas is Map) {
-        perguntas = rawPerguntas.entries.map((e) {
-          return PerguntaEspecificaModel(
-            title: e.key.toString(),
-            value: e.value.toString(),
-          );
-        }).toList();
-      }
+    final rawPerguntas =
+    json['perguntasEspecificas'] ?? triagem?['respostasEspecificas'];
+
+    PerguntasEspecificasModel? perguntas;
+
+    if (rawPerguntas is Map) {
+      perguntas = PerguntasEspecificasFactory.fromMap(
+        apelido,
+        Map<String, dynamic>.from(rawPerguntas),
+      );
     }
 
     return NovaEmergenciaModel(

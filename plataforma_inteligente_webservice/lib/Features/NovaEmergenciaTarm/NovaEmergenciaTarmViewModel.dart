@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:plataforma_inteligente_webservice/DesingSystem/Core/SecureStorage.dart';
 import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/Models/DadosOcorrenciaModel.dart';
+import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/Models/PerguntasEspecificas/PerguntasEspecificasFactory.dart';
 import 'NovaEmergenciaTarmService.dart';
 import 'Models/EmergenciaModel.dart';
 
@@ -122,6 +123,10 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   }
 
   void alterarApelido(Apelidos? valor) {
+    if (apelido != valor) {
+      respostasEspecificas.clear();
+    }
+
     apelido = valor;
     notifyListeners();
   }
@@ -431,17 +436,34 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   Future<void> buscarEmergencias() async {
     try {
       final token = await SecureStorage.getToken();
+
       final results = await _tarmService.buscarEmergencias(
         token: token,
         tipo: tipoBuscaEmergencia,
         query: buscaEmergenciaController.text.trim(),
       );
-      emergenciasEncontradas = results.map((e) => EmergenciaModel.fromJson(e)).toList();
+
+      const statusAtivos = {
+        'ABERTA',
+        'EM_TRIAGEM',
+        'EM_REGULACAO',
+        'AGUARDANDO_DESPACHO',
+        'EM_ATENDIMENTO',
+        'EM_TRANSPORTE',
+        'NO_HOSPITAL',
+      };
+
+      emergenciasEncontradas = results
+          .where((e) => statusAtivos.contains(e['status']))
+          .map((e) => EmergenciaModel.fromJson(e))
+          .toList();
+
       buscaEmergenciaRealizada = true;
     } catch (e) {
       emergenciasEncontradas = [];
       buscaEmergenciaRealizada = true;
     }
+
     notifyListeners();
   }
 
@@ -605,6 +627,15 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
     try {
       final token = await SecureStorage.getToken();
 
+      final perguntasEspecificasModel =
+          PerguntasEspecificasFactory.fromMap(
+        apelido,
+        Map<String, dynamic>.from(respostasEspecificas),
+      );
+
+      final respostasEspecificasParaEnvio =
+          perguntasEspecificasModel?.toMap() ?? {};
+
       final response = await _tarmService.registrarEmergencia(
         token: token,
         tipoLigacao: tipoLigacao!.label,
@@ -638,9 +669,13 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
           'estaSangrando': estaSangrando,
           'quantoOndeSangrando': quantoOndeSangrando,
           'queixasAdicionais': queixasAdicionais,
-          'respostasEspecificas': Map<String, dynamic>.from(respostasEspecificas),
+          'respostasEspecificas': respostasEspecificasParaEnvio,
         },
       );
+
+      print('========== OCORRÊNCIA REGISTRADA ==========');
+      print(response);
+      print('===========================================');
 
       if (context.mounted) {
         final id = response['id'] ?? '';
