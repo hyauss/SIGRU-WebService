@@ -11,6 +11,7 @@ class NovaEmergenciaTarmService {
     required Map<String, dynamic> localizacao,
     required Map<String, dynamic> triagemTarm,
     Map<String, dynamic>? cancelamento,
+    String? ocorrenciaAssociadaId,
   }) async {
     final url = Uri.parse('${ApiConfig.baseUrl}/occurrence');
 
@@ -22,6 +23,8 @@ class NovaEmergenciaTarmService {
       'triagemTarm': triagemTarm,
       if (cancelamento != null)
         'cancelamento': cancelamento,
+      if (ocorrenciaAssociadaId != null)
+        'ocorrenciaAssociadaId': ocorrenciaAssociadaId,
     });
 
     final headers = {

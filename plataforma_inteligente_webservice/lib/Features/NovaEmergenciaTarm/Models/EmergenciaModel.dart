@@ -1,4 +1,6 @@
 class EmergenciaModel {
+  final String id;
+
   final String telefoneSolicitante;
   final String apelido;
   final String logradouro;
@@ -18,6 +20,7 @@ class EmergenciaModel {
   final String status;
 
   EmergenciaModel({
+    required this.id,
     required this.telefoneSolicitante,
     required this.apelido,
     required this.logradouro,
@@ -45,6 +48,7 @@ class EmergenciaModel {
     final logradouro = (localizacao?['logradouro'] ?? localizacao?['endereco'] ?? json['logradouro'] ?? json['address'] ?? '').toString();
 
     return EmergenciaModel(
+      id: (json['id'] ?? '').toString(),
       telefoneSolicitante: telefone,
       apelido: apelido,
       logradouro: logradouro,
