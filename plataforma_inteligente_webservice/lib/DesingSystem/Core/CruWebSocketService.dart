@@ -1,0 +1,61 @@
+
+import 'dart:convert';
+
+import 'package:web_socket_channel/web_socket_channel.dart';
+import 'package:plataforma_inteligente_webservice/DesingSystem/Core/SecureStorage.dart';
+import 'package:plataforma_inteligente_webservice/DesingSystem/Core/ApiConfig.dart';
+
+import 'package:flutter/foundation.dart';
+
+class CruWebSocketService {
+  WebSocketChannel? _channel;
+
+  Future<void> conectar({
+    required void Function(Map<String, dynamic>) onDesistencia,
+  }) async {
+    final token = await SecureStorage.getToken();
+
+    if (token == null || token.isEmpty) {
+      throw Exception('Token não encontrado');
+    }
+
+    final apiUri = Uri.parse(ApiConfig.baseUrl);
+
+    final wsUri = apiUri.replace(
+      scheme: apiUri.scheme == 'https' ? 'wss' : 'ws',
+      path: '/ws/cru',
+      queryParameters: {'token': token},
+    );
+
+    final channel = WebSocketChannel.connect(wsUri);
+    _channel = channel;
+
+    debugPrint('[WS CRU] Tentando conectar: $wsUri');
+
+    await channel.ready;
+
+    debugPrint('[WS CRU] Conectado com sucesso!');
+
+    channel.stream.listen(
+      (mensagem) {
+        final dados = jsonDecode(mensagem as String);
+
+        if (dados is Map<String, dynamic> &&
+            dados['tipo'] == 'DESISTENCIA') {
+          onDesistencia(dados);
+        }
+      },
+      onError: (erro) {
+        print('[WS CRU] Erro: $erro');
+      },
+      onDone: () {
+        print('[WS CRU] Conexão encerrada');
+      },
+    );
+  }
+
+  Future<void> desconectar() async {
+    await _channel?.sink.close();
+    _channel = null;
+  }
+}

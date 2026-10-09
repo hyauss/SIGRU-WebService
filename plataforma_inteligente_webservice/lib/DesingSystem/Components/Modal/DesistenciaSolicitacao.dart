@@ -6,15 +6,16 @@ class DesistenciaSolicitacaoModal extends StatelessWidget {
   final String motivoCancelamento;
   final VoidCallback? onConfirmar;
   final VoidCallback? onLinkTap;
+  final String ocorrenciaOriginalId;
 
   const DesistenciaSolicitacaoModal({
     Key? key,
-    this.solicitacaoCancelada = '(RT1) Afogamento',
-    this.dataHora = '24/06/2026 às 08:58',
-    this.motivoCancelamento =
-        'Exemplo exemplo exemplo exemplo exemplo exemplo exemplo exemplo exemplo exemplo exemplo exemplo exemplo exemplo exemplo exemplo exemplo exemplo exemplo exemplo.',
+    required this.solicitacaoCancelada,
+    required this.dataHora,
+    required this.motivoCancelamento,
     this.onConfirmar,
     this.onLinkTap,
+    required this.ocorrenciaOriginalId,
   }) : super(key: key);
 
   @override
@@ -73,7 +74,7 @@ class DesistenciaSolicitacaoModal extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Solicitação cancelada:',
+                    'Solicitação desistida:',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 13,
@@ -86,7 +87,13 @@ class DesistenciaSolicitacaoModal extends StatelessWidget {
                       if (onLinkTap != null) {
                         onLinkTap!();
                       } else {
-                        Navigator.pushNamed(context, '/selected_emergency');
+                        final navigator = Navigator.of(context);
+                        navigator.pop();
+
+                        navigator.pushNamed(
+                          '/selected_emergency',
+                          arguments: ocorrenciaOriginalId,
+                        );
                       }
                     },
                     child: Text(
@@ -101,7 +108,7 @@ class DesistenciaSolicitacaoModal extends StatelessWidget {
                   ),
                   const SizedBox(height: 20),
                   const Text(
-                    'Motivo do cancelamento:',
+                    'Motivo da desistência:',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 13,
