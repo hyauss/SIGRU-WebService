@@ -47,6 +47,12 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   // Perguntas específicas
   final Map<String, dynamic> respostasEspecificas = {};
 
+  // Dados do ID da emergência
+  String? idEmergencia;
+  String? numeroEmergencia;
+  bool carregandoId = false;
+  String? erroId;
+
   NovaEmergenciaTarmViewModel() {
     motivoDesistenciaController.addListener(notifyListeners);
   }
@@ -792,6 +798,16 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
       }
     }
 
+    if (idEmergencia == null || idEmergencia!.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Não foi possível gerar o ID da emergência.'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return false;
+    }
+
     isSalvando = true;
     notifyListeners();
 
@@ -831,6 +847,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
 
       final response = await _tarmService.registrarEmergencia(
         token: token,
+        id: idEmergencia,
         tipoLigacao: tipoLigacao?.label,
         ocorrenciaAssociadaId:(isCobranca || isDesistencia) ? emergenciaSelecionada?.id : null,
         motivoDesistencia: isDesistencia ? motivoDesistenciaController.text.trim() : null,
@@ -880,6 +897,46 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
       isSalvando = false;
       notifyListeners();
     }
+  }
+
+  Future<void> gerarIdEmergencia() async {
+    carregandoId = true;
+    erroId = null;
+    notifyListeners();
+
+    try {
+      final token = await SecureStorage.getToken();
+
+      final response = await _tarmService.reservarId(
+        token: token,
+      );
+
+      idEmergencia = response['id']?.toString();
+      numeroEmergencia = response['numeroEmergencia']?.toString();
+    } catch (e) {
+      erroId = e.toString();
+      debugPrint('Erro ao gerar ID da emergência: $e');
+    } finally {
+      carregandoId = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> descartarIdEmergencia() async {
+    final id = idEmergencia;
+
+    if (id == null) return;
+
+    final token = await SecureStorage.getToken();
+
+    await _tarmService.descartarId(
+      id: id,
+      token: token,
+    );
+
+    idEmergencia = null;
+    numeroEmergencia = null;
+    notifyListeners();
   }
 
   @override

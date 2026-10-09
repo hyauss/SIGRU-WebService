@@ -29,10 +29,13 @@ class _NovaEmergenciaTarmViewState
   late final NovaEmergenciaTarmViewModel viewModel;
 
   @override
-  void initState() {
-    super.initState();
-    viewModel = NovaEmergenciaTarmViewModel();
-  }
+void initState() {
+  super.initState();
+
+  viewModel = NovaEmergenciaTarmViewModel();
+
+  viewModel.gerarIdEmergencia();
+}
 
   @override
   void dispose() {
@@ -70,17 +73,34 @@ class _NovaEmergenciaTarmViewState
                         children: [
 
                           IconButton(
-                            onPressed: () {
-                              Navigator.pop(context);
+                            onPressed: () async {
+                              try {
+                                await viewModel.descartarIdEmergencia();
+                              } catch (e) {
+                                debugPrint('Erro ao descartar reserva: $e');
+                              }
+
+                              if (context.mounted) {
+                                Navigator.pop(context);
+                              }
                             },
                             icon: const Icon(
                               Icons.arrow_back,
                             ),
                           ),
 
-                          Text(
-                            'Emergência #123',
-                            style: TextDesignSystem.pageHeader,
+                          AnimatedBuilder(
+                            animation: viewModel,
+                            builder: (context, _) {
+                              return Text(
+                                viewModel.carregandoId
+                                    ? 'Gerando número...'
+                                    : viewModel.numeroEmergencia != null
+                                        ? 'Emergência #${viewModel.numeroEmergencia}'
+                                        : 'Número indisponível',
+                                style: TextDesignSystem.pageHeader,
+                              );
+                            },
                           ),
                         ],
                       ),

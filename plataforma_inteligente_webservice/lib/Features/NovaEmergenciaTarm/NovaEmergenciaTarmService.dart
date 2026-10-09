@@ -13,6 +13,7 @@ class NovaEmergenciaTarmService {
     Map<String, dynamic>? cancelamento,
     String? ocorrenciaAssociadaId,
     String? motivoDesistencia,
+    String? id,
   }) async {
     final url = Uri.parse('${ApiConfig.baseUrl}/occurrence');
 
@@ -28,6 +29,7 @@ class NovaEmergenciaTarmService {
         'ocorrenciaAssociadaId': ocorrenciaAssociadaId,
       if (motivoDesistencia != null)
         'motivoDesistencia': motivoDesistencia,
+      if (id != null) 'id': id,
     });
 
     final headers = {
@@ -136,6 +138,54 @@ class NovaEmergenciaTarmService {
       }
     } catch (e) {
       throw Exception('Falha ao pesquisar emergências: $e');
+    }
+  }
+
+  Future<Map<String, dynamic>> reservarId({
+    String? token,
+  }) async {
+    final url = Uri.parse(
+      '${ApiConfig.baseUrl}/occurrence/reservar-id',
+    );
+
+    final response = await http.post(
+      url,
+      headers: {
+        'Content-Type': 'application/json',
+        if (token != null && token.isNotEmpty)
+          'Authorization': 'Bearer $token',
+      },
+    );
+
+    if (response.statusCode == 200) {
+      return jsonDecode(
+        utf8.decode(response.bodyBytes),
+      ) as Map<String, dynamic>;
+    }
+
+    throw Exception(
+      'Erro ao reservar ID: ${response.statusCode} - ${response.body}',
+    );
+  }
+
+  Future<void> descartarId({
+    required String id,
+    String? token,
+  }) async {
+    final url = Uri.parse(
+      '${ApiConfig.baseUrl}/occurrence/reservar-id/$id',
+    );
+
+    final response = await http.delete(
+      url,
+      headers: {
+        if (token != null && token.isNotEmpty)
+          'Authorization': 'Bearer $token',
+      },
+    );
+
+    if (response.statusCode != 204) {
+      throw Exception('Erro ao descartar ID: ${response.statusCode}');
     }
   }
 }
