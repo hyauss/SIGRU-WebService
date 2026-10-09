@@ -47,6 +47,10 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   // Perguntas específicas
   final Map<String, dynamic> respostasEspecificas = {};
 
+  NovaEmergenciaTarmViewModel() {
+    motivoDesistenciaController.addListener(notifyListeners);
+  }
+
   void alterarRespostaEspecifica(String pergunta, dynamic valor,) {
     respostasEspecificas[pergunta] = valor;
     notifyListeners();
@@ -102,12 +106,20 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
       return false;
     }
 
-    if (isCobranca || isDesistencia) {
+    if (isCobranca) {
       return emergenciaSelecionada != null;
+    }
+
+    if (isDesistencia) {
+      return emergenciaSelecionada != null &&
+          motivoDesistenciaController.text.trim().isNotEmpty;
     }
 
     return true;
   }
+
+  bool get mostrarMotivoDesistencia =>
+    isDesistencia && emergenciaSelecionada != null;
 
   // Funções para alteração do valor
   void alterarTipoLigacao(TipoLigacao? valor) {
@@ -549,11 +561,16 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
     emergenciasEncontradas.clear();
     emergenciaSelecionada = null;
     buscaEmergenciaRealizada = false;
+    motivoDesistenciaController.clear();
 
     notifyListeners();
   }
 
   void selecionarEmergencia(EmergenciaModel? emergencia) {
+    if (emergenciaSelecionada?.id != emergencia?.id) {
+      motivoDesistenciaController.clear();
+    }
+
     emergenciaSelecionada = emergencia;
     notifyListeners();
   }
@@ -682,6 +699,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   final TextEditingController teveAlgumDesmaioController = TextEditingController();
   final TextEditingController teveQuantasVezesController = TextEditingController();
   final TextEditingController teveSangramentosAnterioresController = TextEditingController();
+  final TextEditingController motivoDesistenciaController = TextEditingController();
 
   Future<bool> salvarEmergencia(BuildContext context, {String? motivoCancelamento, String? descricaoCancelamento,}) async {
     final isCancelamento = motivoCancelamento != null;
@@ -758,6 +776,22 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
       return false;
     }
 
+    if (isDesistencia) {
+      if (emergenciaSelecionada == null ||
+          emergenciaSelecionada!.id.isEmpty ||
+          motivoDesistenciaController.text.trim().isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Selecione uma emergência válida e informe o motivo da desistência.',
+            ),
+            backgroundColor: Colors.orange,
+          ),
+        );
+        return false;
+      }
+    }
+
     isSalvando = true;
     notifyListeners();
 
@@ -798,7 +832,8 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
       final response = await _tarmService.registrarEmergencia(
         token: token,
         tipoLigacao: tipoLigacao?.label,
-        ocorrenciaAssociadaId:(isCobranca) ? emergenciaSelecionada?.id : null,
+        ocorrenciaAssociadaId:(isCobranca || isDesistencia) ? emergenciaSelecionada?.id : null,
+        motivoDesistencia: isDesistencia ? motivoDesistenciaController.text.trim() : null,
         solicitante: {
           'nome': nomeSolicitanteController.text.trim(),
           'telefone': telefoneSolicitanteController.text.trim(),
@@ -860,6 +895,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
     pontoReferenciaLocalController.dispose();
     descricaoOcorrenciaController.dispose();
     buscaEmergenciaController.dispose();
+    motivoDesistenciaController.dispose();
     super.dispose();
   }
 }

@@ -13,6 +13,7 @@ import 'Components/PerguntasEspecificasSection.dart';
 import 'NovaEmergenciaTarmViewModel.dart';
 import 'Components/BuscaEmergenciaSection.dart';
 import '../../DesingSystem/Components/Modal/CancelamentoEmergenciaModal.dart';
+import 'Components/MotivoDesistenciaSection.dart';
 
 class NovaEmergenciaTarmView extends StatefulWidget {
   const NovaEmergenciaTarmView({super.key});
@@ -190,6 +191,11 @@ class _NovaEmergenciaTarmViewState
 
                                     if (viewModel.mostrarBuscaEmergencia)
                                       BuscaEmergenciaSection(
+                                        viewModel: viewModel,
+                                      ),
+
+                                    if (viewModel.mostrarMotivoDesistencia)
+                                      MotivoDesistenciaSection(
                                         viewModel: viewModel,
                                       ),
 
