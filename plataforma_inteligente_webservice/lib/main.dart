@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:plataforma_inteligente_webservice/Features/EmergenciasAtivas/ActiveEmergencieView.dart';
 import 'package:plataforma_inteligente_webservice/Features/EmergenciasAtivas/EmergenciasMainView.dart';
 import 'package:plataforma_inteligente_webservice/Features/HistoricoEmergencias/HistoricoEmergencieView.dart';
+
+import 'package:plataforma_inteligente_webservice/DesingSystem/Core/CruWebSocketService.dart';
+import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Modal/DesistenciaSolicitacao.dart';
+import 'package:plataforma_inteligente_webservice/Features/Login/Models/UserRoleEnum.dart';
 // Services e ViewModels Globais
 import 'package:plataforma_inteligente_webservice/Features/Login/Service/LoginService.dart';
 import 'package:plataforma_inteligente_webservice/Features/Login/Service/TokenService.dart';
@@ -14,6 +18,7 @@ import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Sel
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/SelectedEmergencyView.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/SelectedEmergencyViewModel.dart';
 import 'package:provider/provider.dart';
+
 
 void main() {
   runApp(const MyApp());
@@ -30,49 +35,198 @@ class MyApp extends StatelessWidget {
           create: (_) => LoginViewModel(LoginService(), TokenService()),
         ),
         ChangeNotifierProvider(
-          create: (_) => SelectedEmergencyViewModel(SelectedEmergencyService()),
+          create: (_) =>
+              SelectedEmergencyViewModel(SelectedEmergencyService()),
         ),
       ],
-      child: MaterialApp(
-        title: 'SIGRU Web',
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          colorScheme: const ColorScheme.light(
-            primary: Colors.black,
-            onPrimary: Colors.white,
-            surface: Colors.white,
-            onSurface: Colors.black,
-          ),
-          useMaterial3: true,
-        ),
-        
-        // Define qual tela abre assim que o app inicia:
-        initialRoute: '/',
+      child: const AppComNotificacoes(),
+    );
+  }
+}
 
-        routes: {
-          // 1. Autenticação
-          '/': (context) => const LoginView(),
+class AppComNotificacoes extends StatefulWidget {
+  const AppComNotificacoes({super.key});
 
-          // 2. Módulo TARM (Telefonista Auxiliar de Regulação Médica)
-          '/tarm_ativas': (context) => const EmergenciasMainView(),
-          '/nova_emergencia': (context) => const NovaEmergenciaTarmView(),
+  @override
+  State<AppComNotificacoes> createState() => _AppComNotificacoesState();
+}
 
-          // 3. Módulo Médico Regulador (MR)
-          '/medico_regulador_ativas': (context) => const MedicoReguladorMainView(),
+class _AppComNotificacoesState extends State<AppComNotificacoes> {
+  final GlobalKey<NavigatorState> _navigatorKey =
+      GlobalKey<NavigatorState>();
 
-          // 4. Compartilhados
-          '/emergencias_ativas': (context) => const ActiveEmergencieView(),
-          '/historico_emergencias': (context) => const HistoricoEmergencieView(),
-          '/selected_emergency': (context) {
-            final id = ModalRoute.of(context)?.settings.arguments as String?;
-            if (id == null) {
-              return const SelectedEmergencyView(id: '1');
-            }
-            return SelectedEmergencyView(id: id);
-          },
-          '/painel_principal': (context) => const PainelPrincipalView(),
+  final CruWebSocketService _webSocketService = CruWebSocketService();
+
+  LoginViewModel? _loginViewModel;
+
+  bool _conectado = false;
+  bool _conectando = false;
+  bool _modalAberto = false;
+  bool _encerrando = false;
+
+  final List<Map<String, dynamic>> _notificacoesPendentes = [];
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    final loginViewModel = context.read<LoginViewModel>();
+
+    if (_loginViewModel != loginViewModel) {
+      _loginViewModel?.removeListener(_verificarAutenticacao);
+      _loginViewModel = loginViewModel;
+      _loginViewModel!.addListener(_verificarAutenticacao);
+    }
+
+    _verificarAutenticacao();
+  }
+
+  void _verificarAutenticacao() {
+    final role = _loginViewModel?.role;
+
+    debugPrint('[WS CRU] Verificando usuário. Role: $role');
+
+    final usuarioAutorizado =
+        role == UserRoleEnum.medicalRegulator ||
+        role == UserRoleEnum.radioOperator;
+
+    if (usuarioAutorizado && !_conectado && !_conectando && !_encerrando) {
+      _conectarWebSocket();
+    } else if (!usuarioAutorizado && (_conectado || _conectando)) {
+      _desconectarWebSocket();
+    }
+  }
+
+  Future<void> _conectarWebSocket() async {
+    _conectando = true;
+
+    try {
+      await _webSocketService.conectar(
+        onDesistencia: (dados) {
+          if (!mounted || _encerrando) return;
+
+          _notificacoesPendentes.add(dados);
+          _exibirProximaNotificacao();
         },
+      );
+
+      if (!mounted) {
+        await _webSocketService.desconectar();
+        return;
+      }
+
+      final role = _loginViewModel?.role;
+      if (role != UserRoleEnum.medicalRegulator &&
+          role != UserRoleEnum.radioOperator) {
+        await _webSocketService.desconectar();
+        return;
+      }
+
+      _conectado = true;
+    } catch (e) {
+      debugPrint('[WS CRU] Falha na conexão: $e');
+    } finally {
+      _conectando = false;
+    }
+  }
+
+  Future<void> _desconectarWebSocket() async {
+    if (_encerrando) return;
+
+    _encerrando = true;
+    _conectado = false;
+    _notificacoesPendentes.clear();
+
+    try {
+      await _webSocketService.desconectar();
+    } finally {
+      _encerrando = false;
+    }
+  }
+
+  Future<void> _exibirProximaNotificacao() async {
+    if (_modalAberto || _notificacoesPendentes.isEmpty) return;
+
+    final navigator = _navigatorKey.currentState;
+    if (navigator == null) return;
+
+    _modalAberto = true;
+
+    final dados = _notificacoesPendentes.removeAt(0);
+
+    final dataOriginal = dados['dataHora']?.toString() ?? '';
+    String dataFormatada = dataOriginal;
+
+    final data = DateTime.tryParse(dataOriginal);
+
+    if (data != null) {
+      String doisDigitos(int numero) =>
+          numero.toString().padLeft(2, '0');
+
+      dataFormatada =
+          '${doisDigitos(data.day)}/${doisDigitos(data.month)}/${data.year} '
+          'às ${doisDigitos(data.hour)}:${doisDigitos(data.minute)}';
+    }
+
+    try {
+      await showDialog<void>(
+        context: navigator.context,
+        barrierDismissible: false,
+        builder: (context) => DesistenciaSolicitacaoModal(
+          ocorrenciaOriginalId: dados['ocorrenciaOriginalId']?.toString() ?? '',
+          solicitacaoCancelada: dados['solicitacaoCancelada']?.toString() ?? '',
+          dataHora: dataFormatada,
+          motivoCancelamento: dados['motivoCancelamento']?.toString() ?? '',
+        ),
+      );
+    } finally {
+      _modalAberto = false;
+
+      if (mounted && _notificacoesPendentes.isNotEmpty) {
+        _exibirProximaNotificacao();
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _loginViewModel?.removeListener(_verificarAutenticacao);
+    _webSocketService.desconectar();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      navigatorKey: _navigatorKey,
+      title: 'SIGRU Web',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        colorScheme: const ColorScheme.light(
+          primary: Colors.black,
+          onPrimary: Colors.white,
+          surface: Colors.white,
+          onSurface: Colors.black,
+        ),
+        useMaterial3: true,
       ),
+      initialRoute: '/',
+      routes: {
+        '/': (context) => const LoginView(),
+        '/tarm_ativas': (context) => const EmergenciasMainView(),
+        '/nova_emergencia': (context) => const NovaEmergenciaTarmView(),
+        '/medico_regulador_ativas': (context) => const MedicoReguladorMainView(),
+        '/emergencias_ativas': (context) => const ActiveEmergencieView(),
+        '/historico_emergencias': (context) => const HistoricoEmergencieView(),
+        '/selected_emergency': (context) {
+          final id = ModalRoute.of(context)?.settings.arguments as String?;
+          if (id == null) {
+            return const SelectedEmergencyView(id: '1');
+          }
+          return SelectedEmergencyView(id: id);
+        },
+        '/painel_principal': (context) => const PainelPrincipalView(),
+      },
     );
   }
 }
