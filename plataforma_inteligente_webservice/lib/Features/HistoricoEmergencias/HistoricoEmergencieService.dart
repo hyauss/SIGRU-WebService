@@ -22,13 +22,48 @@ class HistoricoEmergencieService {
 
       if (response.statusCode == 200) {
         final List<dynamic> list = jsonDecode(utf8.decode(response.bodyBytes));
+        final ocorrenciasPorId = {
+          for (final item in list)
+            if (item is Map && item['id'] != null)
+              item['id'].toString(): item,
+        };
         return list.map((item) {
           final id = (item['id'] ?? '').toString();
           final numero = (item['numeroEmergencia'] ?? id).toString();
           final triagem = item['triagemTarm'] is Map ? item['triagemTarm'] as Map : null;
           final regulacao = item['regulacaoMedica'] is Map ? item['regulacaoMedica'] as Map : null;
-          final apelido = (triagem?['apelido'] ?? item['apelido'] ?? item['emergencyMotive'] ?? 'Não informado').toString();
+          String apelido = (triagem?['apelido'] ??
+                  item['apelido'] ??
+                  item['emergencyMotive'] ??
+                  'Não informado')
+              .toString();
+
           final tipoLigacao = (item['tipoLigacao'] ?? 'ATENDIMENTO').toString();
+
+          final isDesistencia =
+              tipoLigacao.toUpperCase().contains('DESISTÊNCIA') ||
+              tipoLigacao.toUpperCase().contains('DESISTENCIA');
+
+          if (isDesistencia && item['ocorrenciaAssociadaId'] != null) {
+            final original =
+                ocorrenciasPorId[item['ocorrenciaAssociadaId'].toString()];
+
+            if (original != null) {
+              final triagemOriginal =
+                  original['triagemTarm'] is Map
+                      ? original['triagemTarm'] as Map
+                      : null;
+
+              final apelidoOriginal = (triagemOriginal?['apelido'] ??
+                      original['apelido'] ??
+                      original['emergencyMotive'] ??
+                      'Não informado')
+                  .toString();
+
+              apelido = 'Desistência: $apelidoOriginal';
+            }
+          }
+
           final rawStatus = (item['status'] ?? '').toString().toUpperCase();
 
           // Formatação da data de encerramento
@@ -45,8 +80,7 @@ class HistoricoEmergencieService {
           } else if (regulacao?['motivoFinalizacao'] != null &&
               regulacao!['motivoFinalizacao'].toString().isNotEmpty) {
             motivo = regulacao['motivoFinalizacao'].toString();
-          } else if (tipoLigacao.toUpperCase().contains('DESISTÊNCIA') ||
-              tipoLigacao.toUpperCase().contains('DESISTENCIA')) {
+          } else if (rawStatus == 'DESISTENCIA') {
             motivo = 'Desistência';
           } else if (rawStatus == 'CANCELADA') {
             motivo = 'Cancelado';
