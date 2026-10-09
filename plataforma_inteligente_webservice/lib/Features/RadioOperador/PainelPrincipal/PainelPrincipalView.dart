@@ -280,8 +280,8 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
                     DataCell(
                       _EmergencyNickname(
                         apelido: emergency.apelido,
-                        hasSolicitacaoBrevidade:
-                            emergency.hasSolicitacaoBrevidade,
+                        hasCobrancaAlerta:
+                            emergency.hasCobrancaAlerta,
                       ),
                     ),
                     DataCell(_SmallText(emergency.municipio)),
@@ -487,30 +487,51 @@ class _SeverityDot extends StatelessWidget {
 
 class _EmergencyNickname extends StatelessWidget {
   final String apelido;
-  final bool hasSolicitacaoBrevidade;
+  final bool hasCobrancaAlerta;
 
   const _EmergencyNickname({
     required this.apelido,
-    required this.hasSolicitacaoBrevidade,
+    required this.hasCobrancaAlerta,
   });
 
   @override
   Widget build(BuildContext context) {
+    const Color cobrancaMaroon = Color(0xFF611C28);
+
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         _SmallText(apelido, maxWidth: 230),
-        if (hasSolicitacaoBrevidade) ...[
-          const SizedBox(width: 5),
-          Tooltip(
-            message: 'Solicitação de brevidade',
-            child: Semantics(
-              label: 'Solicitação de brevidade',
-              child: const Icon(
-                Icons.notification_important,
-                size: 15,
-                color: Color(0xFFC62828),
+
+        if (hasCobrancaAlerta) ...[
+          const SizedBox(width: 10),
+          Container(
+            width: 22,
+            height: 22,
+            decoration: const BoxDecoration(
+              color: cobrancaMaroon,
+              shape: BoxShape.circle,
+            ),
+            child: const Center(
+              child: Text(
+                '!',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  height: 1.0,
+                ),
               ),
+            ),
+          ),
+          const SizedBox(width: 6),
+          const Text(
+            'Cobrança\nfeita',
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              color: cobrancaMaroon,
+              height: 1.1,
             ),
           ),
         ],
