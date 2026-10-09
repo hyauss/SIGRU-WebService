@@ -31,8 +31,7 @@ class MedicoReguladorEmergencieService {
           final rawStatus = (item['status'] ?? '').toString().toUpperCase();
 
           final status = StatusEmergencia.fromString(rawStatus)?.label ?? 'Com o MR';
-          final bool hasCobrancaAlerta = tipoLigacao.toUpperCase().contains('COBRANÇA') ||
-              tipoLigacao.toUpperCase().contains('COBRANCA');
+          final bool hasCobrancaAlerta = item['hasCobranca'] == true;
 
           // Determina a ação correspondente
           TipoAcaoMR acaoTipo;

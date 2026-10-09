@@ -26,7 +26,7 @@ class PainelPrincipalService {
         avenidaProximaConhecida: 'Avenida Exemplo',
         pontoReferenciaAvenida:
             'Exemplo exemplo exemplo exemplo exemplo exemplo exemplo exemplo exemplo',
-        hasSolicitacaoBrevidade: true,
+        hasCobrancaAlerta: true,
       ),
       PainelEmergencyModel(
         numero: '12345678914',
@@ -55,7 +55,7 @@ class PainelPrincipalService {
         pontoReferenciaLocal: 'Próximo à praça',
         avenidaProximaConhecida: 'Avenida Giovanni Gronchi',
         pontoReferenciaAvenida: 'Acesso pela entrada lateral',
-        hasSolicitacaoBrevidade: true,
+        hasCobrancaAlerta: true,
       ),
       PainelEmergencyModel(
         numero: '12345678916',
@@ -122,7 +122,7 @@ class PainelPrincipalService {
             'Exemplo exemplo exemplo exemplo exemplo exemplo exemplo exemplo exemplo',
         status: 'Aguardando vaga no hospital',
         hospitalUpa: 'Hospital Exemplo - Rua Exemplo, Número 100, Bairro Exemplo',
-        hasSolicitacaoBrevidade: true,
+        hasCobrancaAlerta: true,
       ),
       PainelEmergencyModel(
         numero: '12345678920',

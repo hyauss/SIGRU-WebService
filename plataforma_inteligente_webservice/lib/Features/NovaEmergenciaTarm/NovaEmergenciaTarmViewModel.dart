@@ -748,6 +748,16 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
       }
     }
 
+    if (isCobranca && (emergenciaSelecionada == null || emergenciaSelecionada!.id.isEmpty)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Selecione uma emergência válida para a cobrança.'),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return false;
+    }
+
     isSalvando = true;
     notifyListeners();
 
@@ -763,9 +773,32 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
       final respostasEspecificasParaEnvio =
           perguntasEspecificasModel?.toMap() ?? {};
 
+      final triagemParaEnvio = <String, dynamic>{
+        if (!isCobranca) ...{
+          'apelido': apelido?.label,
+          'descricaoOcorrencia': descricaoOcorrenciaController.text.trim(),
+          'forteValenciaSocial': forteValenciaSocial,
+          'etiologiaPotencialmenteGrave': etiologiaPotencialmenteGrave,
+          'semiologiaPotencialmenteGrave': semiologiaPotencialmenteGrave,
+          'respostasEspecificas': respostasEspecificasParaEnvio,
+        },
+        'falaDoPaciente': falaDoPaciente,
+        'consegueFalar': consegueFalar,
+        'mexeOsBracos': mexeOsBracos,
+        'mexeAsPernas': mexeAsPernas,
+        'respiracaoPaciente': respiracaoPaciente,
+        'estaComFaltaDeAr': estaComFaltaDeAr,
+        'corPeleNormal': corPeleNormal,
+        'peleQuenteOuFria': peleQuenteOuFria,
+        'estaSangrando': estaSangrando,
+        'quantoOndeSangrando': quantoOndeSangrando,
+        'queixasAdicionais': queixasAdicionais,
+      };
+
       final response = await _tarmService.registrarEmergencia(
         token: token,
         tipoLigacao: tipoLigacao?.label,
+        ocorrenciaAssociadaId:(isCobranca) ? emergenciaSelecionada?.id : null,
         solicitante: {
           'nome': nomeSolicitanteController.text.trim(),
           'telefone': telefoneSolicitanteController.text.trim(),
@@ -779,25 +812,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
           'referenciaAvenida': pontoReferenciaAvenidaController.text.trim(),
           'referenciaLocal': pontoReferenciaLocalController.text.trim(),
         },
-        triagemTarm: {
-          'apelido': apelido?.label,
-          'descricaoOcorrencia': descricaoOcorrenciaController.text.trim(),
-          'forteValenciaSocial': forteValenciaSocial,
-          'etiologiaPotencialmenteGrave': etiologiaPotencialmenteGrave,
-          'semiologiaPotencialmenteGrave': semiologiaPotencialmenteGrave,
-          'falaDoPaciente': falaDoPaciente,
-          'consegueFalar': consegueFalar,
-          'mexeOsBracos': mexeOsBracos,
-          'mexeAsPernas': mexeAsPernas,
-          'respiracaoPaciente': respiracaoPaciente,
-          'estaComFaltaDeAr': estaComFaltaDeAr,
-          'corPeleNormal': corPeleNormal,
-          'peleQuenteOuFria': peleQuenteOuFria,
-          'estaSangrando': estaSangrando,
-          'quantoOndeSangrando': quantoOndeSangrando,
-          'queixasAdicionais': queixasAdicionais,
-          'respostasEspecificas': respostasEspecificasParaEnvio,
-        },
+        triagemTarm: triagemParaEnvio,
         cancelamento: motivoCancelamento != null
             ? {
                 'motivo': motivoCancelamento,

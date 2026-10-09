@@ -14,7 +14,7 @@ class PainelEmergencyModel {
   final String pontoReferenciaAvenida;
   final String status;
   final String hospitalUpa;
-  final bool hasSolicitacaoBrevidade;
+  final bool hasCobrancaAlerta;
   String get nivelGravidade => switch (gravidade) {
     'R02' || 'R07' => 'Vermelho',
     'R73' || 'R20' => 'Amarelo',
@@ -44,7 +44,7 @@ class PainelEmergencyModel {
     this.pontoReferenciaAvenida = 'Não informado',
     this.status = 'Aguardando empenho',
     this.hospitalUpa = 'Não informado',
-    this.hasSolicitacaoBrevidade = false,
+    this.hasCobrancaAlerta = false,
   });
 
   PainelEmergencyModel copyWith({
@@ -57,7 +57,7 @@ class PainelEmergencyModel {
     String? pontoReferenciaAvenida,
     String? status,
     String? hospitalUpa,
-    bool? hasSolicitacaoBrevidade,
+    bool? hasCobrancaAlerta,
   }) {
     return PainelEmergencyModel(
       id: id,
@@ -78,8 +78,8 @@ class PainelEmergencyModel {
           pontoReferenciaAvenida ?? this.pontoReferenciaAvenida,
       status: status ?? this.status,
       hospitalUpa: hospitalUpa ?? this.hospitalUpa,
-      hasSolicitacaoBrevidade:
-          hasSolicitacaoBrevidade ?? this.hasSolicitacaoBrevidade,
+      hasCobrancaAlerta:
+          hasCobrancaAlerta ?? this.hasCobrancaAlerta,
     );
   }
 }
