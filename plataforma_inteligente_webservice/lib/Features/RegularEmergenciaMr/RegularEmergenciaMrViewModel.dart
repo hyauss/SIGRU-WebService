@@ -7,6 +7,8 @@ class RegularEmergenciaMrViewModel extends ChangeNotifier {
 
     NovaEmergenciaModel? occurrence;
 
+    bool isRegulando = false;
+    String? erroRegulacao;
     bool isLoading = false;
     String? error;
 
@@ -56,6 +58,32 @@ class RegularEmergenciaMrViewModel extends ChangeNotifier {
             error = e.toString();
         } finally {
             isLoading = false;
+            notifyListeners();
+        }
+    }
+
+    Future<bool> regularEmergencia(String id) async {
+        if (isRegulando || !podeExibirBotaoRegular) {
+            return false;
+        }
+
+        isRegulando = true;
+        erroRegulacao = null;
+        notifyListeners();
+
+        try {
+            await _service.regularEmergencia(
+                id: id,
+                gravidade: gravidadeSelecionada!,
+                tipoAmbulancia: tipoAmbulanciaSelecionada!,
+            );
+
+            return true;
+        } catch (e) {
+            erroRegulacao = e.toString();
+            return false;
+        } finally {
+            isRegulando = false;
             notifyListeners();
         }
     }

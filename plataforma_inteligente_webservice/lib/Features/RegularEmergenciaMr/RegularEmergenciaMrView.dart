@@ -103,12 +103,37 @@ class _RegularEmergenciaMrViewState extends State<RegularEmergenciaMrView> {
                                                     children: [
                                                         if (viewModel.podeExibirBotaoRegular) ...[
                                                             ActionFormButton(
-                                                                label: 'Regular',
+                                                                label: viewModel.isRegulando ? 'Regulando...' : 'Regular',
                                                                 backgroundColor: const Color(0xFF354A9F),
                                                                 foregroundColor: Colors.white,
-                                                                onPressed: () {
-                                                                    // TODO: implementar regulação
-                                                                },
+                                                                onPressed: viewModel.isRegulando
+                                                                    ? null
+                                                                    : () async {
+                                                                        final sucesso = await viewModel.regularEmergencia(widget.id);
+
+                                                                        if (!context.mounted) return;
+
+                                                                        if (sucesso) {
+                                                                            ScaffoldMessenger.of(context).showSnackBar(
+                                                                                const SnackBar(
+                                                                                    content: Text(
+                                                                                        'Emergência regulada e encaminhada para despacho.',
+                                                                                    ),
+                                                                                ),
+                                                                            );
+
+                                                                            Navigator.pop(context);
+                                                                        } else {
+                                                                            ScaffoldMessenger.of(context).showSnackBar(
+                                                                                SnackBar(
+                                                                                    content: Text(
+                                                                                        viewModel.erroRegulacao ??
+                                                                                            'Não foi possível regular a emergência.',
+                                                                                    ),
+                                                                                ),
+                                                                            );
+                                                                        }
+                                                                    },
                                                             ),
 
                                                             const SizedBox(width: 60),
