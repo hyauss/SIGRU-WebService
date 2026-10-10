@@ -154,7 +154,11 @@ class __MedicoReguladorMainContentState
   void _handleAction(BuildContext context, MedicoReguladorEmergenciaModel item) {
     switch (item.acaoTipo) {
       case TipoAcaoMR.regular:
-        Navigator.pushNamed(context, '/selected_emergency',arguments: item.id);
+        Navigator.pushNamed(
+          context,
+          '/regular_emergencia_mr',
+          arguments: item.id,
+        );
         break;
 
       case TipoAcaoMR.riscoRelatado:

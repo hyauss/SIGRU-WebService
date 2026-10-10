@@ -164,31 +164,33 @@ void initState() {
                                           label: 'Cancelar',
                                           backgroundColor: const Color(0xFFFF9D2E),
                                           foregroundColor: Colors.black,
-                                          onPressed: () {
-                                            showDialog(
-                                              context: context,
-                                              barrierDismissible: false,
-                                              builder: (context) {
-                                                return CancelamentoEmergenciaModal(
-                                                  onConfirmar: (motivo, descricao) async {
-                                                    final sucesso = await viewModel.salvarEmergencia(
-                                                      context,
-                                                      motivoCancelamento: motivo,
-                                                      descricaoCancelamento: descricao,
+                                          onPressed: () async {
+                                            final cancelamentoConcluido = await showDialog<bool>(
+                                                context: context,
+                                                barrierDismissible: false,
+                                                builder: (dialogContext) {
+                                                    return CancelamentoEmergenciaModal(
+                                                        onConfirmar: (motivo, descricao) async {
+                                                            return await viewModel.salvarEmergencia(
+                                                                context,
+                                                                motivoCancelamento: motivo,
+                                                                descricaoCancelamento: descricao,
+                                                            );
+                                                        },
                                                     );
-
-                                                    if (sucesso && context.mounted) {
-                                                      Navigator.pushNamedAndRemoveUntil(
-                                                        context,
-                                                        '/tarm_ativas',
-                                                        (route) => false,
-                                                      );
-                                                    }
-                                                  },
-                                                );
-                                              },
+                                                },
                                             );
-                                          },
+
+                                            if (!context.mounted) return;
+
+                                            if (cancelamentoConcluido == true) {
+                                                Navigator.pushNamedAndRemoveUntil(
+                                                    context,
+                                                    '/tarm_ativas',
+                                                    (route) => false,
+                                                );
+                                            }
+                                        },
                                         ),
                                       ],
                                     );
