@@ -169,7 +169,7 @@ class _RegularEmergenciaMrViewState extends State<RegularEmergenciaMrView> {
                                                 child: SizedBox(
                                                     width: 150,
                                                     child: DropDownComponent<String>(
-                                                    label: 'Gravidade',
+                                                    label: 'Gravidade*',
                                                     items: viewModel.gravidades,
                                                     itemLabel: (item) => item,
                                                     value:
@@ -197,7 +197,7 @@ class _RegularEmergenciaMrViewState extends State<RegularEmergenciaMrView> {
                                                     width: 300,
                                                     child:
                                                         DropDownComponent<String>(
-                                                        label: 'Tipo da ambulância',
+                                                        label: 'Tipo da ambulância*',
                                                         items:
                                                             viewModel.tiposAmbulancia,
                                                         itemLabel: (item) => item,
