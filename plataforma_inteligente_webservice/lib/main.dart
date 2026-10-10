@@ -17,6 +17,8 @@ import 'package:plataforma_inteligente_webservice/Features/RadioOperador/PainelP
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/SelectedEmergencyService.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/SelectedEmergencyView.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/SelectedEmergencyViewModel.dart';
+import 'package:plataforma_inteligente_webservice/Features/RegularEmergenciaMr/RegularEmergenciaMrView.dart';
+import 'package:plataforma_inteligente_webservice/Features/RegularEmergenciaMr/RegularEmergenciaMrViewModel.dart';
 import 'package:provider/provider.dart';
 
 
@@ -226,6 +228,22 @@ class _AppComNotificacoesState extends State<AppComNotificacoes> {
           return SelectedEmergencyView(id: id);
         },
         '/painel_principal': (context) => const PainelPrincipalView(),
+        '/regular_emergencia_mr': (context) {
+          final id = ModalRoute.of(context)?.settings.arguments as String?;
+
+          if (id == null || id.isEmpty) {
+            return const Scaffold(
+              body: Center(
+                child: Text('Nenhuma emergência selecionada.'),
+              ),
+            );
+          }
+
+          return ChangeNotifierProvider(
+            create: (_) => RegularEmergenciaMrViewModel(),
+            child: RegularEmergenciaMrView(id: id),
+          );
+        },
       },
     );
   }
