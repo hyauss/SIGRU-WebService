@@ -23,7 +23,6 @@ class _CancelamentoEmergenciaModalState
   final List<String> _motivos = const [
     'Não confirmado',
     'Atendido por terceiros',
-    'Duplicidade',
     'Ocorrência em outro município',
     'Melhora no quadro',
   ];
