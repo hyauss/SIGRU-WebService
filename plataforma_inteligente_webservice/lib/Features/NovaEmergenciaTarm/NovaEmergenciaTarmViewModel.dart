@@ -21,6 +21,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   final TextEditingController pontoReferenciaAvenidaController = TextEditingController();
   final TextEditingController pontoReferenciaLocalController = TextEditingController();
   final TextEditingController descricaoOcorrenciaController = TextEditingController();
+  final TextEditingController quantidadeVitimasController = TextEditingController();
 
   //Emergencia? emergenciaSelecionada;
   
@@ -356,6 +357,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
     pontoReferenciaAvenidaController.clear();
     pontoReferenciaLocalController.clear();
     descricaoOcorrenciaController.clear();
+    quantidadeVitimasController.clear();
 
     forteValenciaSocial = false;
     etiologiaPotencialmenteGrave = false;
@@ -838,6 +840,9 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
           'semiologiaPotencialmenteGrave': semiologiaPotencialmenteGrave,
           'respostasEspecificas': respostasEspecificasParaEnvio,
         },
+        if (isAmvImv)
+          'quantidadeVitimas':
+              int.tryParse(quantidadeVitimasController.text.trim()),
         'falaDoPaciente': falaDoPaciente,
         'consegueFalar': consegueFalar,
         'mexeOsBracos': mexeOsBracos,
@@ -959,6 +964,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
     descricaoOcorrenciaController.dispose();
     buscaEmergenciaController.dispose();
     motivoDesistenciaController.dispose();
+    quantidadeVitimasController.dispose();
     super.dispose();
   }
 }

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:mask_text_input_formatter/mask_text_input_formatter.dart';
+import 'package:flutter/services.dart';
 
 class TextFieldComponent extends StatelessWidget {
   final String label;
@@ -8,7 +8,7 @@ class TextFieldComponent extends StatelessWidget {
   final ValueChanged<String?>? onChanged;
   final TextInputType keyboardType;
   final String? hintText;
-  final MaskTextInputFormatter? inputFormatter;
+  final TextInputFormatter? inputFormatter;
   final double bottomPadding;
 
   const TextFieldComponent({
