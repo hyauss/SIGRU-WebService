@@ -129,6 +129,10 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
 
   // Funções para alteração do valor
   void alterarTipoLigacao(TipoLigacao? valor) {
+    // Se o tipo não mudou, não limpa nada.
+    if (tipoLigacao == valor) return;
+
+    // Limpa os dados relacionados ao tipo anterior.
     if (tipoLigacao != valor) {
       limparDadosOcorrencia();
       limparDadosPaciente();
@@ -159,9 +163,11 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   }
 
   void alterarApelido(Apelidos? valor) {
-    if (apelido != valor) {
-      limparPerguntasEspecificas();
-    }
+    // Se o apelido não mudou, não limpa nada.
+    if (apelido == valor) return;
+
+    // Limpa somente as perguntas específicas.
+    limparPerguntasEspecificas();
 
     apelido = valor;
     notifyListeners();
