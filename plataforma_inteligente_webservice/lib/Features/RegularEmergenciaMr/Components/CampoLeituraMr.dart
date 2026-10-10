@@ -40,66 +40,64 @@ class CampoLeituraMr extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    return SizedBox(
-      width: largura,
-      child: Column(
+    return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Título do campo
-          Text(
-            label,
-            style: const TextStyle(
-              fontFamily: 'Inter',
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: Color(0xFF000000),
-            ),
-          ),
-
-          const SizedBox(height: 8),
-
-          // Valor original informado pelo TARM
-          Text(
-            possuiValor ? texto : '-',
-            style: const TextStyle(
-              fontFamily: 'Inter',
-              fontSize: 14,
-              fontWeight: FontWeight.w400,
-              color: Color(0xFF000000),
-            ),
-          ),
-
-          // Histórico de atualizações
-          for (final atualizacao in atualizacoes) ...[
-            const SizedBox(height: 6),
-
+            // Título do campo
             Text(
-              atualizacao.dataHora != null
-                  ? 'Atualização do ${atualizacao.origem} às ${formatarHora(atualizacao.dataHora)}:'
-                  : 'Atualização do ${atualizacao.origem}:',
-              style: const TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 14,
-                fontWeight: FontWeight.w400,
-                fontStyle: FontStyle.italic,
-                color: Color(0xFF666666),
-              ),
+                label,
+                style: const TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF000000),
+                ),
             ),
 
-            const SizedBox(height: 2),
+            const SizedBox(height: 8),
 
+            // Valor original informado pelo TARM
             Text(
-              atualizacao.valor,
-              style: const TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 14,
-                fontWeight: FontWeight.w400,
-                color: Color(0xFF000000),
-              ),
+                possuiValor ? texto : '-',
+                style: const TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 14,
+                    fontWeight: FontWeight.w400,
+                    color: Color(0xFF000000),
+                ),
             ),
-          ],
+
+            // Histórico de atualizações
+            for (final atualizacao in atualizacoes) ...[
+                const SizedBox(height: 6),
+
+                Text(
+                    atualizacao.dataHora != null
+                        ? 'Atualização do ${atualizacao.origem} às ${formatarHora(atualizacao.dataHora)}:'
+                        : 'Atualização do ${atualizacao.origem}:',
+                    style: const TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 12,
+                    fontWeight: FontWeight.w400,
+                    fontStyle: FontStyle.italic,
+                    color: Color(0xFF666666),
+                    ),
+                ),
+
+                const SizedBox(height: 2),
+
+                Text(
+                    atualizacao.valor,
+                    style: const TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 14,
+                    fontWeight: FontWeight.w400,
+                    color: Color(0xFF000000),
+                    ),
+                ),
+            ],
         ],
-      ),
+
     );
   }
 }
