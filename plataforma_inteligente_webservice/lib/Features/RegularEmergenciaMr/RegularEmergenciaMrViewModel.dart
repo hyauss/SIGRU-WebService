@@ -11,6 +11,8 @@ class RegularEmergenciaMrViewModel extends ChangeNotifier {
     String? erroRegulacao;
     bool isLoading = false;
     String? error;
+    bool isCancelando = false;
+    String? erroCancelamento;
 
     String? gravidadeSelecionada;
     String? tipoAmbulanciaSelecionada;
@@ -84,6 +86,38 @@ class RegularEmergenciaMrViewModel extends ChangeNotifier {
             return false;
         } finally {
             isRegulando = false;
+            notifyListeners();
+        }
+    }
+
+    Future<bool> cancelarEmergencia({
+        required String id,
+        required String motivo,
+        required String descricao,
+    }) async {
+        if (isCancelando) {
+            return false;
+        }
+
+        isCancelando = true;
+        erroCancelamento = null;
+        notifyListeners();
+
+        try {
+            await _service.cancelarEmergencia(
+                id: id,
+                gravidade: gravidadeSelecionada,
+                motivo: motivo,
+                descricao: descricao,
+            );
+
+            return true;
+        } catch (e) {
+            erroCancelamento = e.toString();
+            debugPrint('ERRO AO CANCELAR PELO MR: $e');
+            return false;
+        } finally {
+            isCancelando = false;
             notifyListeners();
         }
     }

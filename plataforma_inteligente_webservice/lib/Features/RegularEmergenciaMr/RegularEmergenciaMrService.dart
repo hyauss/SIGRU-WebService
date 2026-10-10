@@ -45,4 +45,38 @@ class RegularEmergenciaMrService {
             );
         }
     }
+
+    Future<void> cancelarEmergencia({
+        required String id,
+        String? gravidade,
+        required String motivo,
+        required String descricao,
+    }) async {
+        final url = Uri.parse(
+            '${ApiConfig.baseUrl}/occurrence/$id/cancelamento-mr',
+        );
+
+        final token = await SecureStorage.getToken();
+
+        final response = await http.put(
+            url,
+            headers: {
+                'Content-Type': 'application/json',
+                if (token != null && token.isNotEmpty)
+                    'Authorization': 'Bearer $token',
+            },
+            body: jsonEncode({
+                'gravidade': gravidade,
+                'motivo': motivo,
+                'descricao': descricao,
+            }),
+        );
+
+        if (response.statusCode < 200 || response.statusCode >= 300) {
+            throw Exception(
+                'Erro ao cancelar emergência (${response.statusCode}): '
+                '${utf8.decode(response.bodyBytes)}',
+            );
+        }
+    }
 }

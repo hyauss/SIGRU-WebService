@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/DropDown/DropDownComponent.dart';
 
 class CancelamentoEmergenciaModal extends StatefulWidget {
-    final Function(String motivo, String descricao) onConfirmar;
+    final Future<bool> Function(String motivo, String descricao) onConfirmar;
     final List<String>? motivos;
     final String? motivoInicial;
     final bool bloquearMotivo;
@@ -29,6 +29,7 @@ class _CancelamentoEmergenciaModalState extends State<CancelamentoEmergenciaModa
     }
 
     String? _motivoSelecionado;
+    bool _isConfirmando = false;
 
     final TextEditingController _descricaoController =
         TextEditingController();
@@ -41,8 +42,44 @@ class _CancelamentoEmergenciaModalState extends State<CancelamentoEmergenciaModa
     ];
 
     bool get _isFormValid =>
+        !_isConfirmando &&
         _motivoSelecionado != null &&
         _descricaoController.text.trim().isNotEmpty;
+
+    Future<void> _confirmarCancelamento() async {
+        if (!_isFormValid) return;
+
+        setState(() {
+            _isConfirmando = true;
+        });
+
+        try {
+            final sucesso = await widget.onConfirmar(
+                _motivoSelecionado!,
+                _descricaoController.text.trim(),
+            );
+
+            if (!mounted) return;
+
+            if (sucesso) {
+                Navigator.of(context).pop(true);
+            }
+        } catch (e) {
+            if (!mounted) return;
+
+            ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                    content: Text('Erro ao cancelar emergência: $e'),
+                ),
+            );
+        } finally {
+            if (mounted) {
+                setState(() {
+                    _isConfirmando = false;
+                });
+            }
+        }
+    }
 
     @override
     void dispose() {
@@ -209,19 +246,7 @@ class _CancelamentoEmergenciaModalState extends State<CancelamentoEmergenciaModa
                                         SizedBox(
                                             height: 44,
                                             child: ElevatedButton(
-                                                onPressed: _isFormValid
-                                                    ? () {
-                                                        widget.onConfirmar(
-                                                            _motivoSelecionado!,
-                                                            _descricaoController
-                                                                .text
-                                                                .trim(),
-                                                        );
-
-                                                        Navigator.of(context)
-                                                            .pop();
-                                                    }
-                                                    : null,
+                                                onPressed: _isFormValid ? _confirmarCancelamento : null,
                                                 style: ElevatedButton.styleFrom(
                                                     backgroundColor:
                                                         buttonColor,
@@ -244,12 +269,11 @@ class _CancelamentoEmergenciaModalState extends State<CancelamentoEmergenciaModa
                                                                 ),
                                                         ),
                                                 ),
-                                                child: const Text(
-                                                    'Cancelar emergência',
-                                                    style: TextStyle(
+                                                child: Text(
+                                                    _isConfirmando ? 'Cancelando...' : 'Cancelar emergência',
+                                                    style: const TextStyle(
                                                         fontSize: 16,
-                                                        fontWeight:
-                                                            FontWeight.bold,
+                                                        fontWeight: FontWeight.bold,
                                                     ),
                                                 ),
                                             ),

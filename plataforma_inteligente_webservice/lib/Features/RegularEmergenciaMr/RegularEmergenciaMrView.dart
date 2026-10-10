@@ -143,7 +143,7 @@ class _RegularEmergenciaMrViewState extends State<RegularEmergenciaMrView> {
                                                             backgroundColor:
                                                                 const Color(0xFFFF9D2E),
                                                             foregroundColor: Colors.black,
-                                                            onPressed: () {
+                                                            onPressed: () async {
                                                                 final gravidade = viewModel.gravidadeSelecionada;
 
                                                                 final apenasOrientacao =
@@ -152,26 +152,64 @@ class _RegularEmergenciaMrViewState extends State<RegularEmergenciaMrView> {
                                                                 const motivoOrientacao =
                                                                     'Solicitante foi apenas orientado por baixa gravidade da emergência';
 
-                                                                showDialog(
+                                                                String? motivoConfirmado;
+
+                                                                final cancelamentoConcluido = await showDialog<bool>(
                                                                     context: context,
-                                                                    builder: (context) => CancelamentoEmergenciaModal(
-                                                                        motivos: const [
-                                                                            'Não confirmado',
-                                                                            'Atendido por terceiros',
-                                                                            motivoOrientacao,
-                                                                            'Melhora no quadro',
-                                                                        ],
-                                                                        motivoInicial: apenasOrientacao
-                                                                            ? motivoOrientacao
-                                                                            : null,
-                                                                        bloquearMotivo: apenasOrientacao,
-                                                                        onConfirmar: (motivo, descricao) {
-                                                                            // TODO: integrar cancelamento com backend
-                                                                            debugPrint('Motivo: $motivo');
-                                                                            debugPrint('Descrição: $descricao');
-                                                                        },
-                                                                    ),
+                                                                    barrierDismissible: false,
+                                                                    builder: (dialogContext) {
+                                                                        return CancelamentoEmergenciaModal(
+                                                                            motivos: const [
+                                                                                'Não confirmado',
+                                                                                'Atendido por terceiros',
+                                                                                motivoOrientacao,
+                                                                                'Melhora no quadro',
+                                                                            ],
+                                                                            motivoInicial: apenasOrientacao
+                                                                                ? motivoOrientacao
+                                                                                : null,
+                                                                            bloquearMotivo: apenasOrientacao,
+                                                                            onConfirmar: (motivo, descricao) async {
+                                                                                final sucesso = await viewModel.cancelarEmergencia(
+                                                                                    id: widget.id,
+                                                                                    motivo: motivo,
+                                                                                    descricao: descricao,
+                                                                                );
+
+                                                                                if (sucesso) {
+                                                                                    motivoConfirmado = motivo;
+                                                                                }
+
+                                                                                return sucesso;
+                                                                            },
+                                                                        );
+                                                                    },
                                                                 );
+
+                                                                if (!context.mounted) return;
+
+                                                                if (cancelamentoConcluido == true) {
+                                                                    final apenasOrientacaoConfirmada =
+                                                                        motivoConfirmado == motivoOrientacao;
+
+                                                                    ScaffoldMessenger.of(context).showSnackBar(
+                                                                        SnackBar(
+                                                                            content: Text(
+                                                                                apenasOrientacaoConfirmada
+                                                                                    ? 'Emergência finalizada com orientação médica.'
+                                                                                    : 'Emergência cancelada com sucesso.',
+                                                                            ),
+                                                                        ),
+                                                                    );
+
+                                                                    Navigator.pop(context);
+                                                                } else if (viewModel.erroCancelamento != null) {
+                                                                    ScaffoldMessenger.of(context).showSnackBar(
+                                                                        SnackBar(
+                                                                            content: Text(viewModel.erroCancelamento!),
+                                                                        ),
+                                                                    );
+                                                                }
                                                             },
                                                         ),
                                                     ],
