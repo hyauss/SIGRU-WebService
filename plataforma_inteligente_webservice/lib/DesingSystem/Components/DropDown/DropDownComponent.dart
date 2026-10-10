@@ -51,23 +51,26 @@ class DropDownComponent<T extends Object> extends StatelessWidget {
       height: 40,
       child: DropdownButtonFormField<T>(
         value: value,
+        isExpanded: true,
         items: items
             .map(
-              (item) => DropdownMenuItem<T>(
-                value: item,
-                child: Text(
-                  itemLabel(item),
-                  style: const TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 14,
-                  ),
+                (item) => DropdownMenuItem<T>(
+                    value: item,
+                    child: Text(
+                        itemLabel(item),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontFamily: 'Inter',
+                            fontSize: 14,
+                        ),
+                    ),
                 ),
-              ),
             )
             .toList(),
         onChanged: enabled ? onChanged : null,
         decoration: _inputDecoration(),
-      ),
+    ),
     );
   }
 

@@ -37,6 +37,11 @@ class RegularEmergenciaMrViewModel extends ChangeNotifier {
       gravidadeSelecionada == 'Vermelho' ||
       gravidadeSelecionada == 'Amarelo';
 
+    bool get podeExibirBotaoRegular {
+        return precisaSelecionarAmbulancia &&
+            tipoAmbulanciaSelecionada != null;
+    }
+
     Future<void> carregarEmergencia(String id) async {
         isLoading = true;
         error = null;
@@ -67,6 +72,12 @@ class RegularEmergenciaMrViewModel extends ChangeNotifier {
 
     void alterarTipoAmbulancia(String? valor) {
         tipoAmbulanciaSelecionada = valor;
+        notifyListeners();
+    }
+
+    void selecionarGravidade(String? valor) {
+        gravidadeSelecionada = valor;
+        tipoAmbulanciaSelecionada = null;
         notifyListeners();
     }
 }

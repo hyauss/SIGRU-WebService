@@ -6,6 +6,7 @@ import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Color/
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Paddings/AppPaddings.dart';
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Buttons/ActionFormButton.dart';
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/DropDown/DropDownComponent.dart';
+import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Modal/CancelamentoEmergenciaModal.dart';
 
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/BackgroundPillComponent.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/TitleAndSubComponent.dart';
@@ -63,179 +64,205 @@ class _RegularEmergenciaMrViewState extends State<RegularEmergenciaMrView> {
         backgroundColor: AppColors.backgroundWhenPill,
         body: SingleChildScrollView(
             child: Padding(
-            padding: EdgeInsets.only(
-                top: AppPaddings.headerPadding,
-                left: 24,
-                right: 24,
-                bottom: 24,
-            ),
-            child: BackgroundPillComponent(
-                child: viewModel.isLoading
-                    ? const Center(
-                        child: CircularProgressIndicator(),
-                    )
-                    : viewModel.error != null
-                        ? Center(
-                            child: Text(viewModel.error!),
+                padding: EdgeInsets.only(
+                    top: AppPaddings.headerPadding,
+                    left: 24,
+                    right: 24,
+                    bottom: 24,
+                ),
+                child: BackgroundPillComponent(
+                    child: viewModel.isLoading
+                        ? const Center(
+                            child: CircularProgressIndicator(),
                         )
-                        : occurrence == null
-                            ? const Center(
-                                child: Text('Emergência não encontrada'),
+                        : viewModel.error != null
+                            ? Center(
+                                child: Text(viewModel.error!),
                             )
-                            : Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                    // PRIMEIRA LINHA: título e botões
-                                    Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                        children: [
-                                            const Text(
-                                                'Regular emergência',
-                                                style: TextStyle(
-                                                fontFamily: 'Inter',
-                                                fontSize: 30,
-                                                fontWeight: FontWeight.w600,
-                                                ),
-                                            ),
-                                            Row(
-                                                children: [
-                                                ActionFormButton(
-                                                    label: 'Regular',
-                                                    backgroundColor:
-                                                        const Color(0xFF354A9F),
-                                                    foregroundColor: Colors.white,
-                                                    onPressed: () {
-                                                    // Implementaremos o registro da regulação.
-                                                    },
-                                                ),
-                                                const SizedBox(width: 60),
-                                                ActionFormButton(
-                                                    label: 'Cancelar',
-                                                    backgroundColor:
-                                                        const Color(0xFFFF9D2E),
-                                                    foregroundColor: Colors.black,
-                                                    onPressed: () {
-                                                    // Implementaremos o modal de cancelamento.
-                                                    },
-                                                ),
-                                                ],
-                                            ),
-                                        ],
-                                    ),
-
-                                    const SizedBox(height: 32),
-
-                                    // SEGUNDA LINHA: informações e dropdowns
-                                    SingleChildScrollView(
-                                        scrollDirection: Axis.horizontal,
-                                        child: Row(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
+                            : occurrence == null
+                                ? const Center(
+                                    child: Text('Emergência não encontrada'),
+                                )
+                                : Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                        Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            crossAxisAlignment: CrossAxisAlignment.center,
                                             children: [
-                                                TitleAndSubComponent(
-                                                title: 'Apelido',
-                                                value:
-                                                    occurrence.apelido?.label ?? '-',
-                                                ),
-
-                                                const SizedBox(width: 40),
-
-                                                TitleAndSubComponent(
-                                                title: 'Tipo da ligação',
-                                                value: occurrence.tipoLigacao.label,
-                                                ),
-
-                                                const SizedBox(width: 40),
-
-                                                TitleAndSubComponent(
-                                                title: 'Registrada em',
-                                                value: formatarData(
-                                                    occurrence.registradaEm,
-                                                ),
-                                                ),
-
-                                                const SizedBox(width: 40),
-
-                                                // Gravidade
-                                                Container(
-                                                padding: const EdgeInsets.all(16),
-                                                decoration: BoxDecoration(
-                                                    color: const Color(0xFFDFDFDF),
-                                                    borderRadius:
-                                                        BorderRadius.circular(8),
-                                                ),
-                                                child: SizedBox(
-                                                    width: 150,
-                                                    child: DropDownComponent<String>(
-                                                    label: 'Gravidade*',
-                                                    items: viewModel.gravidades,
-                                                    itemLabel: (item) => item,
-                                                    value:
-                                                        viewModel.gravidadeSelecionada,
-                                                    onChanged:
-                                                        viewModel.alterarGravidade,
+                                                const Text(
+                                                    'Regular emergência',
+                                                    style: TextStyle(
+                                                    fontFamily: 'Inter',
+                                                    fontSize: 30,
+                                                    fontWeight: FontWeight.w600,
                                                     ),
                                                 ),
-                                                ),
+                                                Row(
+                                                    children: [
+                                                        if (viewModel.podeExibirBotaoRegular) ...[
+                                                            ActionFormButton(
+                                                                label: 'Regular',
+                                                                backgroundColor: const Color(0xFF354A9F),
+                                                                foregroundColor: Colors.white,
+                                                                onPressed: () {
+                                                                    // TODO: implementar regulação
+                                                                },
+                                                            ),
 
-                                                // Tipo da ambulância:
-                                                // apenas para Vermelho ou Amarelo
-                                                if (viewModel
-                                                    .precisaSelecionarAmbulancia) ...[
-                                                const SizedBox(width: 24),
-                                                Container(
-                                                    padding: const EdgeInsets.all(16),
-                                                    decoration: BoxDecoration(
-                                                    color:
-                                                        const Color(0xFFDFDFDF),
-                                                    borderRadius:
-                                                        BorderRadius.circular(8),
-                                                    ),
-                                                    child: SizedBox(
-                                                    width: 300,
-                                                    child:
-                                                        DropDownComponent<String>(
-                                                        label: 'Tipo da ambulância*',
-                                                        items:
-                                                            viewModel.tiposAmbulancia,
-                                                        itemLabel: (item) => item,
-                                                        value: viewModel
-                                                            .tipoAmbulanciaSelecionada,
-                                                        onChanged: viewModel
-                                                            .alterarTipoAmbulancia,
-                                                    ),
-                                                    ),
+                                                            const SizedBox(width: 60),
+                                                        ],
+                                                        ActionFormButton(
+                                                            label: 'Cancelar',
+                                                            backgroundColor:
+                                                                const Color(0xFFFF9D2E),
+                                                            foregroundColor: Colors.black,
+                                                            onPressed: () {
+                                                                final gravidade = viewModel.gravidadeSelecionada;
+
+                                                                final apenasOrientacao =
+                                                                    gravidade == 'Verde' || gravidade == 'Azul';
+
+                                                                const motivoOrientacao =
+                                                                    'Solicitante foi apenas orientado por baixa gravidade da emergência';
+
+                                                                showDialog(
+                                                                    context: context,
+                                                                    builder: (context) => CancelamentoEmergenciaModal(
+                                                                        motivos: const [
+                                                                            'Não confirmado',
+                                                                            'Atendido por terceiros',
+                                                                            motivoOrientacao,
+                                                                            'Melhora no quadro',
+                                                                        ],
+                                                                        motivoInicial: apenasOrientacao
+                                                                            ? motivoOrientacao
+                                                                            : null,
+                                                                        bloquearMotivo: apenasOrientacao,
+                                                                        onConfirmar: (motivo, descricao) {
+                                                                            // TODO: integrar cancelamento com backend
+                                                                            debugPrint('Motivo: $motivo');
+                                                                            debugPrint('Descrição: $descricao');
+                                                                        },
+                                                                    ),
+                                                                );
+                                                            },
+                                                        ),
+                                                    ],
                                                 ),
-                                                ],
                                             ],
                                         ),
-                                    ),
 
-                                    const SizedBox(height: 40),
+                                        const SizedBox(height: 32),
 
-                                    // DADOS DA OCORRÊNCIA
-                                    DadosOcorrenciaMrSection(
-                                        occurrence: occurrence,
-                                    ),
+                                        SingleChildScrollView(
+                                            scrollDirection: Axis.horizontal,
+                                                child: Row(
+                                                    crossAxisAlignment:CrossAxisAlignment.start,
+                                                    children: [
+                                                        TitleAndSubComponent(
+                                                            title: 'Apelido',
+                                                            value:
+                                                                occurrence.apelido?.label ?? '-',
+                                                        ),
 
-                                    const SizedBox(height: 40),
+                                                        const SizedBox(width: 40),
 
-                                    // DADOS DO PACIENTE
-                                    DadosPacienteMrSection(
-                                        occurrence: occurrence,
-                                    ),
+                                                        TitleAndSubComponent(
+                                                            title: 'Tipo da ligação',
+                                                            value: occurrence.tipoLigacao.label,
+                                                        ),
 
-                                    const SizedBox(height: 40),
+                                                        const SizedBox(width: 40),
 
-                                    // PERGUNTAS ESPECÍFICAS
-                                    PerguntasEspecificasMrSection(
-                                        occurrence: occurrence,
-                                    ),
-                                ],
-                            ),
-            ),
+                                                        TitleAndSubComponent(
+                                                            title: 'Registrada em',
+                                                            value: formatarData(
+                                                                occurrence.registradaEm,
+                                                            ),
+                                                        ),
+
+                                                        const SizedBox(width: 40),
+
+                                                        // Gravidade
+                                                        Container(
+                                                            padding: const EdgeInsets.all(16),
+                                                            decoration: BoxDecoration(
+                                                                color: const Color(0xFFDFDFDF),
+                                                                borderRadius:
+                                                                    BorderRadius.circular(8),
+                                                            ),
+                                                            child: SizedBox(
+                                                                width: 150,
+                                                                child: DropDownComponent<String>(
+                                                                label: 'Gravidade*',
+                                                                items: viewModel.gravidades,
+                                                                itemLabel: (item) => item,
+                                                                value:
+                                                                    viewModel.gravidadeSelecionada,
+                                                                onChanged:
+                                                                    viewModel.alterarGravidade,
+                                                                ),
+                                                            ),
+                                                        ),
+
+                                                        // Tipo da ambulância:
+                                                        // apenas para Vermelho ou Amarelo
+                                                        if (viewModel
+                                                            .precisaSelecionarAmbulancia) ...[
+                                                        const SizedBox(width: 24),
+                                                        Container(
+                                                            padding: const EdgeInsets.all(16),
+                                                            decoration: BoxDecoration(
+                                                            color:
+                                                                const Color(0xFFDFDFDF),
+                                                            borderRadius:
+                                                                BorderRadius.circular(8),
+                                                            ),
+                                                            child: SizedBox(
+                                                                width: 300,
+                                                                child:
+                                                                    DropDownComponent<String>(
+                                                                    label: 'Tipo da ambulância*',
+                                                                    items:
+                                                                        viewModel.tiposAmbulancia,
+                                                                    itemLabel: (item) => item,
+                                                                    value: viewModel
+                                                                        .tipoAmbulanciaSelecionada,
+                                                                    onChanged: viewModel
+                                                                        .alterarTipoAmbulancia,
+                                                                ),
+                                                            ),
+                                                        ),
+                                                    ],
+                                                ],
+                                            ),
+                                        ),
+
+                                        const SizedBox(height: 40),
+
+                                        // DADOS DA OCORRÊNCIA
+                                        DadosOcorrenciaMrSection(
+                                            occurrence: occurrence,
+                                        ),
+
+                                        const SizedBox(height: 40),
+
+                                        // DADOS DO PACIENTE
+                                        DadosPacienteMrSection(
+                                            occurrence: occurrence,
+                                        ),
+
+                                        const SizedBox(height: 40),
+
+                                        // PERGUNTAS ESPECÍFICAS
+                                        PerguntasEspecificasMrSection(
+                                            occurrence: occurrence,
+                                        ),
+                                    ],
+                                ),
+                ),
             ),
         ),
     );
