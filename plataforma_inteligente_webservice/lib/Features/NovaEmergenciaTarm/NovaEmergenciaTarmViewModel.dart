@@ -129,13 +129,21 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
     isDesistencia && emergenciaSelecionada != null;
 
   // Funções para alteração do valor
-  void alterarTipoLigacao(TipoLigacao? valor) {
+  void alterarTipoLigacao(TipoLigacao? valor, {bool limparDados = true}) {
     // Se o tipo não mudou, não limpa nada.
     if (tipoLigacao == valor) return;
 
+    final trocaEntreAtendimentoEImv =
+      (tipoLigacao == TipoLigacao.atendimento &&
+          valor == TipoLigacao.amvImv) ||
+      (tipoLigacao == TipoLigacao.amvImv &&
+          valor == TipoLigacao.atendimento);
+
     // Limpa os dados relacionados ao tipo anterior.
-    if (tipoLigacao != valor) {
-      limparDadosOcorrencia();
+    if (limparDados) {
+      if (!trocaEntreAtendimentoEImv) {
+        limparDadosOcorrencia();
+      }
       limparDadosPaciente();
       limparPerguntasEspecificas();
       limparBuscaEmergencia();
@@ -166,6 +174,10 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   void alterarApelido(Apelidos? valor) {
     // Se o apelido não mudou, não limpa nada.
     if (apelido == valor) return;
+
+    if (valor == Apelidos.rt3 && !isAmvImv) {
+      alterarTipoLigacao(TipoLigacao.amvImv, limparDados: false);
+    }
 
     // Limpa somente as perguntas específicas.
     limparPerguntasEspecificas();
