@@ -3,6 +3,8 @@ import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/Mo
 import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/Models/PerguntasEspecificas/PerguntasEspecificasModel.dart';
 import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/Models/PerguntasEspecificas/PerguntasEspecificasFactory.dart';
 
+import 'AtualizacaoOcorrenciaModel.dart';
+
 class NovaEmergenciaModel {
   //Dados do Banco
 
@@ -62,6 +64,9 @@ class NovaEmergenciaModel {
 
   // Dados coletados pelo SAMU (Vítimas/Pacientes)
   List<PatientModel>? victims;
+  
+  // Atualizações registradas em cobranças do TARM
+  List<AtualizacaoOcorrenciaModel> atualizacoes;
 
   NovaEmergenciaModel({
     required this.id,
@@ -99,6 +104,7 @@ class NovaEmergenciaModel {
     this.queixasAdicionais,
     this.perguntasEspecificas,
     this.victims,
+    this.atualizacoes = const [],
   });
 
   factory NovaEmergenciaModel.fromJson(Map<String, dynamic> json) {
@@ -149,6 +155,19 @@ class NovaEmergenciaModel {
           .toList();
     }
 
+    final rawAtualizacoes = json['atualizacoes'];
+
+    final atualizacoes = rawAtualizacoes is List
+        ? rawAtualizacoes
+            .whereType<Map>()
+            .map(
+              (item) => AtualizacaoOcorrenciaModel.fromJson(
+                Map<String, dynamic>.from(item),
+              ),
+            )
+            .toList()
+        : <AtualizacaoOcorrenciaModel>[];
+
     return NovaEmergenciaModel(
       id: id,
       numeroEmergencia: numeroEmergencia,
@@ -189,6 +208,35 @@ class NovaEmergenciaModel {
           : (json['timeOfOccurrence'] != null
               ? DateTime.tryParse(json['timeOfOccurrence'].toString())
               : null),
+      atualizacoes: atualizacoes,
     );
+  }
+
+  List<AtualizacaoCampoMr> atualizacoesDoCampo(String nomeCampo) {
+    final resultado = <AtualizacaoCampoMr>[];
+
+    for (final atualizacao in atualizacoes) {
+      for (final campo in atualizacao.campos) {
+        if (campo.campo == nomeCampo) {
+          resultado.add(
+            AtualizacaoCampoMr(
+              origem: atualizacao.origem,
+              dataHora: atualizacao.dataHora,
+              valor: campo.valor,
+            ),
+          );
+        }
+      }
+    }
+
+    resultado.sort((a, b) {
+      if (a.dataHora == null && b.dataHora == null) return 0;
+      if (a.dataHora == null) return 1;
+      if (b.dataHora == null) return -1;
+
+      return a.dataHora!.compareTo(b.dataHora!);
+    });
+
+    return resultado;
   }
 }
