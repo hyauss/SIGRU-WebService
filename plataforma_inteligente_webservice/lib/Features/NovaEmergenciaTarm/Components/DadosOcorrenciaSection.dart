@@ -4,6 +4,7 @@ import 'package:plataforma_inteligente_webservice/DesingSystem/Components/TextFi
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/DropDown/DropDownComponent.dart';
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/CheckboxField/CheckboxFieldComponent.dart';
 import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/Models/DadosOcorrenciaModel.dart';
+import 'package:flutter/services.dart';
 import '../NovaEmergenciaTarmViewModel.dart';
 
 class DadosOcorrenciaSection extends StatelessWidget {
@@ -73,8 +74,15 @@ class DadosOcorrenciaSection extends StatelessWidget {
 
             const SizedBox(width: 40),
             
-            const Expanded(
-              child: SizedBox(),
+            Expanded(
+              child: viewModel.isAmvImv
+                  ? TextFieldComponent(
+                      label: 'Quantidade de vítimas',
+                      controller: viewModel.quantidadeVitimasController,
+                      keyboardType: TextInputType.number,
+                      inputFormatter: FilteringTextInputFormatter.digitsOnly,
+                    )
+                  : const SizedBox(),
             ),
 
           ],

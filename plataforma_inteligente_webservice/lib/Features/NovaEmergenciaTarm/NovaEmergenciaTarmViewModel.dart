@@ -21,6 +21,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   final TextEditingController pontoReferenciaAvenidaController = TextEditingController();
   final TextEditingController pontoReferenciaLocalController = TextEditingController();
   final TextEditingController descricaoOcorrenciaController = TextEditingController();
+  final TextEditingController quantidadeVitimasController = TextEditingController();
 
   //Emergencia? emergenciaSelecionada;
   
@@ -129,6 +130,10 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
 
   // Funções para alteração do valor
   void alterarTipoLigacao(TipoLigacao? valor) {
+    // Se o tipo não mudou, não limpa nada.
+    if (tipoLigacao == valor) return;
+
+    // Limpa os dados relacionados ao tipo anterior.
     if (tipoLigacao != valor) {
       limparDadosOcorrencia();
       limparDadosPaciente();
@@ -159,9 +164,11 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
   }
 
   void alterarApelido(Apelidos? valor) {
-    if (apelido != valor) {
-      limparPerguntasEspecificas();
-    }
+    // Se o apelido não mudou, não limpa nada.
+    if (apelido == valor) return;
+
+    // Limpa somente as perguntas específicas.
+    limparPerguntasEspecificas();
 
     apelido = valor;
     notifyListeners();
@@ -350,6 +357,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
     pontoReferenciaAvenidaController.clear();
     pontoReferenciaLocalController.clear();
     descricaoOcorrenciaController.clear();
+    quantidadeVitimasController.clear();
 
     forteValenciaSocial = false;
     etiologiaPotencialmenteGrave = false;
@@ -832,6 +840,9 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
           'semiologiaPotencialmenteGrave': semiologiaPotencialmenteGrave,
           'respostasEspecificas': respostasEspecificasParaEnvio,
         },
+        if (isAmvImv)
+          'quantidadeVitimas':
+              int.tryParse(quantidadeVitimasController.text.trim()),
         'falaDoPaciente': falaDoPaciente,
         'consegueFalar': consegueFalar,
         'mexeOsBracos': mexeOsBracos,
@@ -953,6 +964,7 @@ class NovaEmergenciaTarmViewModel extends ChangeNotifier {
     descricaoOcorrenciaController.dispose();
     buscaEmergenciaController.dispose();
     motivoDesistenciaController.dispose();
+    quantidadeVitimasController.dispose();
     super.dispose();
   }
 }
