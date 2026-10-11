@@ -1,171 +1,120 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+import '../../DesingSystem/Core/ApiConfig.dart';
+import '../../DesingSystem/Core/SecureStorage.dart';
 import 'PainelPrincipal/Models/PainelResourceModel.dart';
 
 class AmbulanciaService {
   Future<List<PainelResourceModel>> buscarAmbulancias() async {
-    await Future.delayed(const Duration(milliseconds: 350));
-    return const [
-      PainelResourceModel(
-        nome: 'AMB-9070',
-        status: 'Disponível',
-        localizacao: 'Santo André',
-        tipo: 'USA',
-        estadoSaude: 'Operacional',
-        distanciaAproximada: '1,2 km',
-        falhas: 'Nenhuma',
-        testes: 'Aprovados',
-        emissao: 'Normal',
-        airbag: 'Ativo',
-        estabilidade: 'Normal',
-        bateria: '12,6 V',
-        temperaturaArrefecimento: '88 °C',
-        temperaturaOleo: '92 °C',
-        combustivel: '78%',
-        pressaoCombustivel: '3,5 bar',
-        rpm: '850 rpm',
-        velocidade: '0 km/h',
-        fluxoArEntrada: '12,4 g/s',
-        acelerador: '0%',
-        pressaoColetor: '32 kPa',
-        vin: '9BWZZZ377VT004251',
-        placa: 'ABC1D23',
-        latitude: '-23.6639',
-        longitude: '-46.5327',
-      ),
-      PainelResourceModel(
-        nome: 'AMB-9072',
-        status: 'Disponível',
-        localizacao: 'São Paulo',
-        tipo: 'USB',
-        estadoSaude: 'Operacional',
-        distanciaAproximada: '3,8 km',
-        falhas: 'Nenhuma',
-        testes: 'Aprovados',
-        emissao: 'Normal',
-        airbag: 'Ativo',
-        estabilidade: 'Normal',
-        bateria: '12,4 V',
-        temperaturaArrefecimento: '90 °C',
-        temperaturaOleo: '94 °C',
-        combustivel: '64%',
-        pressaoCombustivel: '3,4 bar',
-        rpm: '820 rpm',
-        velocidade: '0 km/h',
-        fluxoArEntrada: '11,8 g/s',
-        acelerador: '0%',
-        pressaoColetor: '34 kPa',
-        vin: '9BWZZZ377VT004252',
-        placa: 'DEF4G56',
-        latitude: '-23.6129',
-        longitude: '-46.6677',
-      ),
-      PainelResourceModel(
-        nome: 'AMB-9083',
-        status: 'Em atendimento',
-        localizacao: 'São Paulo',
-        tipo: 'USB',
-        estadoSaude: 'Operacional',
-        distanciaAproximada: '6,1 km',
-        falhas: 'Nenhuma',
-        testes: 'Aprovados',
-        emissao: 'Normal',
-        airbag: 'Ativo',
-        estabilidade: 'Normal',
-        bateria: '12,3 V',
-        temperaturaArrefecimento: '91 °C',
-        temperaturaOleo: '96 °C',
-        combustivel: '52%',
-        pressaoCombustivel: '3,4 bar',
-        rpm: '1.100 rpm',
-        velocidade: '28 km/h',
-        fluxoArEntrada: '18,2 g/s',
-        acelerador: '14%',
-        pressaoColetor: '48 kPa',
-        vin: '9BWZZZ377VT004253',
-        placa: 'GHI7J89',
-        latitude: '-23.6108',
-        longitude: '-46.6993',
-      ),
-      PainelResourceModel(
-        nome: 'AMB-9081',
-        status: 'Disponível',
-        localizacao: 'Votuporanga',
-        tipo: 'USB',
-        estadoSaude: 'Operacional',
-        distanciaAproximada: '2,4 km',
-        falhas: 'Nenhuma',
-        testes: 'Aprovados',
-        emissao: 'Normal',
-        airbag: 'Ativo',
-        estabilidade: 'Normal',
-        bateria: '12,5 V',
-        temperaturaArrefecimento: '87 °C',
-        temperaturaOleo: '90 °C',
-        combustivel: '85%',
-        pressaoCombustivel: '3,5 bar',
-        rpm: '840 rpm',
-        velocidade: '0 km/h',
-        fluxoArEntrada: '12,1 g/s',
-        acelerador: '0%',
-        pressaoColetor: '33 kPa',
-        vin: '9BWZZZ377VT004254',
-        placa: 'JKL1M23',
-        latitude: '-20.4237',
-        longitude: '-49.9728',
-      ),
-      PainelResourceModel(
-        nome: 'AMB-9082',
-        status: 'Em deslocamento',
-        localizacao: 'Itapecerica',
-        tipo: 'USB',
-        estadoSaude: 'Operacional',
-        distanciaAproximada: '8,7 km',
-        falhas: 'Nenhuma',
-        testes: 'Aprovados',
-        emissao: 'Normal',
-        airbag: 'Ativo',
-        estabilidade: 'Normal',
-        bateria: '12,2 V',
-        temperaturaArrefecimento: '93 °C',
-        temperaturaOleo: '98 °C',
-        combustivel: '43%',
-        pressaoCombustivel: '3,3 bar',
-        rpm: '1.350 rpm',
-        velocidade: '46 km/h',
-        fluxoArEntrada: '22,6 g/s',
-        acelerador: '21%',
-        pressaoColetor: '57 kPa',
-        vin: '9BWZZZ377VT004255',
-        placa: 'MNO4P56',
-        latitude: '-23.7178',
-        longitude: '-46.8496',
-      ),
-      PainelResourceModel(
-        nome: 'AMB-9085',
-        status: 'Disponível',
-        localizacao: 'Santo André',
-        tipo: 'USA',
-        estadoSaude: 'Operacional',
-        distanciaAproximada: '4,6 km',
-        falhas: 'Nenhuma',
-        testes: 'Aprovados',
-        emissao: 'Normal',
-        airbag: 'Ativo',
-        estabilidade: 'Normal',
-        bateria: '12,7 V',
-        temperaturaArrefecimento: '89 °C',
-        temperaturaOleo: '93 °C',
-        combustivel: '71%',
-        pressaoCombustivel: '3,5 bar',
-        rpm: '830 rpm',
-        velocidade: '0 km/h',
-        fluxoArEntrada: '11,9 g/s',
-        acelerador: '0%',
-        pressaoColetor: '31 kPa',
-        vin: '9BWZZZ377VT004256',
-        placa: 'QRS7T89',
-        latitude: '-23.6682',
-        longitude: '-46.5251',
-      ),
-    ];
+    final url = Uri.parse('${ApiConfig.baseUrl}/ambulance');
+    final token = await SecureStorage.getToken();
+
+    final headers = {
+      'Content-Type': 'application/json',
+      if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+    };
+
+    try {
+      final response = await http.get(url, headers: headers);
+
+      if (response.statusCode == 200) {
+        final List<dynamic> list = jsonDecode(utf8.decode(response.bodyBytes));
+        return list
+            .map((item) => _mapToPainelResource(Map<String, dynamic>.from(item)))
+            .toList();
+      } else {
+        throw Exception(
+          'Erro ao buscar ambulâncias: ${response.statusCode} - ${response.body}',
+        );
+      }
+    } catch (e) {
+      throw Exception('Falha ao comunicar com o serviço de ambulâncias: $e');
+    }
+  }
+
+  PainelResourceModel _mapToPainelResource(Map<String, dynamic> item) {
+    final placa = (item['placa'] ?? '').toString();
+    final nome = placa.isNotEmpty ? 'AMB-$placa' : (item['id'] ?? 'Ambulância').toString();
+    final occurrenceId = (item['occurrenceId'] ?? '').toString().trim();
+    final bool hasOccurrence = occurrenceId.isNotEmpty && occurrenceId != 'null';
+    final rawStatus = (item['status'] ?? 'Available').toString();
+
+    final String status;
+    if (hasOccurrence || rawStatus.toLowerCase() != 'available') {
+      if (rawStatus.toLowerCase() == 'available') {
+        status = 'Empenhado';
+      } else {
+        status = switch (rawStatus.toLowerCase()) {
+          'notavailable' => 'Indisponível',
+          'inroute' => 'Em deslocamento',
+          'triage' => 'Em triagem',
+          'awaitingmedicalreguladtor' => 'Aguardando regulação',
+          'localtreatment' => 'Em atendimento',
+          'inhospitalroute' => 'A caminho do hospital',
+          'awaitinhospitalbed' => 'Aguardando vaga',
+          'casehandover' => 'Passagem de caso',
+          'replenishingmaterials' => 'Reabastecendo',
+          _ => rawStatus.isNotEmpty ? rawStatus : 'Empenhado',
+        };
+      }
+    } else {
+      status = 'Disponível';
+    }
+
+    final rawTipo = (item['tipo'] ?? 'USA').toString();
+    final tipo = rawTipo.toLowerCase().contains('prencheer') ? 'USA' : rawTipo;
+
+    final falhas = (item['falhas'] ?? 'Nenhuma').toString();
+    final bool hasFalhas = falhas.isNotEmpty &&
+        falhas.toLowerCase() != 'nenhuma' &&
+        !falhas.contains('Falhas detectadas: ') &&
+        falhas != 'Falhas detectadas:';
+    final estadoSaude = hasFalhas ? 'Atenção' : 'Operacional';
+
+    final lat = item['latitude']?.toString();
+    final long = item['longitude']?.toString();
+    final localizacao = (lat != null && long != null && lat != '0.0' && lat != '0' && lat != '—')
+        ? 'Base ($lat, $long)'
+        : 'Base Operacional';
+
+    return PainelResourceModel(
+      nome: nome,
+      status: status,
+      localizacao: localizacao,
+      tipo: tipo,
+      estadoSaude: estadoSaude,
+      distanciaAproximada: '—',
+      falhas: falhas,
+      testes: (item['indicadorTestes'] ?? 'Aprovados').toString(),
+      emissao: (item['nivelEmissao'] ?? 'Normal').toString(),
+      airbag: (item['airbag'] ?? 'Ativo').toString(),
+      estabilidade: (item['controleEstabilidade'] ?? 'Normal').toString(),
+      bateria: item['tensaoBateria'] != null ? '${item['tensaoBateria']} V' : '12,6 V',
+      temperaturaArrefecimento: item['temperaturaLiqArrefecimento'] != null
+          ? '${item['temperaturaLiqArrefecimento']} °C'
+          : '—',
+      temperaturaOleo: item['temperaturaOleo'] != null
+          ? '${item['temperaturaOleo']} °C'
+          : '—',
+      combustivel: item['nivelDeCombustivel'] != null
+          ? '${item['nivelDeCombustivel']}%'
+          : '—',
+      pressaoCombustivel: item['pressaoCombustivel'] != null
+          ? '${item['pressaoCombustivel']} bar'
+          : '—',
+      rpm: item['rpm'] != null ? '${item['rpm']} rpm' : '—',
+      velocidade: item['velocidade'] != null ? '${item['velocidade']} km/h' : '—',
+      fluxoArEntrada: item['fluxoDeArEntrada'] != null ? '${item['fluxoDeArEntrada']} g/s' : '—',
+      acelerador: item['posicaoAcelerador'] != null ? '${item['posicaoAcelerador']}%' : '—',
+      pressaoColetor: item['pressaoColetorAdmissao'] != null
+          ? '${item['pressaoColetorAdmissao']} kPa'
+          : '—',
+      vin: (item['numeroIdentificacao'] ?? '—').toString(),
+      placa: placa.isNotEmpty ? placa : '—',
+      latitude: lat ?? '—',
+      longitude: long ?? '—',
+    );
   }
 }

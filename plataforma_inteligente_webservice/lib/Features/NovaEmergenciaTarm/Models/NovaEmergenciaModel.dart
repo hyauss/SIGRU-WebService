@@ -183,9 +183,12 @@ class NovaEmergenciaModel {
       pontoReferenciaAvenida: (localizacao?['referenciaAvenida'] ?? json['pontoReferenciaAvenida'])?.toString(),
       pontoReferenciaLocal: (localizacao?['referenciaLocal'] ?? localizacao?['referencia'] ?? json['pontoReferenciaLocal'] ?? '').toString(),
       descricaoOcorrencia: (triagem?['descricaoOcorrencia'] ?? json['descricaoOcorrencia'] ?? json['observations'])?.toString(),
-      forteValenciaSocial: (triagem?['forteValenciaSocial'] ?? json['forteValenciaSocial']) as bool? ?? false,
-      etiologiaPotencialmenteGrave: (triagem?['etiologiaPotencialmenteGrave'] ?? json['etiologiaPotencialmenteGrave']) as bool? ?? false,
-      semiologiaPotencialmenteGrave: (triagem?['semiologiaPotencialmenteGrave'] ?? json['semiologiaPotencialmenteGrave']) as bool? ?? false,
+      forteValenciaSocial: (triagem?['forteValenciaSocial'] ?? json['forteValenciaSocial']) == true ||
+          (triagem?['forteValenciaSocial'] ?? json['forteValenciaSocial'])?.toString().toLowerCase() == 'true',
+      etiologiaPotencialmenteGrave: (triagem?['etiologiaPotencialmenteGrave'] ?? json['etiologiaPotencialmenteGrave']) == true ||
+          (triagem?['etiologiaPotencialmenteGrave'] ?? json['etiologiaPotencialmenteGrave'])?.toString().toLowerCase() == 'true',
+      semiologiaPotencialmenteGrave: (triagem?['semiologiaPotencialmenteGrave'] ?? json['semiologiaPotencialmenteGrave']) == true ||
+          (triagem?['semiologiaPotencialmenteGrave'] ?? json['semiologiaPotencialmenteGrave'])?.toString().toLowerCase() == 'true',
       gravidade: (regulacao?['classificacaoRisco'] ?? json['gravidade'])?.toString(),
       ambulanciaDesignadaMR: (regulacao?['tipoAmbulancia'] ?? json['ambulanciaDesignadaMR'])?.toString(),
       ambulanciaEmpenhadaRO: (despacho?['ambulanciaId'] ?? json['ambulanciaEmpenhadaRO'] ?? json['ambulanceID'])?.toString(),
