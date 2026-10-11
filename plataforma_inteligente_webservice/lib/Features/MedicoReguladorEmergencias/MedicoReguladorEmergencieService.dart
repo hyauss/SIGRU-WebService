@@ -1,10 +1,12 @@
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
+import 'package:plataforma_inteligente_webservice/DesingSystem/Models/HistoricoEmergenciaModel.dart';
+
 import '../../DesingSystem/Core/ApiConfig.dart';
 import '../../DesingSystem/Core/SecureStorage.dart';
 import '../NovaEmergenciaTarm/Models/DadosOcorrenciaModel.dart';
 import 'MedicoReguladorEmergenciaModel.dart';
-import 'package:plataforma_inteligente_webservice/DesingSystem/Models/HistoricoEmergenciaModel.dart';
 
 class MedicoReguladorEmergencieService {
   /// Busca as ocorrências ativas relevantes para a regulação médica.
@@ -36,11 +38,14 @@ class MedicoReguladorEmergencieService {
           // Determina a ação correspondente
           TipoAcaoMR acaoTipo;
           if (rawStatus == 'AGUARDANDO_DESPACHO') {
+            // acaoTipo = TipoAcaoMR.definirConduta;
             acaoTipo = TipoAcaoMR.definirConduta;
+
           } else if (rawStatus == 'EM_ATENDIMENTO') {
-            final bool risco = (triagem?['etiologiaPotencialmenteGrave'] == true) ||
-                (triagem?['semiologiaPotencialmenteGrave'] == true);
-            acaoTipo = risco ? TipoAcaoMR.riscoRelatado : TipoAcaoMR.finalizar;
+            // final bool risco = (triagem?['etiologiaPotencialmenteGrave'] == true) ||
+            //     (triagem?['semiologiaPotencialmenteGrave'] == true);
+            // acaoTipo = risco ? TipoAcaoMR.riscoRelatado : TipoAcaoMR.finalizar;
+            acaoTipo = TipoAcaoMR.definirConduta;
           } else {
             acaoTipo = TipoAcaoMR.regular;
           }

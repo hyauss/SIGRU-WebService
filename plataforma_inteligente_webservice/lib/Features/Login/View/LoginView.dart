@@ -25,6 +25,7 @@ class _LoginViewState extends State<LoginView> {
         break;
       case UserRoleEnum.radioOperator:
         destinationName = 'Painel de Frota do RÁDIO OPERADOR';
+        Navigator.pushReplacementNamed(context, '/painel_principal');
         break;
       case UserRoleEnum.firstResponder:
         destinationName = 'Aplicativo da EQUIPE DE CAMPO';

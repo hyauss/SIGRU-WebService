@@ -104,7 +104,7 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
     Navigator.pushNamed(
       context,
       '/selected_emergency',
-      arguments: emergency.numero,
+      arguments: emergency.idParaDetalhes,
     );
   }
 
