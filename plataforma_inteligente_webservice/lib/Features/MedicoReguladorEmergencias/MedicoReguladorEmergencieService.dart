@@ -25,8 +25,8 @@ class MedicoReguladorEmergencieService {
       if (response.statusCode == 200) {
         final List<dynamic> list = jsonDecode(utf8.decode(response.bodyBytes));
         return list.map((item) {
-          final id = (item['id'] ?? '').toString();
-          final numero = (item['numeroEmergencia'] ?? id).toString();
+          final id = (item['id'] ?? item['_id'] ?? '').toString();
+          final numero = (item['numeroEmergencia'] ?? (id.length > 8 ? id.substring(id.length - 8) : id)).toString();
           final triagem = item['triagemTarm'] is Map ? item['triagemTarm'] as Map : null;
           final apelido = (triagem?['apelido'] ?? item['apelido'] ?? item['emergencyMotive'] ?? 'Não informado').toString();
           final tipoLigacao = (item['tipoLigacao'] ?? 'ATENDIMENTO').toString();

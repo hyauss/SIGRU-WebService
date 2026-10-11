@@ -183,7 +183,7 @@ class __MedicoReguladorMainContentState
         break;
 
       case TipoAcaoMR.definirConduta:
-        Navigator.pushNamed(context, '/selected_emergency',arguments: item.id);
+        Navigator.pushNamed(context, '/definir_conduta_mr',arguments: item.id);
         break;
 
       case TipoAcaoMR.finalizar:
