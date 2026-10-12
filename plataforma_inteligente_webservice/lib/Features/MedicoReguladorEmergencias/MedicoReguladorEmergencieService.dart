@@ -70,43 +70,150 @@ class MedicoReguladorEmergencieService {
     }
   }
 
-  // Histórico de Emergências (Mock do Service)
+  /// Busca o histórico de emergências encerradas direto da API do backend.
   Future<List<HistoricoEmergenciaModel>> fetchHistorico() async {
-    await Future.delayed(const Duration(milliseconds: 300));
+    final url = Uri.parse('${ApiConfig.baseUrl}/occurrence/historico');
+    final token = await SecureStorage.getToken();
 
-    return [
-      HistoricoEmergenciaModel(
-        id: '1',
-        numero: '12345678911',
-        apelido: '(RT1) Afogamento',
-        tipoLigacao: 'ATENDIMENTO',
-        encerradoEm: '20:20:20 01/01/2026',
-        motivo: 'Desistência',
-      ),
-      HistoricoEmergenciaModel(
-        id: '2',
-        numero: '12345678910',
-        apelido: 'Desistência: (RT1) Afogamento',
-        tipoLigacao: 'DESISTÊNCIA',
-        encerradoEm: '20:20:20 01/01/2026',
-        motivo: 'Finalizado',
-      ),
-      HistoricoEmergenciaModel(
-        id: '3',
-        numero: '12345678917',
-        apelido: 'Trote',
-        tipoLigacao: 'TROTE',
-        encerradoEm: '20:20:20 01/01/2026',
-        motivo: 'Finalizado',
-      ),
-      HistoricoEmergenciaModel(
-        id: '4',
-        numero: '12345678912',
-        apelido: '(RC7) Convulsão',
-        tipoLigacao: 'ATENDIMENTO',
-        encerradoEm: '20:20:20 31/12/2025',
-        motivo: 'MR orientou',
-      ),
-    ];
+    final headers = {
+      'Content-Type': 'application/json',
+      if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+    };
+
+    try {
+      final response = await http.get(url, headers: headers);
+
+      if (response.statusCode == 200) {
+        final List<dynamic> list = jsonDecode(utf8.decode(response.bodyBytes));
+        final ocorrenciasPorId = {
+          for (final item in list)
+            if (item is Map && item['id'] != null)
+              item['id'].toString(): item,
+        };
+
+        return list.map((item) {
+          final id = (item['id'] ?? item['_id'] ?? '').toString();
+          final numero = (item['numeroEmergencia'] ??
+                  (id.length > 8 ? id.substring(id.length - 8) : id))
+              .toString()
+              .toUpperCase();
+
+          final triagem = item['triagemTarm'] is Map ? item['triagemTarm'] as Map : null;
+          final regulacao = item['regulacaoMedica'] is Map ? item['regulacaoMedica'] as Map : null;
+          final cancelamento = item['cancelamento'] is Map ? item['cancelamento'] as Map : null;
+
+          String apelido = (triagem?['apelido'] ??
+                  item['apelido'] ??
+                  item['emergencyMotive'] ??
+                  'Não informado')
+              .toString();
+
+          final tipoLigacao = (item['tipoLigacao'] ?? 'ATENDIMENTO').toString();
+
+          final isDesistencia =
+              tipoLigacao.toUpperCase().contains('DESISTÊNCIA') ||
+              tipoLigacao.toUpperCase().contains('DESISTENCIA');
+
+          if (isDesistencia && item['ocorrenciaAssociadaId'] != null) {
+            final original =
+                ocorrenciasPorId[item['ocorrenciaAssociadaId'].toString()];
+
+            if (original != null) {
+              final triagemOriginal =
+                  original['triagemTarm'] is Map
+                      ? original['triagemTarm'] as Map
+                      : null;
+
+              final apelidoOriginal = (triagemOriginal?['apelido'] ??
+                      original['apelido'] ??
+                      original['emergencyMotive'] ??
+                      'Não informado')
+                  .toString();
+
+              apelido = 'Desistência: $apelidoOriginal';
+            }
+          }
+
+          final rawStatus = (item['status'] ?? '').toString().toUpperCase();
+
+          // Formatação da data de encerramento
+          DateTime? data = DateTime.tryParse(item['dataHoraFechamento']?.toString() ?? '') ??
+              DateTime.tryParse(item['dataHoraAbertura']?.toString() ?? '');
+          String encerradoEm = data != null
+              ? '${data.hour.toString().padLeft(2, '0')}:${data.minute.toString().padLeft(2, '0')}:${data.second.toString().padLeft(2, '0')} ${data.day.toString().padLeft(2, '0')}/${data.month.toString().padLeft(2, '0')}/${data.year}'
+              : 'Não registrado';
+
+          // Determinação do motivo para o badge
+          final motivo = _determinarMotivo(item, regulacao, cancelamento, rawStatus, tipoLigacao);
+
+          return HistoricoEmergenciaModel(
+            id: id,
+            numero: numero,
+            apelido: apelido,
+            tipoLigacao: tipoLigacao,
+            encerradoEm: encerradoEm,
+            motivo: motivo,
+          );
+        }).toList();
+      } else {
+        throw Exception(
+          'Erro ao buscar histórico de emergências: ${response.statusCode} - ${response.body}',
+        );
+      }
+    } catch (e) {
+      throw Exception('Falha na comunicação ao buscar histórico de emergências: $e');
+    }
+  }
+
+  String _determinarMotivo(
+    dynamic item,
+    Map? regulacao,
+    Map? cancelamento,
+    String rawStatus,
+    String tipoLigacao,
+  ) {
+    final cancelamentoMotivo = cancelamento?['motivo']?.toString().trim();
+    final explicitMotivo =
+        (item is Map ? item['motivo'] : null) ?? regulacao?['motivoFinalizacao'];
+
+    if (explicitMotivo != null && explicitMotivo.toString().trim().isNotEmpty) {
+      final motivoStr = explicitMotivo.toString().trim();
+      if (motivoStr ==
+          'Solicitante foi apenas orientado por baixa gravidade da emergência') {
+        return 'MR orientou';
+      }
+      return motivoStr;
+    }
+
+    if (cancelamentoMotivo != null && cancelamentoMotivo.isNotEmpty) {
+      if (cancelamentoMotivo ==
+          'Solicitante foi apenas orientado por baixa gravidade da emergência') {
+        return 'MR orientou';
+      }
+      if (cancelamentoMotivo == 'Atendido por terceiros') {
+        return 'Atendido por terceiros';
+      }
+      if (cancelamentoMotivo == 'Outro órgão acionado') {
+        return 'Outro órgão acionado';
+      }
+      return 'Cancelado';
+    }
+
+    if (rawStatus == 'MR_ORIENTOU' || regulacao?['precisaAmbulancia'] == false) {
+      return 'MR orientou';
+    }
+    if (rawStatus == 'ATENDIMENTO_REALIZADO') {
+      return 'Atendimento realizado';
+    }
+    if (rawStatus == 'DESISTENCIA' ||
+        tipoLigacao.toUpperCase().contains('DESISTÊNCIA') ||
+        tipoLigacao.toUpperCase().contains('DESISTENCIA')) {
+      return 'Desistência';
+    }
+    if (rawStatus == 'CANCELADA') {
+      return 'Cancelado';
+    }
+
+    return 'Finalizado';
   }
 }
