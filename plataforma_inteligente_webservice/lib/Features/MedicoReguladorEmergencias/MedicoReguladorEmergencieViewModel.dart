@@ -45,8 +45,19 @@ class MedicoReguladorEmergencieViewModel extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
-    _allEmergencias = await _service.fetchEmergenciasAtivas();
-    _allHistorico = await _service.fetchHistorico();
+    try {
+      _allEmergencias = await _service.fetchEmergenciasAtivas();
+    } catch (e) {
+      debugPrint('Erro ao carregar emergências ativas do MR: $e');
+      _allEmergencias = [];
+    }
+
+    try {
+      _allHistorico = await _service.fetchHistorico();
+    } catch (e) {
+      debugPrint('Erro ao carregar histórico do MR: $e');
+      _allHistorico = [];
+    }
 
     _isLoading = false;
     notifyListeners();

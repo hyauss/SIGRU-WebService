@@ -17,7 +17,7 @@ class EmptyEmergenciasWidget extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           const Text(
-            'Sem emergências ativas',
+            'Sem emergências.',
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w600,

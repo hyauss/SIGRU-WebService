@@ -143,7 +143,7 @@ class PatientModel {
   int? respiratoryRateMrm;
   int? capillaryBloodGlucoseMgDL;
   int? pulseOximetryPercent;
-  int? temperatureC;
+  num? temperatureC;
   String? preExistingConditions;
   String? dailyMedications;
   String? allergies;
@@ -190,80 +190,75 @@ class PatientModel {
     this.needsHospital = false,
   });
 
+  static T? _parseEnum<T extends Enum>(List<T> values, dynamic raw) {
+    if (raw == null) return null;
+    final str = raw.toString().trim();
+    if (str.isEmpty) return null;
+    return values.asNameMap()[str] ??
+        values.where((e) => e.name.toLowerCase() == str.toLowerCase()).firstOrNull;
+  }
+
+  static int? _parseInt(dynamic value) {
+    if (value == null) return null;
+    if (value is int) return value;
+    if (value is num) return value.round();
+    final str = value.toString().trim().replaceAll(',', '.');
+    return num.tryParse(str)?.round();
+  }
+
+  static num? _parseNum(dynamic value) {
+    if (value == null) return null;
+    if (value is num) return value;
+    final str = value.toString().trim().replaceAll(',', '.');
+    return num.tryParse(str);
+  }
+
   factory PatientModel.fromJson(Map<String, dynamic> json) {
     return PatientModel(
       id: json['id']?.toString() ?? '',
       name: json['name']?.toString(),
-      age: json['age'] is int
-          ? json['age'] as int
-          : int.tryParse(json['age']?.toString() ?? ''),
+      age: _parseInt(json['age']),
       dateOfBirth: json['dateOfBirth'] != null
           ? DateTime.tryParse(json['dateOfBirth'].toString())
           : null,
-      bloodType: (json['bloodType'] != null && json['bloodType'].toString().trim().isNotEmpty)
-          ? BloodType.values.asNameMap()[json['bloodType'].toString()]
-          : null,
-      biologicalSex: (json['biologicalSex'] != null && json['biologicalSex'].toString().trim().isNotEmpty)
-          ? BiologicalSex.values.asNameMap()[json['biologicalSex'].toString()]
-          : null,
-      documentType: (json['documentType'] != null && json['documentType'].toString().trim().isNotEmpty)
-          ? DocumentType.values.asNameMap()[json['documentType'].toString()]
-          : null,
+      bloodType: _parseEnum(BloodType.values, json['bloodType']),
+      biologicalSex: _parseEnum(BiologicalSex.values, json['biologicalSex']),
+      documentType: _parseEnum(DocumentType.values, json['documentType']),
       documentNumber: json['documentNumber']?.toString(),
-      ethnicity: (json['ethnicity'] != null && json['ethnicity'].toString().trim().isNotEmpty)
-          ? Ethnicity.values.asNameMap()[json['ethnicity'].toString()]
-          : null,
+      ethnicity: _parseEnum(Ethnicity.values, json['ethnicity']),
       mainComplaint: json['mainComplaint']?.toString(),
       eventSituation: json['eventSituation']?.toString(),
       pacientLocWhenFound: json['pacientLocWhenFound']?.toString(),
       pacientClothesWhenFound: json['pacientClothesWhenFound']?.toString(),
-      riscClassification: (json['riscClassification'] != null && json['riscClassification'].toString().trim().isNotEmpty)
-          ? RiscClassification.values.asNameMap()[json['riscClassification'].toString()]
-          : null,
-      isBleeding: json['isBleeding'] as bool?,
-      eyeOpening: (json['eyeOpening'] != null && json['eyeOpening'].toString().trim().isNotEmpty)
-          ? EyeOpening.values.asNameMap()[json['eyeOpening'].toString()]
-          : null,
-      verbalResponse: (json['verbalResponse'] != null && json['verbalResponse'].toString().trim().isNotEmpty)
-          ? VerbalResponse.values.asNameMap()[json['verbalResponse'].toString()]
-          : null,
-      motorResponse: (json['motorResponse'] != null && json['motorResponse'].toString().trim().isNotEmpty)
-          ? MotorResponse.values.asNameMap()[json['motorResponse'].toString()]
-          : null,
-      pupillaryReactivity: (json['pupillaryReactivity'] != null && json['pupillaryReactivity'].toString().trim().isNotEmpty)
-          ? PupillaryReactivity.values.asNameMap()[json['pupillaryReactivity'].toString()]
-          : null,
-      bloodPressureMmHg: json['bloodPressureMmHg'] is int
-          ? json['bloodPressureMmHg'] as int
-          : int.tryParse(json['bloodPressureMmHg']?.toString() ?? ''),
-      pulsePressureMmHg: json['pulsePressureMmHg'] is int
-          ? json['pulsePressureMmHg'] as int
-          : int.tryParse(json['pulsePressureMmHg']?.toString() ?? ''),
-      heartRateBpm: json['heartRateBpm'] is int
-          ? json['heartRateBpm'] as int
-          : int.tryParse(json['heartRateBpm']?.toString() ?? ''),
-      respiratoryRateMrm: json['respiratoryRateMrm'] is int
-          ? json['respiratoryRateMrm'] as int
-          : int.tryParse(json['respiratoryRateMrm']?.toString() ?? ''),
-      capillaryBloodGlucoseMgDL: json['capillaryBloodGlucoseMgDL'] is int
-          ? json['capillaryBloodGlucoseMgDL'] as int
-          : int.tryParse(json['capillaryBloodGlucoseMgDL']?.toString() ?? ''),
-      pulseOximetryPercent: json['pulseOximetryPercent'] is int
-          ? json['pulseOximetryPercent'] as int
-          : int.tryParse(json['pulseOximetryPercent']?.toString() ?? ''),
-      temperatureC: json['temperatureC'] is int
-          ? json['temperatureC'] as int
-          : int.tryParse(json['temperatureC']?.toString() ?? ''),
+      riscClassification:
+          _parseEnum(RiscClassification.values, json['riscClassification']),
+      isBleeding: json['isBleeding'] is bool
+          ? json['isBleeding'] as bool
+          : (json['isBleeding'] != null
+              ? json['isBleeding'].toString().toLowerCase() == 'true' ||
+                  json['isBleeding'].toString().toLowerCase() == 'sim'
+              : null),
+      eyeOpening: _parseEnum(EyeOpening.values, json['eyeOpening']),
+      verbalResponse: _parseEnum(VerbalResponse.values, json['verbalResponse']),
+      motorResponse: _parseEnum(MotorResponse.values, json['motorResponse']),
+      pupillaryReactivity:
+          _parseEnum(PupillaryReactivity.values, json['pupillaryReactivity']),
+      bloodPressureMmHg: _parseInt(json['bloodPressureMmHg']),
+      pulsePressureMmHg: _parseInt(json['pulsePressureMmHg']),
+      heartRateBpm: _parseInt(json['heartRateBpm']),
+      respiratoryRateMrm: _parseInt(json['respiratoryRateMrm']),
+      capillaryBloodGlucoseMgDL: _parseInt(json['capillaryBloodGlucoseMgDL']),
+      pulseOximetryPercent: _parseInt(json['pulseOximetryPercent']),
+      temperatureC: _parseNum(json['temperatureC']),
       preExistingConditions: json['preExistingConditions']?.toString(),
       dailyMedications: json['dailyMedications']?.toString(),
       allergies: json['allergies']?.toString(),
       undergoingTreatment: json['undergoingTreatment']?.toString(),
       lastMealTime: json['lastMealTime']?.toString(),
-      pregnant: (json['pregnant'] != null && json['pregnant'].toString().trim().isNotEmpty)
-          ? Pregnant.values.asNameMap()[json['pregnant'].toString()]
-          : null,
+      pregnant: _parseEnum(Pregnant.values, json['pregnant']),
       otherInformation: json['otherInformation']?.toString(),
-      needsHospital: json['needsHospital'] ?? false,
+      needsHospital: json['needsHospital'] == true ||
+          json['needsHospital']?.toString().toLowerCase() == 'true',
     );
   }
 
