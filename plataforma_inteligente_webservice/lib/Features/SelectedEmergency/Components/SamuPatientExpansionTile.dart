@@ -237,6 +237,12 @@ class SamuPatientExpansionTile extends StatelessWidget {
                       Title2AndSub2Component(title: title, value: value),
                 ),
                 optionalField(
+                  title: "Necessita de hospital",
+                  value: patient.needsHospital ? "Sim" : "Não",
+                  builder: ({required title, required value}) =>
+                      Title2AndSub2Component(title: title, value: value),
+                ),
+                optionalField(
                   title: "Outras informações",
                   value: patient.otherInformation,
                   builder: ({required title, required value}) =>

@@ -62,8 +62,38 @@ class NovaEmergenciaModel {
   // Perguntas específicas
   PerguntasEspecificasModel? perguntasEspecificas;
 
-  // Dados coletados pelo SAMU (Vítimas/Pacientes)
+  // Dados coletados pelo SAMU (Vítimas/Pacientes e Desfecho Móvel)
   List<PatientModel>? victims;
+  String? hospitalEncaminhado;
+  String? localizacaoHospital;
+  String? tipoConclusao;
+  String? observacoesSamu;
+  String? motivoIncapacidade;
+
+  String? get tipoConclusaoFormatado {
+    if (tipoConclusao == null || tipoConclusao!.trim().isEmpty) return null;
+    final str = tipoConclusao!.trim();
+    final lower = str.toLowerCase();
+    if (lower == 'hospitalvagazero' || lower.contains('vaga zero') || lower.contains('vagazero')) {
+      return 'Hospital (Vaga Zero)';
+    }
+    if (lower == 'hospitalvaganormal' || lower.contains('vaga normal') || lower.contains('vaganormal') || lower.contains('transporte')) {
+      return 'Hospital (Vaga Normal)';
+    }
+    if (lower == 'inplace' || lower.contains('local')) {
+      return 'Atendimento no Local';
+    }
+    return str;
+  }
+
+  bool get temDadosSamu {
+    return (victims != null && victims!.isNotEmpty) ||
+        (hospitalEncaminhado != null && hospitalEncaminhado!.trim().isNotEmpty) ||
+        (localizacaoHospital != null && localizacaoHospital!.trim().isNotEmpty) ||
+        (tipoConclusao != null && tipoConclusao!.trim().isNotEmpty) ||
+        (observacoesSamu != null && observacoesSamu!.trim().isNotEmpty) ||
+        (motivoIncapacidade != null && motivoIncapacidade!.trim().isNotEmpty);
+  }
   
   // Atualizações registradas em cobranças do TARM
   List<AtualizacaoOcorrenciaModel> atualizacoes;
@@ -104,6 +134,11 @@ class NovaEmergenciaModel {
     this.queixasAdicionais,
     this.perguntasEspecificas,
     this.victims,
+    this.hospitalEncaminhado,
+    this.localizacaoHospital,
+    this.tipoConclusao,
+    this.observacoesSamu,
+    this.motivoIncapacidade,
     this.atualizacoes = const [],
   });
 
@@ -144,7 +179,7 @@ class NovaEmergenciaModel {
       );
     }
 
-    // Dados coletados pelo SAMU (Vítimas/Pacientes)
+    // Dados coletados pelo SAMU (Vítimas/Pacientes e Desfecho Móvel)
     final atendimentoMovel = json['atendimentoMovel'] is Map ? json['atendimentoMovel'] as Map : null;
     final rawVictims = json['victims'] ?? atendimentoMovel?['victims'];
     List<PatientModel>? victims;
@@ -154,6 +189,21 @@ class NovaEmergenciaModel {
           .map((v) => PatientModel.fromJson(Map<String, dynamic>.from(v)))
           .toList();
     }
+
+    final hospitalEncaminhado =
+        (json['hospital'] ?? atendimentoMovel?['hospital'])?.toString();
+    final localizacaoHospital =
+        (json['hospitalLocation'] ?? atendimentoMovel?['hospitalLocation'])
+            ?.toString();
+    final tipoConclusao =
+        (json['conclusionType'] ?? atendimentoMovel?['conclusionType'])
+            ?.toString();
+    final observacoesSamu =
+        (atendimentoMovel?['observations'] ?? json['observacoesSamu'])
+            ?.toString();
+    final motivoIncapacidade =
+        (json['reportInability'] ?? atendimentoMovel?['reportInability'])
+            ?.toString();
 
     final rawAtualizacoes = json['atualizacoes'];
 
@@ -206,6 +256,11 @@ class NovaEmergenciaModel {
       queixasAdicionais: (triagem?['queixasAdicionais'] ?? json['queixasAdicionais'])?.toString(),
       perguntasEspecificas: perguntas,
       victims: victims,
+      hospitalEncaminhado: hospitalEncaminhado,
+      localizacaoHospital: localizacaoHospital,
+      tipoConclusao: tipoConclusao,
+      observacoesSamu: observacoesSamu,
+      motivoIncapacidade: motivoIncapacidade,
       registradaEm: json['dataHoraAbertura'] != null
           ? DateTime.tryParse(json['dataHoraAbertura'].toString())
           : (json['timeOfOccurrence'] != null

@@ -223,14 +223,24 @@ class _SelectedEmergencyViewState extends State<SelectedEmergencyView> {
                             ),
                           ].whereType<Widget>().toList(),
                         ),
-                        SizedBox(height: 50,),
-                        TitleComponent(title: "Dados do paciente"),
-                        Row(
+                        const SizedBox(height: 50),
+                        const TitleComponent(title: "Dados do paciente"),
+                        Wrap(
                           spacing: 46,
+                          runSpacing: 20,
                           children: [
                             optionalField(
                               title: "Como está a fala do paciente?",
                               value: occurrence?.falaDoPaciente,
+                              builder: ({required title, required value}) =>
+                                  Title2AndSub2Component(
+                                title: title,
+                                value: value,
+                              ),
+                            ),
+                            optionalField(
+                              title: "Consegue falar?",
+                              value: occurrence?.consegueFalar,
                               builder: ({required title, required value}) =>
                                   Title2AndSub2Component(
                                 title: title,
@@ -247,8 +257,26 @@ class _SelectedEmergencyViewState extends State<SelectedEmergencyView> {
                               ),
                             ),
                             optionalField(
+                              title: "Mexe as pernas?",
+                              value: occurrence?.mexeAsPernas,
+                              builder: ({required title, required value}) =>
+                                  Title2AndSub2Component(
+                                title: title,
+                                value: value,
+                              ),
+                            ),
+                            optionalField(
                               title: "Pele quente ou fria?",
                               value: occurrence?.peleQuenteOuFria,
+                              builder: ({required title, required value}) =>
+                                  Title2AndSub2Component(
+                                title: title,
+                                value: value,
+                              ),
+                            ),
+                            optionalField(
+                              title: "Cor da pele normal?",
+                              value: occurrence?.corPeleNormal,
                               builder: ({required title, required value}) =>
                                   Title2AndSub2Component(
                                 title: title,
@@ -264,19 +292,121 @@ class _SelectedEmergencyViewState extends State<SelectedEmergencyView> {
                                 value: value,
                               ),
                             ),
+                            optionalField(
+                              title: "Quanto/Onde sangrando?",
+                              value: occurrence?.quantoOndeSangrando,
+                              builder: ({required title, required value}) =>
+                                  Title2AndSub2Component(
+                                title: title,
+                                value: value,
+                              ),
+                            ),
+                            optionalField(
+                              title: "Respiração do paciente",
+                              value: occurrence?.respiracaoPaciente,
+                              builder: ({required title, required value}) =>
+                                  Title2AndSub2Component(
+                                title: title,
+                                value: value,
+                              ),
+                            ),
+                            optionalField(
+                              title: "Está com falta de ar?",
+                              value: occurrence?.estaComFaltaDeAr,
+                              builder: ({required title, required value}) =>
+                                  Title2AndSub2Component(
+                                title: title,
+                                value: value,
+                              ),
+                            ),
                           ].whereType<Widget>().toList(),
                         ),
-                        if (occurrence?.victims != null && occurrence!.victims!.isNotEmpty) ...[
-                          const SizedBox(height: 40),
-                          const TitleComponent(title: "Dados coletados pelo samu"),
-                          const SizedBox(height: 16),
-                          ...occurrence!.victims!.asMap().entries.map(
-                            (entry) => Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
-                              child: SamuPatientExpansionTile(
-                                index: entry.key,
-                                patient: entry.value,
+                        const SizedBox(height: 40),
+                        const TitleComponent(title: "Dados coletados pelo samu"),
+                        const SizedBox(height: 16),
+                        if (occurrence != null && occurrence.temDadosSamu) ...[
+                          Wrap(
+                            spacing: 46,
+                            runSpacing: 20,
+                            children: [
+                              optionalField(
+                                title: "Hospital encaminhado",
+                                value: occurrence.hospitalEncaminhado,
+                                builder: ({required title, required value}) =>
+                                    Title2AndSub2Component(
+                                  title: title,
+                                  value: value,
+                                ),
                               ),
+                              optionalField(
+                                title: "Localização do hospital",
+                                value: occurrence.localizacaoHospital,
+                                builder: ({required title, required value}) =>
+                                    Title2AndSub2Component(
+                                  title: title,
+                                  value: value,
+                                ),
+                              ),
+                              optionalField(
+                                title: "Desfecho do atendimento",
+                                value: occurrence.tipoConclusaoFormatado,
+                                builder: ({required title, required value}) =>
+                                    Title2AndSub2Component(
+                                  title: title,
+                                  value: value,
+                                ),
+                              ),
+                              optionalField(
+                                title: "Incapacidade reportada",
+                                value: occurrence.motivoIncapacidade,
+                                builder: ({required title, required value}) =>
+                                    Title2AndSub2Component(
+                                  title: title,
+                                  value: value,
+                                ),
+                              ),
+                              optionalField(
+                                title: "Observações da equipe SAMU",
+                                value: occurrence.observacoesSamu,
+                                builder: ({required title, required value}) =>
+                                    Title2AndSub2Component(
+                                  title: title,
+                                  value: value,
+                                ),
+                              ),
+                            ].whereType<Widget>().toList(),
+                          ),
+                          if (occurrence.victims != null && occurrence.victims!.isNotEmpty) ...[
+                            const SizedBox(height: 16),
+                            ...occurrence.victims!.asMap().entries.map(
+                              (entry) => Padding(
+                                padding: const EdgeInsets.only(bottom: 12),
+                                child: SamuPatientExpansionTile(
+                                  index: entry.key,
+                                  patient: entry.value,
+                                ),
+                              ),
+                            ),
+                          ] else ...[
+                            const SizedBox(height: 8),
+                            const Text(
+                              "Nenhum paciente cadastrado pela equipe móvel até o momento.",
+                              style: TextStyle(
+                                fontFamily: 'Inter',
+                                fontSize: 13,
+                                color: Color(0xFF6B7280),
+                                fontStyle: FontStyle.italic,
+                              ),
+                            ),
+                          ],
+                        ] else ...[
+                          const Text(
+                            "Nenhum dado clínico coletado pela equipe de atendimento móvel (SAMU) até o momento.",
+                            style: TextStyle(
+                              fontFamily: 'Inter',
+                              fontSize: 13,
+                              color: Color(0xFF6B7280),
+                              fontStyle: FontStyle.italic,
                             ),
                           ),
                         ],
