@@ -15,7 +15,7 @@ class MotivoBadge extends StatelessWidget {
         bgColor = const Color(0xFFD0E8FF); // Azul claro
         break;
       case 'Desistência':
-        bgColor = const Color(0xFFE2E8F0); // Cinza
+        bgColor = const Color(0xFFE5E7EB); // Cinza
         break;
       case 'MR orientou':
         bgColor = const Color(0xFFE9D5FF); // Lilás / Roxo
