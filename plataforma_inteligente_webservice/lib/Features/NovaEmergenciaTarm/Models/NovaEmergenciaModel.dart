@@ -16,6 +16,7 @@ class NovaEmergenciaModel {
   StatusEmergencia? status;
   // Dados do cancelamento
   String? motivoCancelamento;
+  String? motivoDesistencia;
   String? descricaoCancelamento;
   // Dados da ocorrência
   String? nomeSolicitante;
@@ -112,6 +113,7 @@ class NovaEmergenciaModel {
     this.finalizadaEm,
     required this.numeroEmergencia,
     this.motivoCancelamento,
+    this.motivoDesistencia,
     this.descricaoCancelamento,
     this.nomeSolicitante,
     required this.telefoneSolicitante,
@@ -287,6 +289,7 @@ class NovaEmergenciaModel {
         json['atendimentoMovel']?['horarioPassagemCaso']?.toString() ?? '',
       ),
       motivoCancelamento: cancelamento?['motivo']?.toString(),
+      motivoDesistencia: json['motivoDesistencia']?.toString(),
       descricaoCancelamento: cancelamento?['descricao']?.toString(),
     );
   }

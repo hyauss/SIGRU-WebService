@@ -20,6 +20,7 @@ import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Com
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/ObservacoesSection.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/DadosCancelamentoSection.dart';
 import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/Models/DadosOcorrenciaModel.dart';
+import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/DadosDesistenciaSection.dart';
 
 class SelectedEmergencyView extends StatefulWidget {
     final String id;
@@ -46,6 +47,7 @@ class _SelectedEmergencyViewState extends State<SelectedEmergencyView> {
 
             viewModel.getEmergencyById(widget.id);
             viewModel.getCobrancas(widget.id);
+            viewModel.getDesistencia(widget.id);
         });
     }
 
@@ -81,89 +83,86 @@ class _SelectedEmergencyViewState extends State<SelectedEmergencyView> {
                                         CrossAxisAlignment.stretch,
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                        Wrap(
-                                            spacing: 90,
-                                            runSpacing: 20,
+                                        Row(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
                                             children: [
-                                                optionalField(
-                                                    title: "Apelido",
-                                                    value: occurrence
-                                                            ?.apelido?.label ??
-                                                        '-',
-                                                    builder: ({
-                                                        required title,
-                                                        required value,
-                                                    }) =>
-                                                        TitleAndSubComponent(
-                                                            title: title,
-                                                            value: value,
-                                                        ),
+                                                Expanded(
+                                                    flex: 2,
+                                                    child: optionalField(
+                                                        title: "Apelido",
+                                                        value: occurrence?.apelido?.label ?? '-',
+                                                        builder: ({required title, required value}) =>
+                                                            TitleAndSubComponent(
+                                                                title: title,
+                                                                value: value,
+                                                            ),
+                                                    ) ?? const SizedBox.shrink(),
                                                 ),
-                                                optionalField(
-                                                    title: "Tipo da ligação",
-                                                    value: occurrence
-                                                        ?.tipoLigacao.label,
-                                                    builder: ({
-                                                        required title,
-                                                        required value,
-                                                    }) =>
-                                                        TitleAndSubComponent(
-                                                            title: title,
-                                                            value: value,
-                                                        ),
+
+                                                const SizedBox(width: 24),
+
+                                                Expanded(
+                                                    flex: 1,
+                                                    child: optionalField(
+                                                        title: "Tipo da ligação",
+                                                        value: occurrence?.tipoLigacao.label,
+                                                        builder: ({required title, required value}) =>
+                                                            TitleAndSubComponent(
+                                                                title: title,
+                                                                value: value,
+                                                            ),
+                                                    ) ?? const SizedBox.shrink(),
                                                 ),
-                                                optionalField(
-                                                    title: "Registrada em",
-                                                    value: occurrence
-                                                                ?.registradaEm !=
-                                                            null
-                                                        ? formatarData(
-                                                            occurrence!
-                                                                .registradaEm!,
-                                                        )
-                                                        : null,
-                                                    builder: ({
-                                                        required title,
-                                                        required value,
-                                                    }) =>
-                                                        TitleAndSubComponent(
-                                                            title: title,
-                                                            value: value,
-                                                        ),
+
+                                                const SizedBox(width: 24),
+
+                                                Expanded(
+                                                    flex: 1,
+                                                    child: optionalField(
+                                                        title: "Registrada em",
+                                                        value: occurrence?.registradaEm != null
+                                                            ? formatarData(occurrence!.registradaEm!)
+                                                            : null,
+                                                        builder: ({required title, required value}) =>
+                                                            TitleAndSubComponent(
+                                                                title: title,
+                                                                value: value,
+                                                            ),
+                                                    ) ?? const SizedBox.shrink(),
                                                 ),
-                                                optionalField(
-                                                    title: "Finalizada em",
-                                                    value: occurrence
-                                                                ?.finalizadaEm !=
-                                                            null
-                                                        ? formatarData(
-                                                            occurrence!
-                                                                .finalizadaEm!,
-                                                        )
-                                                        : null,
-                                                    builder: ({
-                                                        required title,
-                                                        required value,
-                                                    }) =>
-                                                        TitleAndSubComponent(
-                                                            title: title,
-                                                            value: value,
-                                                        ),
+
+                                                const SizedBox(width: 24),
+
+                                                Expanded(
+                                                    flex: 1,
+                                                    child: optionalField(
+                                                        title: "Finalizada em",
+                                                        value: occurrence?.finalizadaEm != null
+                                                            ? formatarData(occurrence!.finalizadaEm!)
+                                                            : null,
+                                                        builder: ({required title, required value}) =>
+                                                            TitleAndSubComponent(
+                                                                title: title,
+                                                                value: value,
+                                                            ),
+                                                    ) ?? const SizedBox.shrink(),
                                                 ),
-                                                optionalField(
-                                                    title: "Status",
-                                                    value:
-                                                        occurrence?.status?.label,
-                                                    builder: ({
-                                                        required title,
-                                                        required value,
-                                                    }) =>
-                                                        TitleAndStatus(
-                                                            title: title,
-                                                            value: value,
-                                                        ),
+
+                                                const SizedBox(width: 24),
+
+                                                Expanded(
+                                                    flex: 1,
+                                                    child: optionalField(
+                                                        title: "Status",
+                                                        value: occurrence?.status?.label,
+                                                        builder: ({required title, required value}) =>
+                                                            TitleAndStatus(
+                                                                title: title,
+                                                                value: value,
+                                                            ),
+                                                    ) ?? const SizedBox.shrink(),
                                                 ),
-                                            ].whereType<Widget>().toList(),
+                                            ],
                                         ),
 
                                         if (occurrence != null) ...[
@@ -231,6 +230,31 @@ class _SelectedEmergencyViewState extends State<SelectedEmergencyView> {
                                                     );
                                                 },
                                             ),
+                                            if (occurrence.status == StatusEmergencia.desistencia && selectedEmergencyViewModel.desistencia != null)
+                                                DadosDesistenciaSection(
+                                                    motivo: occurrence.motivoDesistencia,
+                                                    dataSolicitacao:
+                                                        selectedEmergencyViewModel.desistencia!.registradaEm,
+                                                    onAbrirSolicitacao: () {
+                                                        final solicitacao = selectedEmergencyViewModel.desistencia!;
+
+                                                        if (solicitacao.id == null) return;
+
+                                                        Navigator.push(
+                                                            context,
+                                                            MaterialPageRoute(
+                                                                builder: (_) => ChangeNotifierProvider(
+                                                                    create: (_) => SelectedEmergencyViewModel(
+                                                                        selectedEmergencyViewModel.selectedEmergencyService,
+                                                                    ),
+                                                                    child: SelectedEmergencyView(
+                                                                        id: solicitacao.id!,
+                                                                    ),
+                                                                ),
+                                                            ),
+                                                        );
+                                                    },
+                                                ),
                                         ],
                                     ],
                                 ),

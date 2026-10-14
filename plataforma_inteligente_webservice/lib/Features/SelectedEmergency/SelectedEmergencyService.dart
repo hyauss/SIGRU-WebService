@@ -60,4 +60,41 @@ class SelectedEmergencyService {
       throw Exception('Falha ao buscar cobranças: $e');
     }
   }
+
+  /// Busca a solicitação de desistência associada a uma ocorrência.
+  Future<NovaEmergenciaModel?> getDesistencia(String id) async {
+    final url = Uri.parse('${ApiConfig.baseUrl}/occurrence/$id/desistencia');
+    final token = await SecureStorage.getToken();
+
+    final headers = {
+      'Content-Type': 'application/json',
+      if (token != null && token.isNotEmpty)
+        'Authorization': 'Bearer $token',
+    };
+
+    try {
+      final response = await http.get(url, headers: headers);
+
+      print('[DESISTENCIA] URL: $url');
+      print('[DESISTENCIA] HTTP: ${response.statusCode}');
+      print('[DESISTENCIA] BODY: ${utf8.decode(response.bodyBytes)}');
+
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> json =
+            jsonDecode(utf8.decode(response.bodyBytes));
+
+        return NovaEmergenciaModel.fromJson(json);
+      }
+
+      if (response.statusCode == 404) {
+        return null;
+      }
+
+      throw Exception(
+        'Erro ao buscar desistência da emergência #$id: ${response.statusCode}',
+      );
+    } catch (e) {
+      throw Exception('Falha ao buscar desistência: $e');
+    }
+  }
 }
