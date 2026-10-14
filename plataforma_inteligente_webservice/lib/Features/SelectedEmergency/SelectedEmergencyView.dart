@@ -48,8 +48,9 @@ class _SelectedEmergencyViewState extends State<SelectedEmergencyView> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Row(
+                        Wrap(
                           spacing: 90,
+                          runSpacing: 20,
                           children: [
                             optionalField(
                               title: "Apelido",
@@ -70,22 +71,26 @@ class _SelectedEmergencyViewState extends State<SelectedEmergencyView> {
                               ),
                             ),
                             optionalField(
-                              title: "Nome do solicitante",
-                              value: occurrence?.nomeSolicitante,
+                              title: "Registrada em",
+                              value: occurrence?.registradaEm != null
+                                ? formatarData(occurrence!.registradaEm!)
+                                : null,
                               builder: ({required title, required value}) =>
-                                  TitleAndSubComponent(
-                                title: title,
-                                value: value,
-                              ),
+                                TitleAndSubComponent(
+                                  title: title,
+                                  value: value,
+                                ),
                             ),
                             optionalField(
-                              title: "Registrada em",
-                              value: occurrence?.registradaEm?.toIso8601String(),
+                              title: "Finalizada em",
+                              value: occurrence?.finalizadaEm != null
+                                ? formatarData(occurrence!.finalizadaEm!)
+                                : null,
                               builder: ({required title, required value}) =>
-                                  TitleAndSubComponent(
-                                title: title,
-                                value: value,
-                              ),
+                                TitleAndSubComponent(
+                                    title: title,
+                                    value: value,
+                                ),
                             ),
                             optionalField(
                               title: "Status",
@@ -444,5 +449,15 @@ class _SelectedEmergencyViewState extends State<SelectedEmergencyView> {
         ],
       ),
     );
+  }
+
+  String formatarData(DateTime data) {
+    final dia = data.day.toString().padLeft(2, '0');
+    final mes = data.month.toString().padLeft(2, '0');
+    final ano = data.year;
+    final hora = data.hour.toString().padLeft(2, '0');
+    final minuto = data.minute.toString().padLeft(2, '0');
+
+    return '$dia/$mes/$ano às $hora:$minuto';
   }
 }
