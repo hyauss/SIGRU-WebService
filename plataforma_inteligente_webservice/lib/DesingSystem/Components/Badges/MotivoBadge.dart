@@ -26,11 +26,8 @@ class MotivoBadge extends StatelessWidget {
       case 'Atendimento realizado':
         bgColor = const Color(0xFFD2F8D2); // Verde
         break;
-      case 'Atendido por terceiros':
-        bgColor = const Color(0xFFECFCCB); // Verde amarelado
-        break;
-      case 'Outro órgão acionado':
-        bgColor = const Color(0xFFFED7AA); // Laranja
+      case 'Atendido por outro órgão':
+        bgColor = const Color(0xFFEDEA9E); // Verde amarelado
         break;
       default:
         bgColor = const Color(0xFFF2F2F2);
@@ -45,6 +42,7 @@ class MotivoBadge extends StatelessWidget {
       child: Text(
         motivo,
         style: TextStyle(
+          fontFamily: 'Inter',
           fontSize: 11,
           fontWeight: FontWeight.w600,
           color: textColor,

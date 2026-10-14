@@ -116,7 +116,7 @@ class _EmergencyDetailsTileState extends State<EmergencyDetailsTile> {
             _EmergencyDetailsField('Registrada em', formattedRegisteredAt),
             _EmergencyDetailsField(
               'Gravidade',
-              details.gravidadeCalculada ?? details.gravidade,
+              details.gravidade,
             ),
           ],
         ),

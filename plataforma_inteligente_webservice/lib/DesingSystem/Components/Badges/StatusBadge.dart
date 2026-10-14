@@ -40,6 +40,7 @@ class StatusBadge extends StatelessWidget {
       child: Text(
         status,
         style: TextStyle(
+          fontFamily: 'Inter',
           fontSize: 11,
           fontWeight: FontWeight.w600,
           color: textColor,

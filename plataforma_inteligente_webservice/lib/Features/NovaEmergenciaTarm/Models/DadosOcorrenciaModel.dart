@@ -110,7 +110,8 @@ enum StatusEmergencia {
   aguardandoEmpenho('Aguardando empenho'),
   emAtendimento('Em atendimento'),
   finalizado('Finalizado'),
-  cancelado('Cancelado');
+  cancelado('Cancelado'),
+  mrOrientou('MR orientou');
 
   final String label;
 
@@ -143,6 +144,8 @@ enum StatusEmergencia {
         return StatusEmergencia.finalizado;
       case 'CANCELADA':
         return StatusEmergencia.cancelado;
+      case 'MR_ORIENTOU':
+        return StatusEmergencia.mrOrientou;
       default:
         return StatusEmergencia.comTarm;
     }

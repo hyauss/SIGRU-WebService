@@ -9,9 +9,14 @@ class NovaEmergenciaModel {
   //Dados do Banco
 
   String id;
+  String? ocorrenciaAssociadaId;
   DateTime? registradaEm;
+  DateTime? finalizadaEm;
   String numeroEmergencia;
   StatusEmergencia? status;
+  // Dados do cancelamento
+  String? motivoCancelamento;
+  String? descricaoCancelamento;
   // Dados da ocorrência
   String? nomeSolicitante;
   String telefoneSolicitante;
@@ -28,21 +33,27 @@ class NovaEmergenciaModel {
   bool forteValenciaSocial;
   bool etiologiaPotencialmenteGrave;
   bool semiologiaPotencialmenteGrave;
+  String? get tresSFormatado {
+    final opcoes = <String>[];
+
+    if (forteValenciaSocial) {
+        opcoes.add('Forte valência social');
+    }
+
+    if (etiologiaPotencialmenteGrave) {
+        opcoes.add('Etiologia potencialmente grave');
+    }
+
+    if (semiologiaPotencialmenteGrave) {
+        opcoes.add('Semiologia potencialmente grave');
+    }
+
+    return opcoes.isEmpty ? null : opcoes.join(', ');
+  }
 
   String? gravidade;
   String? ambulanciaDesignadaMR;
   String? ambulanciaEmpenhadaRO;
-
-  String? get gravidadeCalculada {
-    if (gravidade != null && gravidade!.isNotEmpty) return gravidade;
-    if (etiologiaPotencialmenteGrave || semiologiaPotencialmenteGrave) {
-      return 'Grave';
-    }
-    if (forteValenciaSocial) {
-      return 'Moderada';
-    }
-    return null;
-  }
 
   Apelidos? apelido;
 
@@ -69,6 +80,7 @@ class NovaEmergenciaModel {
   String? tipoConclusao;
   String? observacoesSamu;
   String? motivoIncapacidade;
+  DateTime? horarioPassagemCaso;
 
   String? get tipoConclusaoFormatado {
     if (tipoConclusao == null || tipoConclusao!.trim().isEmpty) return null;
@@ -87,12 +99,7 @@ class NovaEmergenciaModel {
   }
 
   bool get temDadosSamu {
-    return (victims != null && victims!.isNotEmpty) ||
-        (hospitalEncaminhado != null && hospitalEncaminhado!.trim().isNotEmpty) ||
-        (localizacaoHospital != null && localizacaoHospital!.trim().isNotEmpty) ||
-        (tipoConclusao != null && tipoConclusao!.trim().isNotEmpty) ||
-        (observacoesSamu != null && observacoesSamu!.trim().isNotEmpty) ||
-        (motivoIncapacidade != null && motivoIncapacidade!.trim().isNotEmpty);
+    return victims != null && victims!.isNotEmpty;
   }
   
   // Atualizações registradas em cobranças do TARM
@@ -100,8 +107,12 @@ class NovaEmergenciaModel {
 
   NovaEmergenciaModel({
     required this.id,
+    this.ocorrenciaAssociadaId,
     this.registradaEm,
+    this.finalizadaEm,
     required this.numeroEmergencia,
+    this.motivoCancelamento,
+    this.descricaoCancelamento,
     this.nomeSolicitante,
     required this.telefoneSolicitante,
     required this.tipoLigacao,
@@ -139,6 +150,7 @@ class NovaEmergenciaModel {
     this.tipoConclusao,
     this.observacoesSamu,
     this.motivoIncapacidade,
+    this.horarioPassagemCaso,
     this.atualizacoes = const [],
   });
 
@@ -148,6 +160,8 @@ class NovaEmergenciaModel {
     final triagem = json['triagemTarm'] is Map ? json['triagemTarm'] as Map : null;
     final regulacao = json['regulacaoMedica'] is Map ? json['regulacaoMedica'] as Map : null;
     final despacho = json['despacho'] is Map ? json['despacho'] as Map : null;
+
+    final cancelamento = json['cancelamento'] is Map ? json['cancelamento'] as Map : null;
 
     final id = (json['id'] ?? '').toString();
     final numeroEmergencia = (json['numeroEmergencia'] ??
@@ -220,6 +234,7 @@ class NovaEmergenciaModel {
 
     return NovaEmergenciaModel(
       id: id,
+      ocorrenciaAssociadaId: json['ocorrenciaAssociadaId']?.toString(),
       numeroEmergencia: numeroEmergencia,
       status: status,
       nomeSolicitante: (solicitante?['nome'] ?? json['nomeSolicitante'])?.toString(),
@@ -266,7 +281,13 @@ class NovaEmergenciaModel {
           : (json['timeOfOccurrence'] != null
               ? DateTime.tryParse(json['timeOfOccurrence'].toString())
               : null),
+      finalizadaEm: json['dataHoraFechamento'] != null ? DateTime.tryParse(json['dataHoraFechamento'].toString()) : null,
       atualizacoes: atualizacoes,
+      horarioPassagemCaso: DateTime.tryParse(
+        json['atendimentoMovel']?['horarioPassagemCaso']?.toString() ?? '',
+      ),
+      motivoCancelamento: cancelamento?['motivo']?.toString(),
+      descricaoCancelamento: cancelamento?['descricao']?.toString(),
     );
   }
 
