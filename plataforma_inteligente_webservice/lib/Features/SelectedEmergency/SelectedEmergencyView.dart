@@ -84,30 +84,43 @@ class _SelectedEmergencyViewState extends State<SelectedEmergencyView> {
                                             child: Column(
                                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                                 children: [
-                                                    Align(
-                                                        alignment: Alignment.centerLeft,
-                                                        child: TextButton.icon(
-                                                            onPressed: () =>
-                                                                Navigator.of(context).maybePop(),
-                                                            icon: const Icon(
-                                                                Icons.arrow_back,
-                                                                size: 24,
-                                                            ),
-                                                            label: const Text(
-                                                                'Voltar',
-                                                                style: TextStyle(
-                                                                    fontFamily: 'Inter',
-                                                                    fontSize: 18,
-                                                                    fontWeight: FontWeight.w600,
-                                                                    decoration: TextDecoration.underline,
-                                                                    decorationColor: Color(0xFF2D418C),
+                                                    Row(
+                                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                        crossAxisAlignment: CrossAxisAlignment.center,
+                                                        children: [
+                                                            TextButton.icon(
+                                                                onPressed: () => Navigator.of(context).maybePop(),
+                                                                icon: const Icon(
+                                                                    Icons.arrow_back,
+                                                                    size: 24,
+                                                                ),
+                                                                label: const Text(
+                                                                    'Voltar',
+                                                                    style: TextStyle(
+                                                                        fontFamily: 'Inter',
+                                                                        fontSize: 18,
+                                                                        fontWeight: FontWeight.w600,
+                                                                        decoration: TextDecoration.underline,
+                                                                        decorationColor: Color(0xFF2D418C),
+                                                                    ),
+                                                                ),
+                                                                style: TextButton.styleFrom(
+                                                                    foregroundColor: const Color(0xFF2D418C),
+                                                                    padding: EdgeInsets.zero,
                                                                 ),
                                                             ),
-                                                            style: TextButton.styleFrom(
-                                                                foregroundColor: const Color(0xFF2D418C),
-                                                                padding: EdgeInsets.zero,
+
+                                                            Text(
+                                                                'Número da emergência: ${occurrence?.numeroEmergencia ?? '-'}',
+                                                                style: const TextStyle(
+                                                                    fontFamily: 'Inter',
+                                                                    fontSize: 20,
+                                                                    fontWeight: FontWeight.w500,
+                                                                    height: 1.2,
+                                                                    color: Color(0xFF000000),
+                                                                ),
                                                             ),
-                                                        ),
+                                                        ],
                                                     ),
 
                                                     const SizedBox(height: 20),
