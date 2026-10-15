@@ -1,7 +1,7 @@
-
 import 'package:flutter/material.dart';
 
 import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/Models/NovaEmergenciaModel.dart';
+import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/Components/PerguntasEspecificas/PerguntasEspecificasLabels.dart';
 
 import 'CampoLeituraMr.dart';
 
@@ -18,6 +18,10 @@ class PerguntasEspecificasMrSection extends StatelessWidget {
             return null;
         }
 
+        if (valor is bool) {
+            return valor ? 'Sim' : 'Não';
+        }
+
         final texto = valor is List
             ? valor.join(', ').trim()
             : valor.toString().trim();
@@ -26,7 +30,21 @@ class PerguntasEspecificasMrSection extends StatelessWidget {
             return null;
         }
 
-        return texto;
+        switch (texto.toLowerCase()) {
+            case 'true':
+            case 'sim':
+                return 'Sim';
+            case 'false':
+            case 'nao':
+            case 'não':
+                return 'Não';
+            case 'naosei':
+                return 'Não sei';
+            case 'temsinais':
+                return 'Tem sinais';
+            default:
+                return texto;
+        }
     }
 
     @override
@@ -44,7 +62,7 @@ class PerguntasEspecificasMrSection extends StatelessWidget {
 
             campos.add(
                 CampoLeituraMr(
-                    label: entry.key,
+                    label: perguntasEspecificasLabels[entry.key] ?? entry.key,
                     valor: valor,
                 ),
             );
