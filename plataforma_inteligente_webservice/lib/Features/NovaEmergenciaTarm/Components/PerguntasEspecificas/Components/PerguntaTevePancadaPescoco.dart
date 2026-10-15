@@ -19,7 +19,7 @@ class PerguntaTevePancadaPescoco extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           RadioFieldComponent<String>(
-            label: 'Teve algum abalo emocional?',
+            label: 'Teve pancada no pescoço?',
             items: const [
               RadioFieldItem(value: 'sim', label: 'Sim'),
               RadioFieldItem(value: 'nao', label: 'Não'),
