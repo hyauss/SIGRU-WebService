@@ -30,6 +30,7 @@ class NovaEmergenciaModel {
   String? pontoReferenciaAvenida;
   String pontoReferenciaLocal;
   String? descricaoOcorrencia;
+  final int? quantidadeVitimas;
 
   bool forteValenciaSocial;
   bool etiologiaPotencialmenteGrave;
@@ -154,6 +155,7 @@ class NovaEmergenciaModel {
     this.motivoIncapacidade,
     this.horarioPassagemCaso,
     this.atualizacoes = const [],
+    this.quantidadeVitimas,
   });
 
   factory NovaEmergenciaModel.fromJson(Map<String, dynamic> json) {
@@ -291,6 +293,9 @@ class NovaEmergenciaModel {
       motivoCancelamento: cancelamento?['motivo']?.toString(),
       motivoDesistencia: json['motivoDesistencia']?.toString(),
       descricaoCancelamento: cancelamento?['descricao']?.toString(),
+      quantidadeVitimas: int.tryParse(
+        json['triagemTarm']?['quantidadeVitimas']?.toString() ?? '',
+      ),
     );
   }
 

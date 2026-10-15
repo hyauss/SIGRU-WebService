@@ -3,6 +3,7 @@ import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/Mo
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/EmergencySection.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/Title2AndSub2Component.dart';
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Helpers/OptionalField.dart';
+import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/Models/DadosOcorrenciaModel.dart';
 
 class DadosOcorrenciaSection extends StatelessWidget {
     final NovaEmergenciaModel occurrence;
@@ -117,6 +118,16 @@ class DadosOcorrenciaSection extends StatelessWidget {
                             value: value,
                         ),
                 ),
+                if (occurrence.tipoLigacao == TipoLigacao.amvImv)
+                    optionalField(
+                        title: 'Quantidade de vítimas',
+                        value: occurrence.quantidadeVitimas?.toString(),
+                        builder: ({required title, required value}) =>
+                            Title2AndSub2Component(
+                                title: title,
+                                value: value,
+                            ),
+                    ),
                 optionalField(
                     title: "Gravidade",
                     value: occurrence.gravidade,
