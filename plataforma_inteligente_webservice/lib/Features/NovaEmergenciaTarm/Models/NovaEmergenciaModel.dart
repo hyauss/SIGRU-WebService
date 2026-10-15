@@ -16,6 +16,7 @@ class NovaEmergenciaModel {
   StatusEmergencia? status;
   // Dados do cancelamento
   String? motivoCancelamento;
+  String? motivoDesistencia;
   String? descricaoCancelamento;
   // Dados da ocorrência
   String? nomeSolicitante;
@@ -29,6 +30,7 @@ class NovaEmergenciaModel {
   String? pontoReferenciaAvenida;
   String pontoReferenciaLocal;
   String? descricaoOcorrencia;
+  final int? quantidadeVitimas;
 
   bool forteValenciaSocial;
   bool etiologiaPotencialmenteGrave;
@@ -112,6 +114,7 @@ class NovaEmergenciaModel {
     this.finalizadaEm,
     required this.numeroEmergencia,
     this.motivoCancelamento,
+    this.motivoDesistencia,
     this.descricaoCancelamento,
     this.nomeSolicitante,
     required this.telefoneSolicitante,
@@ -152,6 +155,7 @@ class NovaEmergenciaModel {
     this.motivoIncapacidade,
     this.horarioPassagemCaso,
     this.atualizacoes = const [],
+    this.quantidadeVitimas,
   });
 
   factory NovaEmergenciaModel.fromJson(Map<String, dynamic> json) {
@@ -287,7 +291,11 @@ class NovaEmergenciaModel {
         json['atendimentoMovel']?['horarioPassagemCaso']?.toString() ?? '',
       ),
       motivoCancelamento: cancelamento?['motivo']?.toString(),
+      motivoDesistencia: json['motivoDesistencia']?.toString(),
       descricaoCancelamento: cancelamento?['descricao']?.toString(),
+      quantidadeVitimas: int.tryParse(
+        json['triagemTarm']?['quantidadeVitimas']?.toString() ?? '',
+      ),
     );
   }
 

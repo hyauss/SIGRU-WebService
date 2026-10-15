@@ -15,6 +15,8 @@ class SelectedEmergencyViewModel extends ChangeNotifier {
 
   NovaEmergenciaModel? emergenciaAssociada;
 
+  NovaEmergenciaModel? desistencia;
+
   SelectedEmergencyViewModel(this.selectedEmergencyService,);
 
   Future<void> getEmergencyById(String id) async {
@@ -67,5 +69,22 @@ class SelectedEmergencyViewModel extends ChangeNotifier {
     } catch (e) {
         debugPrint('Erro ao buscar emergência associada: $e');
     }
+  }
+
+  Future<void> getDesistencia(String id) async {
+    desistencia = null;
+    notifyListeners();
+
+    try {
+      debugPrint('[DESISTENCIA] Buscando solicitação para: $id');
+      desistencia = await selectedEmergencyService.getDesistencia(id);
+      debugPrint(
+            '[DESISTENCIA] Resultado: ${desistencia?.id ?? "null"}',
+        );
+    } catch (e) {
+      debugPrint('Erro ao buscar desistência: $e');
+    }
+
+    notifyListeners();
   }
 }

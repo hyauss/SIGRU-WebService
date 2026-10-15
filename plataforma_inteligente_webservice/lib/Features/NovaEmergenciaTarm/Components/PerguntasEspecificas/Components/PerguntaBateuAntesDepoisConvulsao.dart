@@ -19,7 +19,7 @@ class PerguntaBateuAntesDepoisConvulsao extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           RadioFieldComponent<String>(
-            label: 'Bateu a cabeça?',
+            label: 'Bateu antes ou depois da convulsão?',
             items: const [
               RadioFieldItem(value: 'antes', label: 'Antes'),
               RadioFieldItem(value: 'depois', label: 'Depois'),

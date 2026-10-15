@@ -26,7 +26,7 @@ class EmergencySection extends StatelessWidget {
             children: [
                 const SizedBox(height: 40),
                 TitleComponent(title: title),
-                const SizedBox(height: 16),
+                const SizedBox(height: 8),
 
                 if (!useWrap)
                     Column(
