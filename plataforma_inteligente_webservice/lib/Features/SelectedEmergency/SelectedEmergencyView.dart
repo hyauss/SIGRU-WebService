@@ -77,169 +77,145 @@ class _SelectedEmergencyViewState extends State<SelectedEmergencyView> {
                     child: Center(
                         child: SizedBox(
                             width: MediaQuery.of(context).size.width * 0.95,
-                            child: BackgroundPillComponent(
-                                child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                        Row(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                                Expanded(
-                                                    flex: 2,
-                                                    child: optionalField(
-                                                        title: "Apelido",
-                                                        value: occurrence?.apelido?.label ?? '-',
-                                                        builder: ({required title, required value}) =>
-                                                            TitleAndSubComponent(
-                                                                title: title,
-                                                                value: value,
-                                                            ),
-                                                    ) ?? const SizedBox.shrink(),
-                                                ),
-
-                                                const SizedBox(width: 24),
-
-                                                Expanded(
-                                                    flex: 1,
-                                                    child: optionalField(
-                                                        title: "Tipo da ligação",
-                                                        value: occurrence?.tipoLigacao.label,
-                                                        builder: ({required title, required value}) =>
-                                                            TitleAndSubComponent(
-                                                                title: title,
-                                                                value: value,
-                                                            ),
-                                                    ) ?? const SizedBox.shrink(),
-                                                ),
-
-                                                const SizedBox(width: 24),
-
-                                                Expanded(
-                                                    flex: 1,
-                                                    child: optionalField(
-                                                        title: "Registrada em",
-                                                        value: occurrence?.registradaEm != null
-                                                            ? formatarData(occurrence!.registradaEm!)
-                                                            : null,
-                                                        builder: ({required title, required value}) =>
-                                                            TitleAndSubComponent(
-                                                                title: title,
-                                                                value: value,
-                                                            ),
-                                                    ) ?? const SizedBox.shrink(),
-                                                ),
-
-                                                const SizedBox(width: 24),
-
-                                                Expanded(
-                                                    flex: 1,
-                                                    child: optionalField(
-                                                        title: "Finalizada em",
-                                                        value: occurrence?.finalizadaEm != null
-                                                            ? formatarData(occurrence!.finalizadaEm!)
-                                                            : null,
-                                                        builder: ({required title, required value}) =>
-                                                            TitleAndSubComponent(
-                                                                title: title,
-                                                                value: value,
-                                                            ),
-                                                    ) ?? const SizedBox.shrink(),
-                                                ),
-
-                                                const SizedBox(width: 24),
-
-                                                Expanded(
-                                                    flex: 1,
-                                                    child: optionalField(
-                                                        title: "Status",
-                                                        value: occurrence?.status?.label,
-                                                        builder: ({required title, required value}) =>
-                                                            TitleAndStatus(
-                                                                title: title,
-                                                                value: value,
-                                                            ),
-                                                    ) ?? const SizedBox.shrink(),
-                                                ),
-                                            ],
+                            child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                    TextButton.icon(
+                                        onPressed: () => Navigator.of(context).maybePop(),
+                                        icon: const Icon(
+                                            Icons.arrow_back,
+                                            size: 24,
                                         ),
+                                        label: const Text(
+                                            'Voltar',
+                                            style: TextStyle(
+                                                fontFamily: 'Inter',
+                                                fontSize: 18,
+                                                fontWeight: FontWeight.w600,
+                                                decoration: TextDecoration.underline,
+                                                decorationColor: Color(0xFF2D418C),
+                                            ),
+                                        ),
+                                        style: TextButton.styleFrom(
+                                            foregroundColor: const Color(0xFF2D418C),
+                                            padding: EdgeInsets.zero,
+                                        ),
+                                    ),
 
-                                        if (occurrence != null) ...[
-                                            if (occurrence.status == StatusEmergencia.cancelado)
-                                              DadosCancelamentoSection(
-                                                  occurrence: occurrence,
-                                              ),
-                                            DadosOcorrenciaSection(
-                                                occurrence: occurrence,
-                                            ),
-                                            DadosPacienteSection(
-                                                occurrence: occurrence,
-                                            ),
-                                            PerguntasEspecificasSection(
-                                                occurrence: occurrence,
-                                            ),
-                                            DadosSamuSection(
-                                                occurrence: occurrence,
-                                            ),
-                                            DadosHospitalSection(
-                                                occurrence: occurrence,
-                                            ),
-                                            if (possuiEmergenciaAssociada && occurrence.ocorrenciaAssociadaId != null && selectedEmergencyViewModel.emergenciaAssociada != null)
-                                            EmergenciaAssociadaSection(
-                                                emergenciaAssociada:
-                                                    selectedEmergencyViewModel.emergenciaAssociada!,
-                                                onAcessarEmergencia: () {
-                                                    Navigator.push(
-                                                        context,
-                                                        MaterialPageRoute(
-                                                            builder: (_) => ChangeNotifierProvider(
-                                                                create: (_) => SelectedEmergencyViewModel(
-                                                                    selectedEmergencyViewModel.selectedEmergencyService,
+                                const SizedBox(height: 20),
+                                BackgroundPillComponent(
+                                    child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                            Row(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                    Expanded(
+                                                        flex: 2,
+                                                        child: optionalField(
+                                                            title: "Apelido",
+                                                            value: occurrence?.apelido?.label ?? '-',
+                                                            builder: ({required title, required value}) =>
+                                                                TitleAndSubComponent(
+                                                                    title: title,
+                                                                    value: value,
                                                                 ),
-                                                                child: SelectedEmergencyView(
-                                                                    id: occurrence.ocorrenciaAssociadaId!,
-                                                                ),
-                                                            ),
-                                                        ),
-                                                    );
-                                                },
-                                            ),
-                                            ObservacoesSection(
-                                                occurrence: occurrence,
-                                                cobrancas:
-                                                    selectedEmergencyViewModel
-                                                        .cobrancas,
-                                                onAbrirEmergencia: (id) {
-                                                    Navigator.push(
-                                                        context,
-                                                        MaterialPageRoute(
-                                                            builder: (_) =>
-                                                                ChangeNotifierProvider(
-                                                                    create: (_) =>
-                                                                        SelectedEmergencyViewModel(
-                                                                            selectedEmergencyViewModel
-                                                                                .selectedEmergencyService,
-                                                                        ),
-                                                                    child:
-                                                                        SelectedEmergencyView(
-                                                                            id: id,
-                                                                        ),
-                                                                ),
-                                                        ),
-                                                    );
-                                                },
-                                            ),
-                                            if (occurrence.status == StatusEmergencia.desistencia && selectedEmergencyViewModel.desistencia != null)
-                                                DadosDesistenciaSection(
-                                                    motivo: occurrence.motivoDesistencia,
-                                                    dataSolicitacao:
-                                                        selectedEmergencyViewModel.desistencia!.registradaEm,
-                                                    onAbrirSolicitacao: () {
-                                                        final solicitacao = selectedEmergencyViewModel.desistencia!;
+                                                        ) ?? const SizedBox.shrink(),
+                                                    ),
 
-                                                        if (solicitacao.id == null) return;
+                                                    const SizedBox(width: 24),
 
+                                                    Expanded(
+                                                        flex: 1,
+                                                        child: optionalField(
+                                                            title: "Tipo da ligação",
+                                                            value: occurrence?.tipoLigacao.label,
+                                                            builder: ({required title, required value}) =>
+                                                                TitleAndSubComponent(
+                                                                    title: title,
+                                                                    value: value,
+                                                                ),
+                                                        ) ?? const SizedBox.shrink(),
+                                                    ),
+
+                                                    const SizedBox(width: 24),
+
+                                                    Expanded(
+                                                        flex: 1,
+                                                        child: optionalField(
+                                                            title: "Registrada em",
+                                                            value: occurrence?.registradaEm != null
+                                                                ? formatarData(occurrence!.registradaEm!)
+                                                                : null,
+                                                            builder: ({required title, required value}) =>
+                                                                TitleAndSubComponent(
+                                                                    title: title,
+                                                                    value: value,
+                                                                ),
+                                                        ) ?? const SizedBox.shrink(),
+                                                    ),
+
+                                                    const SizedBox(width: 24),
+
+                                                    Expanded(
+                                                        flex: 1,
+                                                        child: optionalField(
+                                                            title: "Finalizada em",
+                                                            value: occurrence?.finalizadaEm != null
+                                                                ? formatarData(occurrence!.finalizadaEm!)
+                                                                : null,
+                                                            builder: ({required title, required value}) =>
+                                                                TitleAndSubComponent(
+                                                                    title: title,
+                                                                    value: value,
+                                                                ),
+                                                        ) ?? const SizedBox.shrink(),
+                                                    ),
+
+                                                    const SizedBox(width: 24),
+
+                                                    Expanded(
+                                                        flex: 1,
+                                                        child: optionalField(
+                                                            title: "Status",
+                                                            value: occurrence?.status?.label,
+                                                            builder: ({required title, required value}) =>
+                                                                TitleAndStatus(
+                                                                    title: title,
+                                                                    value: value,
+                                                                ),
+                                                        ) ?? const SizedBox.shrink(),
+                                                    ),
+                                                ],
+                                            ),
+
+                                            if (occurrence != null) ...[
+                                                if (occurrence.status == StatusEmergencia.cancelado)
+                                                DadosCancelamentoSection(
+                                                    occurrence: occurrence,
+                                                ),
+                                                DadosOcorrenciaSection(
+                                                    occurrence: occurrence,
+                                                ),
+                                                DadosPacienteSection(
+                                                    occurrence: occurrence,
+                                                ),
+                                                PerguntasEspecificasSection(
+                                                    occurrence: occurrence,
+                                                ),
+                                                DadosSamuSection(
+                                                    occurrence: occurrence,
+                                                ),
+                                                DadosHospitalSection(
+                                                    occurrence: occurrence,
+                                                ),
+                                                if (possuiEmergenciaAssociada && occurrence.ocorrenciaAssociadaId != null && selectedEmergencyViewModel.emergenciaAssociada != null)
+                                                EmergenciaAssociadaSection(
+                                                    emergenciaAssociada:
+                                                        selectedEmergencyViewModel.emergenciaAssociada!,
+                                                    onAcessarEmergencia: () {
                                                         Navigator.push(
                                                             context,
                                                             MaterialPageRoute(
@@ -248,16 +224,68 @@ class _SelectedEmergencyViewState extends State<SelectedEmergencyView> {
                                                                         selectedEmergencyViewModel.selectedEmergencyService,
                                                                     ),
                                                                     child: SelectedEmergencyView(
-                                                                        id: solicitacao.id!,
+                                                                        id: occurrence.ocorrenciaAssociadaId!,
                                                                     ),
                                                                 ),
                                                             ),
                                                         );
                                                     },
                                                 ),
-                                        ],
-                                    ],
-                                ),
+                                                ObservacoesSection(
+                                                    occurrence: occurrence,
+                                                    cobrancas:
+                                                        selectedEmergencyViewModel
+                                                            .cobrancas,
+                                                    onAbrirEmergencia: (id) {
+                                                        Navigator.push(
+                                                            context,
+                                                            MaterialPageRoute(
+                                                                builder: (_) =>
+                                                                    ChangeNotifierProvider(
+                                                                        create: (_) =>
+                                                                            SelectedEmergencyViewModel(
+                                                                                selectedEmergencyViewModel
+                                                                                    .selectedEmergencyService,
+                                                                            ),
+                                                                        child:
+                                                                            SelectedEmergencyView(
+                                                                                id: id,
+                                                                            ),
+                                                                    ),
+                                                            ),
+                                                        );
+                                                    },
+                                                ),
+                                                if (occurrence.status == StatusEmergencia.desistencia && selectedEmergencyViewModel.desistencia != null)
+                                                    DadosDesistenciaSection(
+                                                        motivo: occurrence.motivoDesistencia,
+                                                        dataSolicitacao:
+                                                            selectedEmergencyViewModel.desistencia!.registradaEm,
+                                                        onAbrirSolicitacao: () {
+                                                            final solicitacao = selectedEmergencyViewModel.desistencia!;
+
+                                                            if (solicitacao.id == null) return;
+
+                                                            Navigator.push(
+                                                                context,
+                                                                MaterialPageRoute(
+                                                                    builder: (_) => ChangeNotifierProvider(
+                                                                        create: (_) => SelectedEmergencyViewModel(
+                                                                            selectedEmergencyViewModel.selectedEmergencyService,
+                                                                        ),
+                                                                        child: SelectedEmergencyView(
+                                                                            id: solicitacao.id!,
+                                                                        ),
+                                                                    ),
+                                                                ),
+                                                            );
+                                                        },
+                                                    ),
+                                                ],
+                                            ],
+                                        ),
+                                    ),
+                                ],
                             ),
                         ),
                     ),
