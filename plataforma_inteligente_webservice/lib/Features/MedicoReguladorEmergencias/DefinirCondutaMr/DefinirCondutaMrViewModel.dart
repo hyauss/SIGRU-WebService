@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:plataforma_inteligente_webservice/Features/MedicoReguladorEmergencias/DefinirCondutaMr/DefiniriCondutaMrService.dart';
 import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/Models/NovaEmergenciaModel.dart';
+import 'package:plataforma_inteligente_webservice/Features/MedicoReguladorEmergencias/DefinirCondutaMr/Models/HospitalModel.dart';
 
 
 class DefinirCondutaMrViewModel extends ChangeNotifier {
@@ -38,11 +39,9 @@ class DefinirCondutaMrViewModel extends ChangeNotifier {
         'Transporte imediato - Vaga zero',
     ];
 
-    final List<String> hospitais = [
-        'UPA1',
-        'UPA2',
-        'UPA3',
-    ];
+    List<HospitalModel> hospitais = [];
+    bool isLoadingHospitais = false;
+    String? erroHospitais;
 
     Future<bool> definirCondutaEmergencia(String id) async {
         if (condutaSelecionada == null || condutaSelecionada!.isEmpty) {
@@ -51,10 +50,18 @@ class DefinirCondutaMrViewModel extends ChangeNotifier {
             return false;
         }
 
-        if (hospitalSelecionado == null || hospitalSelecionado!.isEmpty) {
-            error = 'Por favor, selecione um hospital.';
-            notifyListeners();
-            return false;
+        if (precisaSelecionarHospital) {
+            if (hospitalSelecionado == null || hospitalSelecionado!.isEmpty) {
+                error = 'Por favor, selecione um hospital.';
+                notifyListeners();
+                return false;
+            }
+
+            if (!hospitais.any((hospital) => hospital.id == hospitalSelecionado)) {
+                error = 'Selecione um hospital válido.';
+                notifyListeners();
+                return false;
+            }
         }
 
         isDefinindo = true;
@@ -65,7 +72,7 @@ class DefinirCondutaMrViewModel extends ChangeNotifier {
             await _service.definirConduta(
                 id: id,
                 conduta: condutaSelecionada!,
-                hospital: hospitalSelecionado!,
+                hospital: precisaSelecionarHospital ? hospitalSelecionado : null,
             );
 
             return true;
@@ -78,8 +85,25 @@ class DefinirCondutaMrViewModel extends ChangeNotifier {
         }
     }
 
+    Future<void> carregarHospitais() async {
+        isLoadingHospitais = true;
+        erroHospitais = null;
+        notifyListeners();
+
+        try {
+            hospitais = await _service.buscarHospitais();
+        } catch (e) {
+            hospitais = [];
+            erroHospitais = 'Não foi possível carregar os hospitais: $e';
+        } finally {
+            isLoadingHospitais = false;
+            notifyListeners();
+        }
+    }
+
     void alterarConduta(String? valor) {
         condutaSelecionada = valor;
+        hospitalSelecionado = null;
         notifyListeners();
     }
 
@@ -92,5 +116,11 @@ class DefinirCondutaMrViewModel extends ChangeNotifier {
         condutaSelecionada = valor;
         hospitalSelecionado = null;
         notifyListeners();
+    }
+
+    bool get precisaSelecionarHospital {
+        final conduta = condutaSelecionada?.toLowerCase() ?? '';
+
+        return conduta.contains('transporte imediato');
     }
 }

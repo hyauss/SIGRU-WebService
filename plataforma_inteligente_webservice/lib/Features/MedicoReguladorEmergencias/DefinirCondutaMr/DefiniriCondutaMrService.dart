@@ -5,6 +5,7 @@ import 'package:plataforma_inteligente_webservice/DesingSystem/Core/ApiConfig.da
 import 'package:plataforma_inteligente_webservice/DesingSystem/Core/SecureStorage.dart';
 import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/Models/NovaEmergenciaModel.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/SelectedEmergencyService.dart';
+import 'package:plataforma_inteligente_webservice/Features/MedicoReguladorEmergencias/DefinirCondutaMr/Models/HospitalModel.dart';
 
 class DefiniriCondutaMrService {
     final SelectedEmergencyService _selectedEmergencyService =
@@ -13,35 +14,40 @@ class DefiniriCondutaMrService {
     Future<NovaEmergenciaModel> buscarEmergencia(String id) {
         return _selectedEmergencyService.getEmergencyById(id);
     }
-    
+
     Future<void> definirConduta({
       required String conduta,
-      required String hospital,
+      String? hospital,
       required String id,
     }) async {
-      final url = Uri.parse('${ApiConfig.baseUrl}/occurrence/conduta/$id');
+        final url = Uri.parse('${ApiConfig.baseUrl}/occurrence/conduta/$id');
 
-      final token = await SecureStorage.getToken();
+        final token = await SecureStorage.getToken();
 
-      try {
-        final response = await http.put(
-          url,
-          headers: {
-            'Content-Type': 'application/json',
-            if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
-          },
-          body: jsonEncode({'conclusionType': conduta, 'hospital': hospital}),
-        );
-        if (response.statusCode >= 200 && response.statusCode < 300) {
-          return;
-        } else {
-          throw Exception(
-            'Erro ao atualizar conduta e hospital: ${response.statusCode} - ${response.body}',
-          );
+        try {
+            final response = await http.put(
+                url,
+                headers: {
+                    'Content-Type': 'application/json',
+                    if (token != null && token.isNotEmpty)
+                        'Authorization': 'Bearer $token',
+                },
+                body: jsonEncode({
+                    'conclusionType': conduta,
+                    if (hospital != null) 'hospital': hospital,
+                }),
+            );
+
+            if (response.statusCode >= 200 && response.statusCode < 300) {
+                return;
+            } else {
+                throw Exception(
+                    'Erro ao atualizar conduta e hospital: ${response.statusCode} - ${response.body}',
+                );
+            }
+        } catch (e) {
+            throw Exception('Erro ao realizar atualização de conduta e hospital: $e');
         }
-      } catch (e) {
-        throw Exception('Erro ao realizar atualização de conduta e hospital: $e');
-      }
     }
 
     Future<void> cancelarEmergencia({
@@ -76,5 +82,32 @@ class DefiniriCondutaMrService {
                 '${utf8.decode(response.bodyBytes)}',
             );
         }
+    }
+
+    Future<List<HospitalModel>> buscarHospitais() async {
+        final url = Uri.parse('${ApiConfig.baseUrl}/hospitais');
+        final token = await SecureStorage.getToken();
+
+        final response = await http.get(
+            url,
+            headers: {
+                'Content-Type': 'application/json',
+                if (token != null && token.isNotEmpty)
+                    'Authorization': 'Bearer $token',
+            },
+        );
+
+        if (response.statusCode >= 200 && response.statusCode < 300) {
+            final List<dynamic> dados = jsonDecode(utf8.decode(response.bodyBytes));
+
+            return dados
+                .map((json) => HospitalModel.fromJson(json as Map<String, dynamic>))
+                .toList();
+        }
+
+        throw Exception(
+            'Erro ao buscar hospitais (${response.statusCode}): '
+            '${utf8.decode(response.bodyBytes)}',
+        );
     }
 }
