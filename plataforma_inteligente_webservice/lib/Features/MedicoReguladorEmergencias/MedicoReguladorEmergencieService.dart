@@ -190,12 +190,6 @@ class MedicoReguladorEmergencieService {
           'Solicitante foi apenas orientado por baixa gravidade da emergência') {
         return 'MR orientou';
       }
-      if (cancelamentoMotivo == 'Atendido por terceiros') {
-        return 'Atendido por terceiros';
-      }
-      if (cancelamentoMotivo == 'Outro órgão acionado') {
-        return 'Outro órgão acionado';
-      }
       return 'Cancelado';
     }
 
