@@ -151,14 +151,25 @@ class __MedicoReguladorMainContentState
     );
   }
 
-  void _handleAction(BuildContext context, MedicoReguladorEmergenciaModel item) {
+  Future<void> _handleAction(
+    BuildContext context,
+    MedicoReguladorEmergenciaModel item,
+  ) async {
     switch (item.acaoTipo) {
       case TipoAcaoMR.regular:
-        Navigator.pushNamed(
+        final resultado = await Navigator.pushNamed(
           context,
           '/regular_emergencia_mr',
           arguments: item.id,
         );
+
+        if (!context.mounted) return;
+
+        if (resultado == true) {
+          await context
+              .read<MedicoReguladorEmergencieViewModel>()
+              .loadEmergencias();
+        }
         break;
 
       case TipoAcaoMR.riscoRelatado:
