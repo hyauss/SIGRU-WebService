@@ -21,19 +21,20 @@ class DefinirCondutaEmergenciaMrView extends StatefulWidget {
       _DefinirCondutaEmergenciaMrViewState();
 }
 
-class _DefinirCondutaEmergenciaMrViewState
-    extends State<DefinirCondutaEmergenciaMrView> {
+class _DefinirCondutaEmergenciaMrViewState extends State<DefinirCondutaEmergenciaMrView> {
+
   @override
   void initState() {
-    super.initState();
+      super.initState();
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
 
-      context.read<DefinirCondutaMrViewModel>().carregarEmergencia(
-        widget.id,
-      );
-    });
+          final viewModel = context.read<DefinirCondutaMrViewModel>();
+
+          viewModel.carregarEmergencia(widget.id);
+          viewModel.carregarHospitais();
+      });
   }
 
   String formatarData(DateTime? data) {
@@ -66,8 +67,6 @@ class _DefinirCondutaEmergenciaMrViewState
             child:
                 viewModel.isLoading
                     ? const Center(child: CircularProgressIndicator())
-                    : viewModel.error != null
-                    ? Center(child: Text(viewModel.error!))
                     : occurrence == null
                     ? const Center(child: Text('Emergência não encontrada'))
                     : Column(
@@ -173,27 +172,54 @@ class _DefinirCondutaEmergenciaMrViewState
                                 ),
                               ),
 
-                              // Hospital
-                                const SizedBox(width: 24),
-                                Container(
-                                  padding: const EdgeInsets.all(16),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFDFDFDF),
-                                    borderRadius: BorderRadius.circular(8),
+                              // Hospital - exibido somente para transporte imediato
+                              if (viewModel.precisaSelecionarHospital) ...[
+                                  const SizedBox(width: 24),
+
+                                  Container(
+                                      padding: const EdgeInsets.all(16),
+                                      decoration: BoxDecoration(
+                                          color: const Color(0xFFDFDFDF),
+                                          borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: SizedBox(
+                                          width: 200,
+                                          child: Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                  DropDownComponent<String>(
+                                                      label: 'Hospital*',
+                                                      items: viewModel.hospitais
+                                                          .map((hospital) => hospital.id)
+                                                          .toList(),
+                                                      itemLabel: (id) => viewModel.hospitais
+                                                          .firstWhere((hospital) => hospital.id == id)
+                                                          .nome,
+                                                      value: viewModel.hospitalSelecionado,
+                                                      onChanged: viewModel.isLoadingHospitais
+                                                          ? null
+                                                          : viewModel.alterarHospital,
+                                                  ),
+
+                                                  if (viewModel.isLoadingHospitais)
+                                                      const Padding(
+                                                          padding: EdgeInsets.only(top: 8),
+                                                          child: LinearProgressIndicator(),
+                                                      ),
+
+                                                  if (viewModel.erroHospitais != null)
+                                                      Padding(
+                                                          padding: const EdgeInsets.only(top: 8),
+                                                          child: Text(
+                                                              viewModel.erroHospitais!,
+                                                              style: const TextStyle(color: Colors.red),
+                                                          ),
+                                                      ),
+                                              ],
+                                          ),
+                                      ),
                                   ),
-                                  child: SizedBox(
-                                    width: 100,
-                                    child: DropDownComponent<String>(
-                                      label: 'Hospital',
-                                      items: viewModel.hospitais,
-                                      itemLabel: (item) => item,
-                                      value:
-                                          viewModel.hospitalSelecionado,
-                                      onChanged:
-                                          viewModel.alterarHospital,
-                                    ),
-                                  ),
-                                ),
+                              ],
                             ],
                           ),
                         ),
