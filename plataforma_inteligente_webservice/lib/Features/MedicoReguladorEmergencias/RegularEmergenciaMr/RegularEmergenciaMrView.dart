@@ -175,7 +175,7 @@ class _RegularEmergenciaMrViewState extends State<RegularEmergenciaMrView> {
                                                                                                             ),
                                                                                                         );
 
-                                                                                                        Navigator.pop(context);
+                                                                                                        Navigator.pop(context, true);
                                                                                                     } else {
                                                                                                         ScaffoldMessenger.of(context).showSnackBar(
                                                                                                             SnackBar(
@@ -255,7 +255,7 @@ class _RegularEmergenciaMrViewState extends State<RegularEmergenciaMrView> {
                                                                                                     ),
                                                                                                 );
 
-                                                                                                Navigator.pop(context);
+                                                                                                Navigator.pop(context, true);
                                                                                             } else if (viewModel.erroCancelamento != null) {
                                                                                                 ScaffoldMessenger.of(context).showSnackBar(
                                                                                                     SnackBar(
