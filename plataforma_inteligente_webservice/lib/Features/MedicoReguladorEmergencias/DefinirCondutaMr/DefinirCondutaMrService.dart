@@ -7,7 +7,7 @@ import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/Mo
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/SelectedEmergencyService.dart';
 import 'package:plataforma_inteligente_webservice/Features/MedicoReguladorEmergencias/DefinirCondutaMr/Models/HospitalModel.dart';
 
-class DefiniriCondutaMrService {
+class DefinirCondutaMrService {
     final SelectedEmergencyService _selectedEmergencyService =
         SelectedEmergencyService();
 
@@ -16,9 +16,10 @@ class DefiniriCondutaMrService {
     }
 
     Future<void> definirConduta({
-      required String conduta,
-      String? hospital,
-      required String id,
+        required String conduta,
+        String? hospital,
+        required String id,
+        List<String> pacientesParaTransporte = const [],
     }) async {
         final url = Uri.parse('${ApiConfig.baseUrl}/occurrence/conduta/$id');
 
@@ -35,18 +36,20 @@ class DefiniriCondutaMrService {
                 body: jsonEncode({
                     'conclusionType': conduta,
                     if (hospital != null) 'hospital': hospital,
+                    'pacientesParaTransporte': pacientesParaTransporte,
                 }),
             );
 
             if (response.statusCode >= 200 && response.statusCode < 300) {
                 return;
-            } else {
-                throw Exception(
-                    'Erro ao atualizar conduta e hospital: ${response.statusCode} - ${response.body}',
-                );
             }
+
+            throw Exception(
+                'Erro ao definir conduta: ${response.statusCode} - '
+                '${utf8.decode(response.bodyBytes)}',
+            );
         } catch (e) {
-            throw Exception('Erro ao realizar atualização de conduta e hospital: $e');
+            throw Exception('Erro ao realizar definição de conduta: $e');
         }
     }
 
