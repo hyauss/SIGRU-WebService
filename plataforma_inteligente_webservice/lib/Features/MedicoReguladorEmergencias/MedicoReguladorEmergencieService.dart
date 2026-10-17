@@ -36,18 +36,24 @@ class MedicoReguladorEmergencieService {
           final bool hasCobrancaAlerta = item['hasCobranca'] == true;
 
           // Determina a ação correspondente
+          final bool triageCompleted = item['triageCompleted'] == true;
+
+          final conclusionType = item['conclusionType']?.toString();
+
+          final bool condutaDefinida =
+              conclusionType != null && conclusionType.trim().isNotEmpty;
+
           TipoAcaoMR acaoTipo;
-          if (rawStatus == 'AGUARDANDO_DESPACHO') {
-            // acaoTipo = TipoAcaoMR.definirConduta;
+
+          if (rawStatus == 'COM_MR' || rawStatus == 'EM_REGULACAO') {
+            acaoTipo = TipoAcaoMR.regular;
+
+          } else if (rawStatus == 'EM_ATENDIMENTO' && triageCompleted && !condutaDefinida) {
             acaoTipo = TipoAcaoMR.definirConduta;
 
-          } else if (rawStatus == 'EM_ATENDIMENTO') {
-            // final bool risco = (triagem?['etiologiaPotencialmenteGrave'] == true) ||
-            //     (triagem?['semiologiaPotencialmenteGrave'] == true);
-            // acaoTipo = risco ? TipoAcaoMR.riscoRelatado : TipoAcaoMR.finalizar;
-            acaoTipo = TipoAcaoMR.definirConduta;
           } else {
-            acaoTipo = TipoAcaoMR.regular;
+            // TODO: Exibir Finalizar somente após o RO concluir sua etapa.
+            acaoTipo = TipoAcaoMR.nenhuma;
           }
 
           return MedicoReguladorEmergenciaModel(

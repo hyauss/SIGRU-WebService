@@ -21,6 +21,8 @@ import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Sel
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/SelectedEmergencyView.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/SelectedEmergencyViewModel.dart';
 import 'package:provider/provider.dart';
+import 'package:plataforma_inteligente_webservice/Features/MedicoReguladorEmergencias/MedicoReguladorEmergencieService.dart';
+import 'package:plataforma_inteligente_webservice/Features/MedicoReguladorEmergencias/MedicoReguladorEmergencieViewModel.dart';
 
 
 void main() {
@@ -39,7 +41,12 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (_) =>
-              SelectedEmergencyViewModel(SelectedEmergencyService()),
+            SelectedEmergencyViewModel(SelectedEmergencyService()),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => MedicoReguladorEmergencieViewModel(
+            MedicoReguladorEmergencieService(),
+          ),
         ),
       ],
       child: const AppComNotificacoes(),
@@ -110,6 +117,23 @@ class _AppComNotificacoesState extends State<AppComNotificacoes> {
 
           _notificacoesPendentes.add(dados);
           _exibirProximaNotificacao();
+        },
+
+        onTriagemConcluida: (dados) async {
+          if (!mounted || _encerrando) return;
+
+          if (_loginViewModel?.role != UserRoleEnum.medicalRegulator) {
+            return;
+          }
+
+          debugPrint(
+            '[WS CRU] Triagem concluída na ocorrência: '
+            '${dados['ocorrenciaId']}',
+          );
+
+          await context
+              .read<MedicoReguladorEmergencieViewModel>()
+              .loadEmergencias(silencioso: true);
         },
       );
 

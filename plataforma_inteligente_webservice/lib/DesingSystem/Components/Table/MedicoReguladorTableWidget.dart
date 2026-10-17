@@ -156,14 +156,16 @@ class MedicoReguladorTableWidget extends StatelessWidget {
                   // 5. Ação (exibida apenas nas Emergências Ativas)
                   if (showAcaoColumn)
                     DataCell(
-                      MedicoReguladorActionButton(
-                        acaoTipo: e.acaoTipo,
-                        onPressed: () {
-                          if (onActionTap != null) {
-                            onActionTap!(e);
-                          }
-                        },
-                      ),
+                      e.acaoTipo == TipoAcaoMR.nenhuma
+                        ? const SizedBox.shrink()
+                        : MedicoReguladorActionButton(
+                          acaoTipo: e.acaoTipo,
+                          onPressed: () {
+                            if (onActionTap != null) {
+                              onActionTap!(e);
+                            }
+                          },
+                        ),
                     ),
                 ],
               );

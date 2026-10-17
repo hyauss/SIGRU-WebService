@@ -20,12 +20,7 @@ class MedicoReguladorMainView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => MedicoReguladorEmergencieViewModel(
-        MedicoReguladorEmergencieService(),
-      )..loadEmergencias(),
-      child: const _MedicoReguladorMainContent(),
-    );
+    return const _MedicoReguladorMainContent();
   }
 }
 
@@ -37,8 +32,21 @@ class _MedicoReguladorMainContent extends StatefulWidget {
       __MedicoReguladorMainContentState();
 }
 
-class __MedicoReguladorMainContentState
-    extends State<_MedicoReguladorMainContent> {
+class __MedicoReguladorMainContentState extends State<_MedicoReguladorMainContent> {
+
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
+      context
+          .read<MedicoReguladorEmergencieViewModel>()
+          .loadEmergencias();
+    });
+  }
+
   EmergencyTab _activeTab = EmergencyTab.ativas;
 
   @override
@@ -194,7 +202,19 @@ class __MedicoReguladorMainContentState
         break;
 
       case TipoAcaoMR.definirConduta:
-        Navigator.pushNamed(context, '/definir_conduta_mr',arguments: item.id);
+        final resultado = await Navigator.pushNamed(
+          context,
+          '/definir_conduta_mr',
+          arguments: item.id,
+        );
+
+        if (!context.mounted) return;
+
+        if (resultado == true) {
+          await context
+              .read<MedicoReguladorEmergencieViewModel>()
+              .loadEmergencias(silencioso: true);
+        }
         break;
 
       case TipoAcaoMR.finalizar:
@@ -204,6 +224,8 @@ class __MedicoReguladorMainContentState
             backgroundColor: const Color(0xFF16A34A),
           ),
         );
+        break;
+      case TipoAcaoMR.nenhuma:
         break;
     }
   }

@@ -41,25 +41,30 @@ class MedicoReguladorEmergencieViewModel extends ChangeNotifier {
     }).toList();
   }
 
-  Future<void> loadEmergencias() async {
-    _isLoading = true;
-    notifyListeners();
+  Future<void> loadEmergencias({bool silencioso = false}) async {
+    if (!silencioso) {
+      _isLoading = true;
+      notifyListeners();
+    }
 
     try {
       _allEmergencias = await _service.fetchEmergenciasAtivas();
     } catch (e) {
       debugPrint('Erro ao carregar emergências ativas do MR: $e');
-      _allEmergencias = [];
+      if (!silencioso) _allEmergencias = [];
     }
 
     try {
       _allHistorico = await _service.fetchHistorico();
     } catch (e) {
       debugPrint('Erro ao carregar histórico do MR: $e');
-      _allHistorico = [];
+      if (!silencioso) _allHistorico = [];
     }
 
-    _isLoading = false;
+    if (!silencioso) {
+      _isLoading = false;
+    }
+
     notifyListeners();
   }
 
