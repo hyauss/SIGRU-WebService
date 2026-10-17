@@ -13,7 +13,7 @@ import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Com
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/DadosOcorrenciaSection.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/DadosPacienteSection.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/PerguntasEspecificasSection.dart';
-import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/DadosSamuSection.dart';
+import 'package:plataforma_inteligente_webservice/Features/MedicoReguladorEmergencias/DefinirCondutaMr/Components/DadosSamuSection.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/DadosHospitalSection.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/ObservacoesSection.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/DadosCancelamentoSection.dart';
@@ -231,7 +231,7 @@ class _SelectedEmergencyViewState extends State<SelectedEmergencyView> {
                                                                     ),
 
                                                                     DadosSamuSection(
-                                                                        occurrence: occurrence,
+                                                                        victims: occurrence.victims!,
                                                                     ),
 
                                                                     DadosHospitalSection(
