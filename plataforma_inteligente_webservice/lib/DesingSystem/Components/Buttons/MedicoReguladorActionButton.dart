@@ -39,6 +39,8 @@ class MedicoReguladorActionButton extends StatelessWidget {
         backgroundColor = const Color(0xFF235C53);
         iconData = Icons.check;
         break;
+      case TipoAcaoMR.nenhuma:
+        return const SizedBox.shrink();
     }
 
     return SizedBox(

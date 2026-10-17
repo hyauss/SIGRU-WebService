@@ -12,6 +12,7 @@ class CruWebSocketService {
 
   Future<void> conectar({
     required void Function(Map<String, dynamic>) onDesistencia,
+    void Function(Map<String, dynamic>)? onTriagemConcluida,
   }) async {
     final token = await SecureStorage.getToken();
 
@@ -40,18 +41,25 @@ class CruWebSocketService {
       (mensagem) {
         final dados = jsonDecode(mensagem as String);
 
-        if (dados is Map<String, dynamic> &&
-            dados['tipo'] == 'DESISTENCIA') {
-          onDesistencia(dados);
+        if (dados is! Map<String, dynamic>) return;
+
+        switch (dados['tipo']) {
+          case 'DESISTENCIA':
+              onDesistencia(dados);
+              break;
+
+          case 'TRIAGEM_CONCLUIDA':
+              onTriagemConcluida?.call(dados);
+              break;
         }
       },
       onError: (erro) {
-        print('[WS CRU] Erro: $erro');
+        debugPrint('[WS CRU] Erro: $erro');
       },
       onDone: () {
-        print('[WS CRU] Conexão encerrada');
+        debugPrint('[WS CRU] Conexão encerrada');
       },
-    );
+  );
   }
 
   Future<void> desconectar() async {

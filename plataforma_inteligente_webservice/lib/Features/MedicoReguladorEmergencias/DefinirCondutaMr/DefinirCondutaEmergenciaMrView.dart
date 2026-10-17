@@ -12,6 +12,7 @@ import 'package:plataforma_inteligente_webservice/Features/MedicoReguladorEmerge
 import 'package:plataforma_inteligente_webservice/Features/MedicoReguladorEmergencias/RegularEmergenciaMr/Components/PerguntasEspecificasMrSection.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/BackgroundPillComponent.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/TitleAndSubComponent.dart';
+import 'package:plataforma_inteligente_webservice/Features/MedicoReguladorEmergencias/DefinirCondutaMr/Components/DadosSamuSection.dart';
 
 class DefinirCondutaEmergenciaMrView extends StatefulWidget {
     final String id;
@@ -318,6 +319,14 @@ class _DefinirCondutaEmergenciaMrViewState
                                                                 PerguntasEspecificasMrSection(
                                                                     occurrence: occurrence,
                                                                 ),
+
+                                                                if (occurrence.temDadosSamu) ...[
+                                                                    const SizedBox(height: 40),
+
+                                                                    DadosSamuSection(
+                                                                        victims: occurrence.victims!,
+                                                                    ),
+                                                                ],
                                                             ],
                                                         ),
                                             ),

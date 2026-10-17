@@ -4,6 +4,7 @@ enum TipoAcaoMR {
   riscoRelatado,  // Botão Vermelho: Risco relatado >
   definirConduta, // Botão Azul: Definir conduta >
   finalizar,      // Botão Verde: Finalizar ✓
+  nenhuma,
 }
 
 class MedicoReguladorEmergenciaModel {
