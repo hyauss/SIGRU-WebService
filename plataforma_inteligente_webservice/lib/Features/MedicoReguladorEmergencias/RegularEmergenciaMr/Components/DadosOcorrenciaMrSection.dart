@@ -98,6 +98,12 @@ class DadosOcorrenciaMrSection extends StatelessWidget {
                     label: '3S detectado?',
                     valor: tresS,
                 ),
+            
+            if (occurrence.quantidadeVitimas != null)
+                CampoLeituraMr(
+                    label: 'Quantidade de vítimas',
+                    valor: occurrence.quantidadeVitimas.toString(),
+                ),
         ];
 
         if (campos.isEmpty) {

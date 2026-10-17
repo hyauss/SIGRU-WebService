@@ -13,6 +13,7 @@ import 'package:plataforma_inteligente_webservice/Features/MedicoReguladorEmerge
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/BackgroundPillComponent.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/TitleAndSubComponent.dart';
 import 'package:plataforma_inteligente_webservice/Features/MedicoReguladorEmergencias/DefinirCondutaMr/Components/DadosSamuSection.dart';
+import 'package:plataforma_inteligente_webservice/Features/MedicoReguladorEmergencias/DefinirCondutaMr/Components/SelecionarPacientesTransporteMr.dart';
 
 class DefinirCondutaEmergenciaMrView extends StatefulWidget {
     final String id;
@@ -195,36 +196,12 @@ class _DefinirCondutaEmergenciaMrViewState
 
                                                                 const SizedBox(height: 32),
 
-                                                                // Informações e seleção da conduta
+                                                                // Controles de conduta, hospital e pacientes
                                                                 SingleChildScrollView(
                                                                     scrollDirection: Axis.horizontal,
                                                                     child: Row(
                                                                         crossAxisAlignment: CrossAxisAlignment.start,
                                                                         children: [
-                                                                            TitleAndSubComponent(
-                                                                                title: 'Apelido',
-                                                                                value: occurrence.apelido?.label ?? '-',
-                                                                            ),
-
-                                                                            const SizedBox(width: 40),
-
-                                                                            TitleAndSubComponent(
-                                                                                title: 'Tipo da ligação',
-                                                                                value: occurrence.tipoLigacao.label,
-                                                                            ),
-
-                                                                            const SizedBox(width: 40),
-
-                                                                            TitleAndSubComponent(
-                                                                                title: 'Registrada em',
-                                                                                value: formatarData(
-                                                                                    occurrence.registradaEm,
-                                                                                ),
-                                                                            ),
-
-                                                                            const SizedBox(width: 40),
-
-                                                                            // Seleção da conduta
                                                                             Container(
                                                                                 padding: const EdgeInsets.all(16),
                                                                                 decoration: BoxDecoration(
@@ -243,10 +220,8 @@ class _DefinirCondutaEmergenciaMrViewState
                                                                                 ),
                                                                             ),
 
-                                                                            // Hospital - somente para transporte imediato
                                                                             if (viewModel.precisaSelecionarHospital) ...[
                                                                                 const SizedBox(width: 24),
-
                                                                                 Container(
                                                                                     padding: const EdgeInsets.all(16),
                                                                                     decoration: BoxDecoration(
@@ -254,7 +229,7 @@ class _DefinirCondutaEmergenciaMrViewState
                                                                                         borderRadius: BorderRadius.circular(8),
                                                                                     ),
                                                                                     child: SizedBox(
-                                                                                        width: 200,
+                                                                                        width: 260,
                                                                                         child: Column(
                                                                                             crossAxisAlignment: CrossAxisAlignment.start,
                                                                                             children: [
@@ -264,30 +239,24 @@ class _DefinirCondutaEmergenciaMrViewState
                                                                                                         .map((hospital) => hospital.id)
                                                                                                         .toList(),
                                                                                                     itemLabel: (id) => viewModel.hospitais
-                                                                                                        .firstWhere(
-                                                                                                            (hospital) => hospital.id == id,
-                                                                                                        )
+                                                                                                        .firstWhere((hospital) => hospital.id == id)
                                                                                                         .nome,
                                                                                                     value: viewModel.hospitalSelecionado,
                                                                                                     onChanged: viewModel.isLoadingHospitais
                                                                                                         ? null
                                                                                                         : viewModel.alterarHospital,
                                                                                                 ),
-
                                                                                                 if (viewModel.isLoadingHospitais)
                                                                                                     const Padding(
                                                                                                         padding: EdgeInsets.only(top: 8),
                                                                                                         child: LinearProgressIndicator(),
                                                                                                     ),
-
                                                                                                 if (viewModel.erroHospitais != null)
                                                                                                     Padding(
                                                                                                         padding: const EdgeInsets.only(top: 8),
                                                                                                         child: Text(
                                                                                                             viewModel.erroHospitais!,
-                                                                                                            style: const TextStyle(
-                                                                                                                color: Colors.red,
-                                                                                                            ),
+                                                                                                            style: const TextStyle(color: Colors.red),
                                                                                                         ),
                                                                                                     ),
                                                                                             ],
@@ -295,6 +264,47 @@ class _DefinirCondutaEmergenciaMrViewState
                                                                                     ),
                                                                                 ),
                                                                             ],
+
+                                                                            if (viewModel.precisaSelecionarPacientes) ...[
+                                                                                const SizedBox(width: 24),
+                                                                                Container(
+                                                                                    width: 340,
+                                                                                    padding: const EdgeInsets.all(16),
+                                                                                    decoration: BoxDecoration(
+                                                                                        color: const Color(0xFFDFDFDF),
+                                                                                        borderRadius: BorderRadius.circular(8),
+                                                                                    ),
+                                                                                    child: SelecionarPacientesTransporteMr(
+                                                                                        viewModel: viewModel,
+                                                                                    ),
+                                                                                ),
+                                                                            ],
+                                                                        ],
+                                                                    ),
+                                                                ),
+
+                                                                const SizedBox(height: 32),
+
+                                                                // Informações da emergência, abaixo dos controles
+                                                                SingleChildScrollView(
+                                                                    scrollDirection: Axis.horizontal,
+                                                                    child: Row(
+                                                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                                                        children: [
+                                                                            TitleAndSubComponent(
+                                                                                title: 'Apelido',
+                                                                                value: occurrence.apelido?.label ?? '-',
+                                                                            ),
+                                                                            const SizedBox(width: 40),
+                                                                            TitleAndSubComponent(
+                                                                                title: 'Tipo da ligação',
+                                                                                value: occurrence.tipoLigacao.label,
+                                                                            ),
+                                                                            const SizedBox(width: 40),
+                                                                            TitleAndSubComponent(
+                                                                                title: 'Registrada em',
+                                                                                value: formatarData(occurrence.registradaEm),
+                                                                            ),
                                                                         ],
                                                                     ),
                                                                 ),

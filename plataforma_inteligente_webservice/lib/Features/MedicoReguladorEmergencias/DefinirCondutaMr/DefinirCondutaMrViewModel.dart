@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:plataforma_inteligente_webservice/Features/MedicoReguladorEmergencias/DefinirCondutaMr/DefiniriCondutaMrService.dart';
+import 'package:plataforma_inteligente_webservice/Features/MedicoReguladorEmergencias/DefinirCondutaMr/DefinirCondutaMrService.dart';
 import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/Models/NovaEmergenciaModel.dart';
 import 'package:plataforma_inteligente_webservice/Features/MedicoReguladorEmergencias/DefinirCondutaMr/Models/HospitalModel.dart';
 
 
 class DefinirCondutaMrViewModel extends ChangeNotifier {
-    final DefiniriCondutaMrService _service = DefiniriCondutaMrService();
+    final DefinirCondutaMrService _service = DefinirCondutaMrService();
 
     NovaEmergenciaModel? occurrence;
     bool isLoading = false;
@@ -14,6 +14,23 @@ class DefinirCondutaMrViewModel extends ChangeNotifier {
 
     String? condutaSelecionada;
     String? hospitalSelecionado;
+
+    final Set<String> pacientesSelecionados = {};
+
+    bool get precisaSelecionarPacientes {
+        return precisaSelecionarHospital &&
+            (occurrence?.victims?.length ?? 0) > 1;
+    }
+
+    void alternarPaciente(String pacienteId, bool selecionado) {
+        if (selecionado) {
+            pacientesSelecionados.add(pacienteId);
+        } else {
+            pacientesSelecionados.remove(pacienteId);
+        }
+
+        notifyListeners();
+    }
 
     Future<void> carregarEmergencia(String id) async {
         isLoading = true;
@@ -25,6 +42,7 @@ class DefinirCondutaMrViewModel extends ChangeNotifier {
 
             condutaSelecionada = null;
             hospitalSelecionado = null;
+            pacientesSelecionados.clear();
         } catch (e) {
             error = e.toString();
         } finally {
@@ -64,15 +82,44 @@ class DefinirCondutaMrViewModel extends ChangeNotifier {
             }
         }
 
+        if (precisaSelecionarPacientes) {
+            if (pacientesSelecionados.isEmpty) {
+                error = 'Selecione pelo menos um paciente para transporte.';
+                notifyListeners();
+                return false;
+            }
+
+            final idsValidos = occurrence!.victims!
+                .map((paciente) => paciente.id)
+                .toSet();
+
+            if (!idsValidos.containsAll(pacientesSelecionados)) {
+                error = 'Há pacientes selecionados que não pertencem à ocorrência.';
+                notifyListeners();
+                return false;
+            }
+        }
+
         isDefinindo = true;
         error = null;
         notifyListeners();
 
         try {
+            final pacientesParaTransporte = <String>[];
+
+            if (precisaSelecionarHospital) {
+                if (precisaSelecionarPacientes) {
+                    pacientesParaTransporte.addAll(pacientesSelecionados);
+                } else if (occurrence?.victims?.length == 1) {
+                    pacientesParaTransporte.add(occurrence!.victims!.first.id);
+                }
+            }
+
             await _service.definirConduta(
                 id: id,
                 conduta: condutaSelecionada!,
                 hospital: precisaSelecionarHospital ? hospitalSelecionado : null,
+                pacientesParaTransporte: pacientesParaTransporte,
             );
 
             return true;
@@ -104,6 +151,7 @@ class DefinirCondutaMrViewModel extends ChangeNotifier {
     void alterarConduta(String? valor) {
         condutaSelecionada = valor;
         hospitalSelecionado = null;
+        pacientesSelecionados.clear();
         notifyListeners();
     }
 
