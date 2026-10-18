@@ -27,6 +27,9 @@ class StatusBadge extends StatelessWidget {
       case 'Em atendimento':
         bgColor = AppColors.statusGreen;
         break;
+      case 'Risco relatado':
+        bgColor = AppColors.statusRed;
+        break;
       default:
         bgColor = AppColors.backgroundWhenPill;
     }
