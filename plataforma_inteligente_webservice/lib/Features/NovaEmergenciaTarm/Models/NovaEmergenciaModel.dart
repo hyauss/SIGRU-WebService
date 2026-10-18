@@ -287,9 +287,9 @@ class NovaEmergenciaModel {
               : null),
       finalizadaEm: json['dataHoraFechamento'] != null ? DateTime.tryParse(json['dataHoraFechamento'].toString()) : null,
       atualizacoes: atualizacoes,
-      horarioPassagemCaso: DateTime.tryParse(
-        json['atendimentoMovel']?['horarioPassagemCaso']?.toString() ?? '',
-      ),
+      horarioPassagemCaso: json['horarioPassagemCaso'] != null
+        ? DateTime.parse(json['horarioPassagemCaso'])
+        : null,
       motivoCancelamento: cancelamento?['motivo']?.toString(),
       motivoDesistencia: json['motivoDesistencia']?.toString(),
       descricaoCancelamento: cancelamento?['descricao']?.toString(),
