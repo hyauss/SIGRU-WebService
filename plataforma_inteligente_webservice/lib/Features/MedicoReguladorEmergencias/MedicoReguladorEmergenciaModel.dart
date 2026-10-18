@@ -1,9 +1,8 @@
-
 enum TipoAcaoMR {
-  regular,        // Botão Preto: Regular >
-  riscoRelatado,  // Botão Vermelho: Risco relatado >
-  definirConduta, // Botão Azul: Definir conduta >
-  finalizar,      // Botão Verde: Finalizar ✓
+  regular,
+  riscoRelatado,
+  definirConduta,
+  finalizar,
   nenhuma,
 }
 
@@ -15,6 +14,7 @@ class MedicoReguladorEmergenciaModel {
   final String status;
   final bool hasCobrancaAlerta;
   final TipoAcaoMR acaoTipo;
+  final String? relatoRisco;
 
   MedicoReguladorEmergenciaModel({
     this.id,
@@ -24,5 +24,6 @@ class MedicoReguladorEmergenciaModel {
     required this.status,
     this.hasCobrancaAlerta = false,
     required this.acaoTipo,
+    this.relatoRisco,
   });
 }

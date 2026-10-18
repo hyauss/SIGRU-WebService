@@ -45,7 +45,9 @@ class MedicoReguladorEmergencieService {
 
           TipoAcaoMR acaoTipo;
 
-          if (rawStatus == 'COM_MR' || rawStatus == 'EM_REGULACAO') {
+          if (rawStatus == 'RISCO_RELATADO') {
+            acaoTipo = TipoAcaoMR.riscoRelatado;
+          } else if (rawStatus == 'COM_MR' || rawStatus == 'EM_REGULACAO') {
             acaoTipo = TipoAcaoMR.regular;
 
           } else if (rawStatus == 'EM_ATENDIMENTO' && triageCompleted && !condutaDefinida) {
@@ -64,6 +66,7 @@ class MedicoReguladorEmergencieService {
             status: status,
             hasCobrancaAlerta: hasCobrancaAlerta,
             acaoTipo: acaoTipo,
+            relatoRisco: item['reportInability']?.toString(),
           );
         }).toList();
       } else {
@@ -171,6 +174,38 @@ class MedicoReguladorEmergencieService {
     }
   }
 
+  /// Registra o acionamento de outro órgão e encerra a ocorrência.
+  Future<void> finalizarRiscoRelatado({
+    required String occurrenceId,
+    required String orgaoAcionado,
+    required String retornoOrgao,
+  }) async {
+    final token = await SecureStorage.getToken();
+
+    final url = Uri.parse(
+      '${ApiConfig.baseUrl}/occurrence/${Uri.encodeComponent(occurrenceId)}/risco-relatado/finalizar',
+    );
+
+    final response = await http.patch(
+      url,
+      headers: {
+        'Content-Type': 'application/json',
+        if (token != null && token.isNotEmpty)
+          'Authorization': 'Bearer $token',
+      },
+      body: jsonEncode({
+        'orgaoAcionado': orgaoAcionado,
+        'retornoOrgao': retornoOrgao,
+      }),
+    );
+
+    if (response.statusCode != 200 && response.statusCode != 204) {
+      throw Exception(
+        'Erro ao finalizar risco relatado: ${response.statusCode} - ${response.body}',
+      );
+    }
+  }
+
   String _determinarMotivo(
     dynamic item,
     Map? regulacao,
@@ -212,6 +247,10 @@ class MedicoReguladorEmergencieService {
     }
     if (rawStatus == 'CANCELADA') {
       return 'Cancelado';
+    }
+
+    if (rawStatus == 'ATENDIDO_POR_OUTRO_ORGAO') {
+      return 'Atendido por outro órgão';
     }
 
     return 'Finalizado';

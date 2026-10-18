@@ -181,24 +181,45 @@ class __MedicoReguladorMainContentState extends State<_MedicoReguladorMainConten
         break;
 
       case TipoAcaoMR.riscoRelatado:
-        showDialog(
+        if (item.id == null || item.id!.isEmpty) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Ocorrência sem identificador válido.'),
+              backgroundColor: Colors.red,
+            ),
+          );
+          break;
+        }
+
+        final viewModel = context.read<MedicoReguladorEmergencieViewModel>();
+
+        final resultado = await showDialog<bool>(
           context: context,
-          builder: (context) => RiscoRelatadoModal(
+          builder: (dialogContext) => RiscoRelatadoModal(
             numeroChamado: item.numero,
-            relatoEquipe:
-                'Equipe no local relata vias de acesso bloqueadas e solicitação de apoio.',
-            onConfirmar: (orgao, retorno) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    'Acionamento do $orgao registrado com sucesso para o chamado ${item.numero}!',
-                  ),
-                  backgroundColor: const Color(0xFF16A34A),
-                ),
+            relatoEquipe: item.relatoRisco ?? '',
+            onConfirmar: (orgao, retorno) async {
+              await viewModel.finalizarRiscoRelatado(
+                occurrenceId: item.id!,
+                orgaoAcionado: orgao,
+                retornoOrgao: retorno,
               );
             },
           ),
         );
+
+        if (!context.mounted) return;
+
+        if (resultado == true) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'Ocorrência ${item.numero} encerrada como Atendido por outro órgão.',
+              ),
+              backgroundColor: const Color(0xFF16A34A),
+            ),
+          );
+        }
         break;
 
       case TipoAcaoMR.definirConduta:
