@@ -109,6 +109,8 @@ enum StatusEmergencia {
   comMr('Com o MR'),
   aguardandoEmpenho('Aguardando empenho'),
   emAtendimento('Em atendimento'),
+  aguardandoFinalizacao('Aguardando finalização'),
+  atendimentoRealizado('Atendimento realizado'),
   finalizado('Finalizado'),
   cancelado('Cancelado'),
   mrOrientou('MR orientou'),
@@ -155,6 +157,11 @@ enum StatusEmergencia {
         return StatusEmergencia.riscoRelatado;
       case 'ATENDIDO_POR_OUTRO_ORGAO':
         return StatusEmergencia.atendidoPorOutroOrgao;
+      case 'AGUARDANDO_FINALIZACAO':
+        return StatusEmergencia.aguardandoFinalizacao;
+
+      case 'ATENDIMENTO_REALIZADO':
+        return StatusEmergencia.atendimentoRealizado;
       default:
         return StatusEmergencia.comTarm;
     }

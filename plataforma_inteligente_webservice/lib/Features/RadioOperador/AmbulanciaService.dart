@@ -55,6 +55,7 @@ class AmbulanciaService {
           'inhospitalroute' => 'A caminho do hospital',
           'awaitinhospitalbed' => 'Aguardando vaga',
           'casehandover' => 'Passagem de caso',
+          'awaitingradiooperator' => 'Aguardando liberação do RO',
           'replenishingmaterials' => 'Reabastecendo',
           _ => rawStatus.isNotEmpty ? rawStatus : 'Empenhado',
         };

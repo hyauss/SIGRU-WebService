@@ -9,6 +9,7 @@ import '../Empenhar/EmpenharView.dart';
 import '../Empenhar/EmergenciaEmpenhadaView.dart';
 import 'PainelPrincipalService.dart';
 import 'PainelPrincipalViewModel.dart';
+import 'package:provider/provider.dart';
 
 class PainelPrincipalView extends StatefulWidget {
   const PainelPrincipalView({super.key});
@@ -19,11 +20,12 @@ class PainelPrincipalView extends StatefulWidget {
 
 class _PainelPrincipalViewState extends State<PainelPrincipalView> {
   late final PainelPrincipalViewModel _viewModel;
+  final Set<String> _releasingEmergencies = {};
 
   @override
   void initState() {
     super.initState();
-    _viewModel = PainelPrincipalViewModel(PainelPrincipalService());
+    _viewModel = context.read<PainelPrincipalViewModel>();
     _viewModel.addListener(_onViewModelChanged);
     _viewModel.loadPanel();
   }
@@ -32,10 +34,35 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
     if (mounted) setState(() {});
   }
 
+  PainelResourceModel? _resourceForEmergency(
+    PainelEmergencyModel emergency,
+  ) {
+    String normalize(String value) {
+      return value
+          .trim()
+          .toUpperCase()
+          .replaceFirst(RegExp(r'^AMB-'), '');
+    }
+
+    for (final resource in _viewModel.resources) {
+      if (normalize(resource.placa) == normalize(emergency.recurso) ||
+          normalize(resource.nome) == normalize(emergency.recurso)) {
+        return resource;
+      }
+    }
+
+    return null;
+  }
+
+  bool _canReleaseAmbulance(PainelEmergencyModel emergency) {
+    final resource = _resourceForEmergency(emergency);
+
+    return resource?.status == 'Aguardando liberação do RO';
+  }
+
   @override
   void dispose() {
     _viewModel.removeListener(_onViewModelChanged);
-    _viewModel.dispose();
     super.dispose();
   }
 
@@ -117,6 +144,38 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
             child: _AmbulanceDetailsDialog(resource: resource),
           ),
     );
+  }
+
+  Future<void> _releaseAmbulance(PainelEmergencyModel emergency) async {
+    final id = emergency.idParaDetalhes;
+
+    if (_releasingEmergencies.contains(id)) return;
+
+    setState(() {
+      _releasingEmergencies.add(id);
+    });
+
+    try {
+      final success = await _viewModel.releaseAmbulance(emergency);
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            success
+                ? 'Ambulância ${emergency.recurso} liberada com sucesso.'
+                : (_viewModel.error ?? 'Não foi possível liberar a ambulância.'),
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _releasingEmergencies.remove(id);
+        });
+      }
+    }
   }
 
   @override
@@ -308,17 +367,54 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
                         ),
                       )
                     else ...[
-                      DataCell(StatusBadge(status: emergency.status)),
                       DataCell(
-                        Icon(
-                          Icons.chevron_right,
-                          size: 18,
-                          color: Colors.black87,
+                        StatusBadge(
+                          status: _resourceForEmergency(emergency)?.status ?? 'Status indisponível',
                         ),
-                        onTap:
-                            onOpenAssigned == null
-                                ? null
-                                : () => onOpenAssigned(emergency),
+                      ),
+                      DataCell(
+                        onOpenAssigned != null && _canReleaseAmbulance(emergency)
+                            ? IconButton(
+                                tooltip: 'Liberar ambulância',
+                                onPressed: _releasingEmergencies.contains(
+                                  emergency.idParaDetalhes,
+                                )
+                                    ? null
+                                    : () => _releaseAmbulance(emergency),
+                                icon: _releasingEmergencies.contains(
+                                  emergency.idParaDetalhes,
+                                )
+                                    ? const SizedBox(
+                                        width: 16,
+                                        height: 16,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    : const Icon(
+                                        Icons.check,
+                                        color: Colors.white,
+                                        size: 18,
+                                      ),
+                                style: IconButton.styleFrom(
+                                  backgroundColor: const Color(0xFF255F58),
+                                  disabledBackgroundColor: const Color(0xFF255F58),
+                                  minimumSize: const Size(30, 30),
+                                  padding: const EdgeInsets.all(4),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                ),
+                              )
+                            : const Icon(
+                                Icons.chevron_right,
+                                size: 18,
+                                color: Colors.black87,
+                              ),
+                        onTap: onOpenAssigned == null ||
+                                _canReleaseAmbulance(emergency)
+                            ? null
+                            : () => onOpenAssigned(emergency),
                       ),
                     ],
                   ],

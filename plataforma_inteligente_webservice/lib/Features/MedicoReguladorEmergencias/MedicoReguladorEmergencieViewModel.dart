@@ -83,6 +83,13 @@ class MedicoReguladorEmergencieViewModel extends ChangeNotifier {
     await loadEmergencias(silencioso: true);
   }
 
+  /// Finaliza o atendimento da ocorrência pelo Médico Regulador.
+  Future<void> finalizarAtendimento(String occurrenceId) async {
+    await _service.finalizarAtendimento(occurrenceId);
+
+    await loadEmergencias(silencioso: true);
+  }
+
   // Atualiza o termo de busca e notifica a View para reconstruir a tabela
   void filterSearch(String query) {
     _searchQuery = query.trim();

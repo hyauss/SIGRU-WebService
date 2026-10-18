@@ -14,6 +14,7 @@ class CruWebSocketService {
     required void Function(Map<String, dynamic>) onDesistencia,
     void Function(Map<String, dynamic>)? onTriagemConcluida,
     void Function(Map<String, dynamic>)? onRiscoRelatado,
+    void Function(Map<String, dynamic>)? onAguardandoLiberacaoRo,
   }) async {
     final token = await SecureStorage.getToken();
 
@@ -55,6 +56,9 @@ class CruWebSocketService {
               
           case 'RISCO_RELATADO':
               onRiscoRelatado?.call(dados);
+              break;
+          case 'AGUARDANDO_LIBERACAO_RO':
+              onAguardandoLiberacaoRo?.call(dados);
               break;
         }
       },
