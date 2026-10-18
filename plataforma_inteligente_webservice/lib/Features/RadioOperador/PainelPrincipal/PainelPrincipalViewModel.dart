@@ -80,4 +80,17 @@ class PainelPrincipalViewModel extends ChangeNotifier {
       return null;
     }
   }
+
+  Future<bool> releaseAmbulance(PainelEmergencyModel emergency) async {
+    try {
+      await _service.releaseAmbulance(emergency.idParaDetalhes);
+    } catch (e) {
+      _error = 'Não foi possível liberar a ambulância: $e';
+      notifyListeners();
+      return false;
+    }
+
+    await loadPanel();
+    return true;
+  }
 }

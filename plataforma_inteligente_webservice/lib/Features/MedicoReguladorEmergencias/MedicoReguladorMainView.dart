@@ -239,12 +239,42 @@ class __MedicoReguladorMainContentState extends State<_MedicoReguladorMainConten
         break;
 
       case TipoAcaoMR.finalizar:
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Emergência ${item.numero} finalizada com sucesso.'),
-            backgroundColor: const Color(0xFF16A34A),
-          ),
-        );
+        if (item.id == null || item.id!.isEmpty) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Ocorrência sem identificador válido.'),
+              backgroundColor: Colors.red,
+            ),
+          );
+          break;
+        }
+
+        final viewModel = context.read<MedicoReguladorEmergencieViewModel>();
+        final messenger = ScaffoldMessenger.of(context);
+
+        try {
+          await viewModel.finalizarAtendimento(item.id!);
+
+          if (!context.mounted) break;
+
+          messenger.showSnackBar(
+            SnackBar(
+              content: Text(
+                'Emergência ${item.numero} finalizada com sucesso.',
+              ),
+              backgroundColor: const Color(0xFF16A34A),
+            ),
+          );
+        } catch (e) {
+          if (!context.mounted) break;
+
+          messenger.showSnackBar(
+            SnackBar(
+              content: Text('Erro ao finalizar atendimento: $e'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
         break;
       case TipoAcaoMR.nenhuma:
         break;

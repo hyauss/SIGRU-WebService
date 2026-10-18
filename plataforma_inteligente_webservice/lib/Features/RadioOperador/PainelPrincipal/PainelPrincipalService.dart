@@ -57,6 +57,15 @@ class PainelPrincipalService {
             .map((item) => Map<String, dynamic>.from(item))
             .where((item) {
               final rawStatus = (item['status'] ?? '').toString().toUpperCase();
+              if ({
+                'FINALIZADA',
+                'ATENDIMENTO_REALIZADO',
+                'CANCELADA',
+                'DESISTENCIA',
+                'ATENDIDO_POR_OUTRO_ORGAO',
+              }.contains(rawStatus)) {
+                return false;
+              }
               final despacho = item['despacho'];
               final ambulanceId = (item['ambulanceID'] ?? '').toString();
               return rawStatus == 'EM_ATENDIMENTO' ||
@@ -81,6 +90,29 @@ class PainelPrincipalService {
 
   Future<List<PainelResourceModel>> fetchResources() async {
     return _ambulanciaService.buscarAmbulancias();
+  }
+
+  Future<void> releaseAmbulance(String occurrenceId) async {
+    final url = Uri.parse(
+      '${ApiConfig.baseUrl}/occurrence/$occurrenceId/liberar-ambulancia',
+    );
+
+    final token = await SecureStorage.getToken();
+
+    final response = await http.patch(
+      url,
+      headers: {
+        'Content-Type': 'application/json',
+        if (token != null && token.isNotEmpty)
+          'Authorization': 'Bearer $token',
+      },
+    );
+
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw Exception(
+        'Erro ao liberar ambulância: ${response.statusCode} - ${response.body}',
+      );
+    }
   }
 
   Future<PainelEmergencyModel> assignEmergency(

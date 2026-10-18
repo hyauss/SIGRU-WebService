@@ -47,6 +47,10 @@ class MedicoReguladorEmergencieService {
 
           if (rawStatus == 'RISCO_RELATADO') {
             acaoTipo = TipoAcaoMR.riscoRelatado;
+
+          } else if (rawStatus == 'AGUARDANDO_FINALIZACAO') {
+            acaoTipo = TipoAcaoMR.finalizar;
+
           } else if (rawStatus == 'COM_MR' || rawStatus == 'EM_REGULACAO') {
             acaoTipo = TipoAcaoMR.regular;
 
@@ -54,7 +58,6 @@ class MedicoReguladorEmergencieService {
             acaoTipo = TipoAcaoMR.definirConduta;
 
           } else {
-            // TODO: Exibir Finalizar somente após o RO concluir sua etapa.
             acaoTipo = TipoAcaoMR.nenhuma;
           }
 
@@ -202,6 +205,30 @@ class MedicoReguladorEmergencieService {
     if (response.statusCode != 200 && response.statusCode != 204) {
       throw Exception(
         'Erro ao finalizar risco relatado: ${response.statusCode} - ${response.body}',
+      );
+    }
+  }
+
+  /// Finaliza uma ocorrência após a liberação da ambulância pelo RO.
+  Future<void> finalizarAtendimento(String occurrenceId) async {
+    final token = await SecureStorage.getToken();
+
+    final url = Uri.parse(
+      '${ApiConfig.baseUrl}/occurrence/${Uri.encodeComponent(occurrenceId)}/finalizar-atendimento',
+    );
+
+    final response = await http.patch(
+      url,
+      headers: {
+        'Content-Type': 'application/json',
+        if (token != null && token.isNotEmpty)
+          'Authorization': 'Bearer $token',
+      },
+    );
+
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw Exception(
+        'Erro ao finalizar atendimento: ${response.statusCode} - ${response.body}',
       );
     }
   }
