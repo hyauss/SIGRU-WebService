@@ -135,6 +135,23 @@ class _AppComNotificacoesState extends State<AppComNotificacoes> {
               .read<MedicoReguladorEmergencieViewModel>()
               .loadEmergencias(silencioso: true);
         },
+
+        onRiscoRelatado: (dados) async {
+          if (!mounted || _encerrando) return;
+
+          if (_loginViewModel?.role != UserRoleEnum.medicalRegulator) {
+            return;
+          }
+
+          debugPrint(
+            '[WS CRU] Risco relatado na ocorrência: '
+            '${dados['ocorrenciaId']}',
+          );
+
+          await context
+              .read<MedicoReguladorEmergencieViewModel>()
+              .loadEmergencias(silencioso: true);
+        },
       );
 
       if (!mounted) {

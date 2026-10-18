@@ -68,6 +68,21 @@ class MedicoReguladorEmergencieViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Finaliza uma ocorrência cujo atendimento foi direcionado a outro órgão.
+  Future<void> finalizarRiscoRelatado({
+    required String occurrenceId,
+    required String orgaoAcionado,
+    required String retornoOrgao,
+  }) async {
+    await _service.finalizarRiscoRelatado(
+      occurrenceId: occurrenceId,
+      orgaoAcionado: orgaoAcionado,
+      retornoOrgao: retornoOrgao,
+    );
+
+    await loadEmergencias(silencioso: true);
+  }
+
   // Atualiza o termo de busca e notifica a View para reconstruir a tabela
   void filterSearch(String query) {
     _searchQuery = query.trim();

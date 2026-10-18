@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 class RiscoRelatadoModal extends StatefulWidget {
   final String numeroChamado;
   final String relatoEquipe;
-  final Function(String orgao, String retorno) onConfirmar;
+  final Future<void> Function(String orgao, String retorno) onConfirmar;
 
   const RiscoRelatadoModal({
     Key? key,
@@ -19,6 +19,8 @@ class RiscoRelatadoModal extends StatefulWidget {
 class _RiscoRelatadoModalState extends State<RiscoRelatadoModal> {
   final TextEditingController _orgaoController = TextEditingController();
   final TextEditingController _retornoController = TextEditingController();
+
+  bool _isSaving = false;
 
   bool get _isFormValid =>
       _orgaoController.text.trim().isNotEmpty &&
@@ -92,9 +94,9 @@ class _RiscoRelatadoModalState extends State<RiscoRelatadoModal> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    widget.relatoEquipe.isEmpty
-                        ? 'Exemplo exemplo exemplo exemplo exemplo exemplo exemplo exemplo exemplo exemplo exemplo exemplo exemplo exemplo exemplo exemplo exemplo exemplo exemplo exemplo.'
-                        : widget.relatoEquipe,
+                    widget.relatoEquipe.trim().isEmpty
+                      ? 'Relato da equipe não informado.'
+                      : widget.relatoEquipe,
                     style: const TextStyle(
                       fontSize: 13,
                       color: Color(0xFF374151),
@@ -184,7 +186,9 @@ class _RiscoRelatadoModalState extends State<RiscoRelatadoModal> {
                   SizedBox(
                     height: 42,
                     child: ElevatedButton(
-                      onPressed: () => Navigator.of(context).pop(),
+                      onPressed: _isSaving
+                        ? null
+                        : () => Navigator.of(context).pop(),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.white,
                         foregroundColor: const Color(0xFFB82225),
@@ -213,15 +217,35 @@ class _RiscoRelatadoModalState extends State<RiscoRelatadoModal> {
                   SizedBox(
                     height: 42,
                     child: ElevatedButton(
-                      onPressed: _isFormValid
-                          ? () {
-                              widget.onConfirmar(
-                                _orgaoController.text,
-                                _retornoController.text,
+                      onPressed: !_isFormValid || _isSaving
+                        ? null
+                        : () async {
+                            setState(() => _isSaving = true);
+
+                            try {
+                              await widget.onConfirmar(
+                                _orgaoController.text.trim(),
+                                _retornoController.text.trim(),
                               );
-                              Navigator.of(context).pop();
+
+                              if (!mounted) return;
+
+                              Navigator.of(context).pop(true);
+                            } catch (e) {
+                              if (!mounted) return;
+
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text('Erro ao registrar acionamento: $e'),
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
+                            } finally {
+                              if (mounted) {
+                                setState(() => _isSaving = false);
+                              }
                             }
-                          : null,
+                          },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: _isFormValid
                             ? const Color(0xFFB82225)

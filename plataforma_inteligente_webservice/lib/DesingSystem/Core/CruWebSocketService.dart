@@ -13,6 +13,7 @@ class CruWebSocketService {
   Future<void> conectar({
     required void Function(Map<String, dynamic>) onDesistencia,
     void Function(Map<String, dynamic>)? onTriagemConcluida,
+    void Function(Map<String, dynamic>)? onRiscoRelatado,
   }) async {
     final token = await SecureStorage.getToken();
 
@@ -50,6 +51,10 @@ class CruWebSocketService {
 
           case 'TRIAGEM_CONCLUIDA':
               onTriagemConcluida?.call(dados);
+              break;
+              
+          case 'RISCO_RELATADO':
+              onRiscoRelatado?.call(dados);
               break;
         }
       },
