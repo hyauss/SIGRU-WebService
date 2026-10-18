@@ -11,6 +11,7 @@ class AppColors {
   static const Color statusBlue = Color(0xFFD0E8FF);   // "Com o TARM" / "Com o MR"
   static const Color statusYellow = Color(0xFFFFF3C4); // "Aguardando empenho"
   static const Color statusGreen = Color(0xFFD2F8D2);  // "Em atendimento"
+  static const Color statusRed = Color(0xFFFDE8E8);  // "Em atendimento"
 
   // Cores Primárias e Textos
   static const Color primaryBlack = Colors.black;

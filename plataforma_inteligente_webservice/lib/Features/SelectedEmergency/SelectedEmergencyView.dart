@@ -19,6 +19,7 @@ import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Com
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/DadosCancelamentoSection.dart';
 import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/DadosDesistenciaSection.dart';
 import 'package:plataforma_inteligente_webservice/Features/NovaEmergenciaTarm/Models/DadosOcorrenciaModel.dart';
+import 'package:plataforma_inteligente_webservice/Features/SelectedEmergency/Components/DadosAtendimentoSection.dart';
 
 class SelectedEmergencyView extends StatefulWidget {
     final String id;
@@ -57,6 +58,8 @@ class _SelectedEmergencyViewState extends State<SelectedEmergencyView> {
         final occurrence = selectedEmergencyViewModel.occurrence;
 
         final tipo = occurrence?.tipoLigacao.label.toLowerCase() ?? '';
+
+        final atendidoPorOutroOrgao = occurrence?.status == StatusEmergencia.atendidoPorOutroOrgao;
 
         final possuiEmergenciaAssociada =
             tipo.contains('cobrança') ||
@@ -232,9 +235,17 @@ class _SelectedEmergencyViewState extends State<SelectedEmergencyView> {
 
                                                                     const SizedBox(height: 40),
 
-                                                                    DadosSamuSection(
-                                                                        victims: occurrence.victims!,
-                                                                    ),
+                                                                    if (atendidoPorOutroOrgao)
+                                                                        DadosAtendimentoSection(
+                                                                            occurrence: occurrence,
+                                                                        ),
+
+                                                                    const SizedBox(height: 40),
+
+                                                                    if (occurrence.victims != null)
+                                                                        DadosSamuSection(
+                                                                            victims: occurrence.victims!,
+                                                                        ),
 
                                                                     DadosHospitalSection(
                                                                         occurrence: occurrence,
