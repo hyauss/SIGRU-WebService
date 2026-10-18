@@ -84,6 +84,10 @@ class NovaEmergenciaModel {
   String? motivoIncapacidade;
   DateTime? horarioPassagemCaso;
 
+  // Dados do atendimento por outro órgão
+  String? orgaoAcionado;
+  String? retornoOrgao;
+
   String? get tipoConclusaoFormatado {
     if (tipoConclusao == null || tipoConclusao!.trim().isEmpty) return null;
     final str = tipoConclusao!.trim();
@@ -156,6 +160,8 @@ class NovaEmergenciaModel {
     this.horarioPassagemCaso,
     this.atualizacoes = const [],
     this.quantidadeVitimas,
+    this.orgaoAcionado,
+    this.retornoOrgao,
   });
 
   factory NovaEmergenciaModel.fromJson(Map<String, dynamic> json) {
@@ -164,6 +170,7 @@ class NovaEmergenciaModel {
     final triagem = json['triagemTarm'] is Map ? json['triagemTarm'] as Map : null;
     final regulacao = json['regulacaoMedica'] is Map ? json['regulacaoMedica'] as Map : null;
     final despacho = json['despacho'] is Map ? json['despacho'] as Map : null;
+    final riscoRelatado = json['riscoRelatado'] is Map ? json['riscoRelatado'] as Map : null;
 
     final cancelamento = json['cancelamento'] is Map ? json['cancelamento'] as Map : null;
 
@@ -280,6 +287,8 @@ class NovaEmergenciaModel {
       tipoConclusao: tipoConclusao,
       observacoesSamu: observacoesSamu,
       motivoIncapacidade: motivoIncapacidade,
+      orgaoAcionado: riscoRelatado?['orgaoAcionado']?.toString(),
+      retornoOrgao: riscoRelatado?['retornoOrgao']?.toString(),
       registradaEm: json['dataHoraAbertura'] != null
           ? DateTime.tryParse(json['dataHoraAbertura'].toString())
           : (json['timeOfOccurrence'] != null
