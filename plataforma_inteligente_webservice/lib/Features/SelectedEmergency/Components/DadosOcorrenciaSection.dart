@@ -15,6 +15,23 @@ class DadosOcorrenciaSection extends StatelessWidget {
 
     @override
     Widget build(BuildContext context) {
+        final transporteImediato = [
+            'Hospital (Vaga Normal)',
+            'Hospital (Vaga Zero)',
+        ].contains(occurrence.tipoConclusaoFormatado);
+
+        final pacientesDeslocados = (occurrence.victims ?? [])
+            .asMap()
+            .entries
+            .where((entry) => entry.value.needsHospital)
+            .map((entry) {
+                final nome = entry.value.name?.trim();
+
+                return nome != null && nome.isNotEmpty
+                    ? nome
+                    : 'Paciente ${entry.key + 1}';
+            })
+            .toList();
         return EmergencySection(
             title: "Dados da ocorrência",
             columns: 4,
@@ -164,6 +181,11 @@ class DadosOcorrenciaSection extends StatelessWidget {
                             value: value,
                         ),
                 ),
+                if (transporteImediato && pacientesDeslocados.isNotEmpty)
+                    Title2AndSub2Component(
+                        title: 'Pacientes deslocados',
+                        value: pacientesDeslocados.join('\n'),
+                    ),
             ].whereType<Widget>().toList(),
         );
     }

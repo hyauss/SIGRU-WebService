@@ -230,6 +230,8 @@ class _SelectedEmergencyViewState extends State<SelectedEmergencyView> {
                                                                         occurrence: occurrence,
                                                                     ),
 
+                                                                    const SizedBox(height: 40),
+
                                                                     DadosSamuSection(
                                                                         victims: occurrence.victims!,
                                                                     ),
