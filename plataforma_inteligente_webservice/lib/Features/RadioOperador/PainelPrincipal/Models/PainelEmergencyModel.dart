@@ -15,10 +15,12 @@ class PainelEmergencyModel {
   final String status;
   final String hospitalUpa;
   final bool hasCobrancaAlerta;
-  String get nivelGravidade => switch (gravidade) {
-    'R02' || 'R07' => 'Vermelho',
-    'R73' || 'R20' => 'Amarelo',
-    _ => 'Verde',
+  String get nivelGravidade => switch (gravidade.trim().toUpperCase()) {
+    'VERMELHO' => 'Vermelho',
+    'AMARELO' => 'Amarelo',
+    'VERDE' => 'Verde',
+    'AZUL' => 'Azul',
+    _ => 'Não informado',
   };
 
   String get idParaDetalhes {

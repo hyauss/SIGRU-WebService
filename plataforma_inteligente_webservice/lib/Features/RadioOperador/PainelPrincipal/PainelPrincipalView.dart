@@ -1052,9 +1052,11 @@ class _TableArrowPainter extends CustomPainter {
 }
 
 extension on PainelEmergencyModel {
-  Color get corGravidade => switch (gravidade) {
-    'R02' || 'R07' => const Color(0xFFE65B52),
-    'R73' || 'R20' => const Color(0xFFF0BE37),
-    _ => const Color(0xFF4D9E61),
+  Color get corGravidade => switch (gravidade.trim().toUpperCase()) {
+    'VERMELHO' => const Color(0xFFE65B52),
+    'AMARELO' => const Color(0xFFF0BE37),
+    'VERDE' => const Color(0xFF4D9E61),
+    'AZUL' => const Color(0xFF354A9F),
+    _ => Colors.grey,
   };
 }
