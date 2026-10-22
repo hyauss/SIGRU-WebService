@@ -180,7 +180,16 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return Theme(
+    data: Theme.of(context).copyWith(
+      textTheme: Theme.of(context).textTheme.apply(
+        fontFamily: 'Inter',
+      ),
+      primaryTextTheme: Theme.of(context).primaryTextTheme.apply(
+        fontFamily: 'Inter',
+      ),
+    ),
+    child: Scaffold(
       backgroundColor: AppColors.pageBackground,
       body: Column(
         children: [
@@ -252,8 +261,9 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
                         );
                       },
                     ),
-          ),
-        ],
+            ),
+          ],
+        )
       ),
     );
   }
@@ -308,169 +318,271 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
       const DataColumn(label: _TableHeading('Bairro')),
       const DataColumn(label: _TableHeading('Recurso')),
       if (hasAssignmentAction)
-        const DataColumn(label: SizedBox.shrink())
+        const DataColumn(
+          label: SizedBox(width: 110),
+          numeric: true,
+        )
       else ...[
         const DataColumn(label: _TableHeading('Status')),
-        const DataColumn(label: SizedBox.shrink()),
+        const DataColumn(
+          label: SizedBox(width: 110),
+          numeric: true,
+        ),
       ],
     ];
 
     return _Panel(
       title: title,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: DataTable(
-          headingRowHeight: 32,
-          dataRowMinHeight: 32,
-          dataRowMaxHeight: 38,
-          horizontalMargin: 8,
-          columnSpacing: 16,
-          columns: columns,
-          rows:
-              emergencies.map((emergency) {
-                return DataRow(
-                  cells: [
-                    DataCell(
-                      _SmallText(emergency.numero),
-                      onTap: onTap == null ? null : () => onTap(emergency),
-                    ),
-                    if (showSeverity)
-                      DataCell(_SeverityDot(color: emergency.corGravidade)),
-                    DataCell(
-                      _EmergencyNickname(
-                        apelido: emergency.apelido,
-                        hasCobrancaAlerta:
-                            emergency.hasCobrancaAlerta,
-                      ),
-                    ),
-                    DataCell(_SmallText(emergency.municipio)),
-                    DataCell(_SmallText(emergency.bairro)),
-                    DataCell(_SmallText(emergency.recurso, maxWidth: 170)),
-                    if (hasAssignmentAction)
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          return SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minWidth: constraints.maxWidth,
+              ),
+              child: DataTable(
+                border: const TableBorder(
+                  horizontalInside: BorderSide(
+                    color: Color(0xFFE0E0E0),
+                    width: 1,
+                  ),
+                ),
+                dividerThickness: 0,
+                headingRowHeight: 32,
+                dataRowMinHeight: 40,
+                dataRowMaxHeight: 48,
+                horizontalMargin: 8,
+                columnSpacing: 16,
+                columns: columns,
+                rows: emergencies.map((emergency) {
+                  return DataRow(
+                    cells: [
                       DataCell(
-                        TextButton(
-                          onPressed: () => onAssign(emergency),
-                          style: TextButton.styleFrom(
-                            backgroundColor: Colors.black,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
+                        _SmallText(
+                          emergency.numero,
+                          color: const Color(0xFF828282),
+                        ),
+                        onTap: onTap == null
+                            ? null
+                            : () => onTap(emergency),
+                      ),
+                      if (showSeverity)
+                        DataCell(
+                          _SeverityDot(
+                            color: emergency.corGravidade,
+                          ),
+                        ),
+                      DataCell(
+                        _EmergencyNickname(
+                          apelido: emergency.apelido,
+                          hasCobrancaAlerta:
+                              emergency.hasCobrancaAlerta,
+                        ),
+                      ),
+                      DataCell(
+                        _SmallText(emergency.municipio),
+                      ),
+                      DataCell(
+                        _SmallText(emergency.bairro),
+                      ),
+                      DataCell(
+                        _SmallText(
+                          emergency.recurso,
+                          maxWidth: 170,
+                        ),
+                      ),
+                      if (hasAssignmentAction)
+                        DataCell(
+                          TextButton(
+                            onPressed: () => onAssign(emergency),
+                            style: TextButton.styleFrom(
+                              backgroundColor: Colors.black,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 6,
+                              ),
+                              minimumSize: const Size(0, 30),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
                             ),
-                            minimumSize: const Size(0, 26),
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          ),
-                          child: const Text(
-                            'Empenhar',
-                            style: TextStyle(fontSize: 10),
-                          ),
-                        ),
-                      )
-                    else ...[
-                      DataCell(
-                        StatusBadge(
-                          status: _resourceForEmergency(emergency)?.status ?? 'Status indisponível',
-                        ),
-                      ),
-                      DataCell(
-                        onOpenAssigned != null && _canReleaseAmbulance(emergency)
-                            ? IconButton(
-                                tooltip: 'Liberar ambulância',
-                                onPressed: _releasingEmergencies.contains(
-                                  emergency.idParaDetalhes,
-                                )
-                                    ? null
-                                    : () => _releaseAmbulance(emergency),
-                                icon: _releasingEmergencies.contains(
-                                  emergency.idParaDetalhes,
-                                )
-                                    ? const SizedBox(
-                                        width: 16,
-                                        height: 16,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                        ),
-                                      )
-                                    : const Icon(
-                                        Icons.check,
-                                        color: Colors.white,
-                                        size: 18,
-                                      ),
-                                style: IconButton.styleFrom(
-                                  backgroundColor: const Color(0xFF255F58),
-                                  disabledBackgroundColor: const Color(0xFF255F58),
-                                  minimumSize: const Size(30, 30),
-                                  padding: const EdgeInsets.all(4),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(6),
+                            child: const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  'Empenhar',
+                                  style: TextStyle(
+                                    fontFamily: 'Inter',
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w400,
                                   ),
                                 ),
-                              )
-                            : const Icon(
-                                Icons.chevron_right,
-                                size: 18,
-                                color: Colors.black87,
-                              ),
-                        onTap: onOpenAssigned == null ||
-                                _canReleaseAmbulance(emergency)
-                            ? null
-                            : () => onOpenAssigned(emergency),
-                      ),
+                                SizedBox(width: 8),
+                                Icon(
+                                  Icons.chevron_right,
+                                  size: 18,
+                                  color: Colors.white,
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                      else ...[
+                        DataCell(
+                          StatusBadge(
+                            status:
+                                _resourceForEmergency(emergency)
+                                    ?.status ??
+                                'Status indisponível',
+                          ),
+                        ),
+                        DataCell(
+                          onOpenAssigned != null &&
+                                  _canReleaseAmbulance(emergency)
+                              ? IconButton(
+                                  tooltip: 'Liberar ambulância',
+                                  onPressed:
+                                      _releasingEmergencies.contains(
+                                        emergency.idParaDetalhes,
+                                      )
+                                      ? null
+                                      : () => _releaseAmbulance(
+                                          emergency,
+                                        ),
+                                  icon:
+                                      _releasingEmergencies.contains(
+                                        emergency.idParaDetalhes,
+                                      )
+                                      ? const SizedBox(
+                                          width: 16,
+                                          height: 16,
+                                          child:
+                                              CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                          ),
+                                        )
+                                      : const Icon(
+                                          Icons.check,
+                                          color: Colors.white,
+                                          size: 18,
+                                        ),
+                                  style: IconButton.styleFrom(
+                                    backgroundColor:
+                                        const Color(0xFF255F58),
+                                    disabledBackgroundColor:
+                                        const Color(0xFF255F58),
+                                    minimumSize:
+                                        const Size(30, 30),
+                                    padding:
+                                        const EdgeInsets.all(4),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius:
+                                          BorderRadius.circular(6),
+                                    ),
+                                  ),
+                                )
+                              : const SizedBox(
+                                  width: 110,
+                                  child: Align(
+                                    alignment: Alignment.centerRight,
+                                    child: _TableArrow(),
+                                  ),
+                                ),
+                          onTap: onOpenAssigned == null ||
+                                  _canReleaseAmbulance(emergency)
+                              ? null
+                              : () => onOpenAssigned(emergency),
+                        ),
+                      ],
                     ],
-                  ],
-                );
-              }).toList(),
-        ),
+                  );
+                }).toList(),
+              ),
+            ),
+          );
+        },
       ),
     );
   }
 
-  Widget _buildResourcesPanel(List<PainelResourceModel> resources) {
+  
+  Widget _buildResourcesPanel(
+    List<PainelResourceModel> resources,
+  ) {
     return _Panel(
       title: 'Recursos',
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: DataTable(
-          headingRowHeight: 32,
-          dataRowMinHeight: 32,
-          dataRowMaxHeight: 38,
-          horizontalMargin: 8,
-          columnSpacing: 16,
-          columns: const [
-            DataColumn(label: _TableHeading('Recurso')),
-            DataColumn(label: _TableHeading('Status')),
-            DataColumn(label: SizedBox.shrink()),
-            DataColumn(label: SizedBox.shrink()),
-          ],
-          rows:
-              resources.map((resource) {
-                return DataRow(
-                  cells: [
-                    DataCell(
-                      _SmallText(resource.nome),
-                      onTap: () => _openResourceDetails(resource),
-                    ),
-                    DataCell(
-                      _ResourceBadge(resource.status),
-                      onTap: () => _openResourceDetails(resource),
-                    ),
-                    DataCell(
-                      _LocateOnMapButton(
-                        onPressed: () => _openResourceDetails(resource),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          return SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minWidth: constraints.maxWidth,
+              ),
+              child: DataTable(
+                border: const TableBorder(
+                  horizontalInside: BorderSide(
+                    color: Color(0xFFE0E0E0),
+                    width: 1,
+                  ),
+                ),
+                dividerThickness: 0,
+                headingRowHeight: 32,
+                dataRowMinHeight: 40,
+                dataRowMaxHeight: 48,
+                horizontalMargin: 8,
+                columnSpacing: 16,
+                columns: const [
+                  DataColumn(
+                    label: _TableHeading('Recurso'),
+                  ),
+                  DataColumn(
+                    label: _TableHeading('Status'),
+                  ),
+                  DataColumn(
+                    label: SizedBox.shrink(),
+                  ),
+                  DataColumn(
+                    label: SizedBox(width: 13),
+                    numeric: true,
+                  ),
+                ],
+                rows: resources.map((resource) {
+                  return DataRow(
+                    cells: [
+                      DataCell(
+                        _SmallText(resource.nome),
+                        onTap: () =>
+                            _openResourceDetails(resource),
                       ),
-                    ),
-                    DataCell(
-                      Icon(
-                        Icons.chevron_right,
-                        size: 18,
-                        color: Colors.black87,
+                      DataCell(
+                        StatusBadge(status: resource.status),
+                        onTap: () =>
+                            _openResourceDetails(resource),
                       ),
-                      onTap: () => _openResourceDetails(resource),
-                    ),
-                  ],
-                );
-              }).toList(),
-        ),
+                      DataCell(
+                        _LocateOnMapButton(
+                          onPressed: () =>
+                              _openResourceDetails(resource),
+                        ),
+                      ),
+                      DataCell(
+                        const Align(
+                          alignment: Alignment.centerRight,
+                          child: _TableArrow(),
+                        ),
+                        onTap: () => _openResourceDetails(resource),
+                      ),
+                    ],
+                  );
+                }).toList(),
+              ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -491,10 +603,10 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
         return Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(flex: 3, child: _buildResourcesPanel(resources)),
+            Expanded(flex: 1, child: _buildResourcesPanel(resources)),
             const SizedBox(width: 16),
             const Expanded(
-              flex: 2,
+              flex: 1,
               child: _Panel(title: 'Mapa', child: MapPlaceholder(height: 240)),
             ),
           ],
@@ -524,12 +636,18 @@ class _Panel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(4, 0, 4, 2),
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 0),
             child: Text(
               title,
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+              style: const TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: Colors.black,
+              ),
             ),
           ),
+          const SizedBox(height: 16),
           child,
         ],
       ),
@@ -539,15 +657,17 @@ class _Panel extends StatelessWidget {
 
 class _TableHeading extends StatelessWidget {
   final String text;
+
   const _TableHeading(this.text);
 
   @override
   Widget build(BuildContext context) => Text(
     text,
     style: const TextStyle(
-      fontSize: 10,
+      fontFamily: 'Inter',
+      fontSize: 13,
       fontWeight: FontWeight.w600,
-      color: AppColors.textSecondary,
+      color: Color(0xFF828282),
     ),
   );
 }
@@ -555,7 +675,13 @@ class _TableHeading extends StatelessWidget {
 class _SmallText extends StatelessWidget {
   final String text;
   final double? maxWidth;
-  const _SmallText(this.text, {this.maxWidth});
+  final Color color;
+
+  const _SmallText(
+    this.text, {
+    this.maxWidth,
+    this.color = Colors.black,
+  });
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
@@ -564,7 +690,12 @@ class _SmallText extends StatelessWidget {
       text,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: const TextStyle(fontSize: 10),
+      style: TextStyle(
+        fontFamily: 'Inter',
+        fontSize: 13,
+        fontWeight: FontWeight.w400,
+        color: color,
+      ),
     ),
   );
 }
@@ -575,8 +706,8 @@ class _SeverityDot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    width: 9,
-    height: 9,
+    width: 16,
+    height: 16,
     decoration: BoxDecoration(color: color, shape: BoxShape.circle),
   );
 }
@@ -632,33 +763,6 @@ class _EmergencyNickname extends StatelessWidget {
           ),
         ],
       ],
-    );
-  }
-}
-
-class _ResourceBadge extends StatelessWidget {
-  final String status;
-  const _ResourceBadge(this.status);
-
-  @override
-  Widget build(BuildContext context) {
-    final color = switch (status) {
-      'Disponível' => const Color(0xFFD2F8D2),
-      'Em atendimento' => const Color(0xFFD0E8FF),
-      _ => const Color(0xFFFFE1E1),
-    };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(3),
-      ),
-      child: Text(
-        status,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontSize: 9),
-      ),
     );
   }
 }
@@ -869,23 +973,82 @@ class _LocateOnMapButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TextButton.icon(
+    return TextButton(
       onPressed: onPressed,
-      icon: const Icon(Icons.location_on_outlined, size: 11),
-      label: const Text('Localizar no mapa'),
       style: TextButton.styleFrom(
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
-        disabledBackgroundColor: Colors.black,
-        disabledForegroundColor: Colors.white,
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        minimumSize: const Size(0, 22),
+        padding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 6,
+        ),
+        minimumSize: const Size(0, 30),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-        textStyle: const TextStyle(fontSize: 9, fontWeight: FontWeight.w400),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+        ),
+      ),
+      child: const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.location_on_outlined,
+            size: 18,
+            color: Colors.white,
+          ),
+          SizedBox(width: 8),
+          Text(
+            'Localizar no mapa',
+            style: TextStyle(
+              fontFamily: 'Inter',
+              fontSize: 13,
+              fontWeight: FontWeight.w400,
+              color: Colors.white,
+            ),
+          ),
+        ],
       ),
     );
   }
+}
+
+class _TableArrow extends StatelessWidget {
+  const _TableArrow();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox(
+      width: 13,
+      height: 17,
+      child: CustomPaint(
+        painter: _TableArrowPainter(),
+      ),
+    );
+  }
+}
+
+class _TableArrowPainter extends CustomPainter {
+  const _TableArrowPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.black87
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final path = Path()
+      ..moveTo(2, 1)
+      ..lineTo(11, 8.5)
+      ..lineTo(2, 16);
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 extension on PainelEmergencyModel {
