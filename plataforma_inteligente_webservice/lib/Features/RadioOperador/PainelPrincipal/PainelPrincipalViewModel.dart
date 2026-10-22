@@ -8,6 +8,8 @@ class PainelPrincipalViewModel extends ChangeNotifier {
 
   PainelPrincipalViewModel(this._service);
 
+  static const String statusAguardandoConfirmacao = 'Aguardando confirmação da ambulância';
+
   List<PainelEmergencyModel> _unassignedEmergencies = [];
   List<PainelEmergencyModel> _assignedEmergencies = [];
   List<PainelResourceModel> _resources = [];
@@ -70,7 +72,9 @@ class PainelPrincipalViewModel extends ChangeNotifier {
               .toList();
       _assignedEmergencies = [assignedEmergency, ..._assignedEmergencies];
       _resources = List.from(_resources)
-        ..[resourceIndex] = resource.copyWith(status: 'Empenhado');
+        ..[resourceIndex] = resource.copyWith(
+          status: statusAguardandoConfirmacao,
+        );
       _error = null;
       notifyListeners();
       return resource.nome;

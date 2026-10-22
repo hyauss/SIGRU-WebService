@@ -42,26 +42,24 @@ class AmbulanciaService {
     final rawStatus = (item['status'] ?? 'Available').toString();
 
     final String status;
-    if (hasOccurrence || rawStatus.toLowerCase() != 'available') {
-      if (rawStatus.toLowerCase() == 'available') {
-        status = 'Empenhado';
-      } else {
-        status = switch (rawStatus.toLowerCase()) {
-          'notavailable' => 'Indisponível',
-          'inroute' => 'Em deslocamento',
-          'triage' => 'Em triagem',
-          'awaitingmedicalreguladtor' => 'Aguardando regulação',
-          'localtreatment' => 'Em atendimento',
-          'inhospitalroute' => 'A caminho do hospital',
-          'awaitinhospitalbed' => 'Aguardando vaga',
-          'casehandover' => 'Passagem de caso',
-          'awaitingradiooperator' => 'Aguardando liberação do RO',
-          'replenishingmaterials' => 'Reabastecendo',
-          _ => rawStatus.isNotEmpty ? rawStatus : 'Empenhado',
-        };
-      }
+
+    if (hasOccurrence && rawStatus.toLowerCase() == 'available') {
+      status = 'Aguardando confirmação da ambulância';
     } else {
-      status = 'Disponível';
+      status = switch (rawStatus.toLowerCase()) {
+        'available' => 'Disponível',
+        'notavailable' => 'Indisponível',
+        'inroute' => 'Em deslocamento até emergência',
+        'triage' => 'Realizando triagem',
+        'awaitingmedicalreguladtor' => 'Aguardando instruções do MR',
+        'localtreatment' => 'Realizando tratamento no local',
+        'inhospitalroute' => 'Em deslocamento até o hospital',
+        'awaitinhospitalbed' => 'Aguardando vaga no hospital',
+        'casehandover' => 'Realizando passagem do caso',
+        'awaitingradiooperator' => 'Aguardando liberação do RO',
+        'replenishingmaterials' => 'Reabastecendo materiais',
+        _ => rawStatus.isNotEmpty ? rawStatus : 'Indisponível',
+      };
     }
 
     final rawTipo = (item['tipo'] ?? 'USA').toString();
