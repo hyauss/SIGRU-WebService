@@ -182,9 +182,9 @@ class PainelPrincipalService {
 
     final recurso = (despacho?['ambulanciaId'] ?? item['ambulanceID'] ?? '—').toString();
     final recursoSolicitado = (regulacao?['tipoAmbulancia'] ??
-            item['recursoSolicitado'] ??
-            'Unidade de Suporte Básico')
-        .toString();
+          item['recursoSolicitado'] ??
+          'Não informado')
+      .toString();
 
     final logradouro = (localizacao?['logradouro'] ??
             localizacao?['endereco'] ??

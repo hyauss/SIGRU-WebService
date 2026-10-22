@@ -312,14 +312,22 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
     final hasAssignmentAction = onAssign != null;
     final columns = <DataColumn>[
       const DataColumn(label: _TableHeading('Número')),
-      if (showSeverity) const DataColumn(label: _TableHeading('Grav.')),
+      if (showSeverity)
+        const DataColumn(
+          label: SizedBox(
+            width: 32,
+            child: Center(
+              child: _TableHeading('Grav.'),
+            ),
+          ),
+        ),
       const DataColumn(label: _TableHeading('Apelido')),
       const DataColumn(label: _TableHeading('Município')),
       const DataColumn(label: _TableHeading('Bairro')),
-      const DataColumn(label: _TableHeading('Recurso')),
+      const DataColumn(label: _TableHeading('Recurso solicitado')),
       if (hasAssignmentAction)
         const DataColumn(
-          label: SizedBox(width: 110),
+          label: SizedBox(width: 85),
           numeric: true,
         )
       else ...[
@@ -353,7 +361,7 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
                 dataRowMinHeight: 40,
                 dataRowMaxHeight: 48,
                 horizontalMargin: 8,
-                columnSpacing: 16,
+                columnSpacing: 8,
                 columns: columns,
                 rows: emergencies.map((emergency) {
                   return DataRow(
@@ -369,8 +377,13 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
                       ),
                       if (showSeverity)
                         DataCell(
-                          _SeverityDot(
-                            color: emergency.corGravidade,
+                          SizedBox(
+                            width: 32,
+                            child: Center(
+                              child: _SeverityDot(
+                                color: emergency.corGravidade,
+                              ),
+                            ),
                           ),
                         ),
                       DataCell(
@@ -387,9 +400,14 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
                         _SmallText(emergency.bairro),
                       ),
                       DataCell(
-                        _SmallText(
-                          emergency.recurso,
-                          maxWidth: 170,
+                        SizedBox(
+                          width: hasAssignmentAction ? 260 : 170,
+                          child: _SmallText(
+                            hasAssignmentAction
+                                ? emergency.recursoSolicitado
+                                : emergency.recurso,
+                            maxWidth: hasAssignmentAction ? 260 : 170,
+                          ),
                         ),
                       ),
                       if (hasAssignmentAction)
@@ -400,7 +418,7 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
                               backgroundColor: Colors.black,
                               foregroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
+                                horizontal: 8,
                                 vertical: 6,
                               ),
                               minimumSize: const Size(0, 30),
@@ -420,15 +438,15 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
                                     fontWeight: FontWeight.w400,
                                   ),
                                 ),
-                                SizedBox(width: 8),
+                                SizedBox(width: 4),
                                 Icon(
                                   Icons.chevron_right,
-                                  size: 18,
+                                  size: 16,
                                   color: Colors.white,
                                 ),
                               ],
                             ),
-                          ),
+                          )
                         )
                       else ...[
                         DataCell(
@@ -534,7 +552,7 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
                 dataRowMinHeight: 40,
                 dataRowMaxHeight: 48,
                 horizontalMargin: 8,
-                columnSpacing: 16,
+                columnSpacing: 8,
                 columns: const [
                   DataColumn(
                     label: _TableHeading('Recurso'),
@@ -728,7 +746,7 @@ class _EmergencyNickname extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _SmallText(apelido, maxWidth: 230),
+        _SmallText(apelido, maxWidth: 350),
 
         if (hasCobrancaAlerta) ...[
           const SizedBox(width: 10),
