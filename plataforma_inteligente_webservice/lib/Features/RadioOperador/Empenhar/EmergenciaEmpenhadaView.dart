@@ -45,78 +45,125 @@ class _EmergenciaEmpenhadaViewState extends State<EmergenciaEmpenhadaView> {
                   ),
                   child: Center(
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 1200),
-                      child: Container(
-                        padding: EdgeInsets.all(
-                          constraints.maxWidth < 700 ? 14 : 24,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                    constraints: const BoxConstraints(maxWidth: 1200),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // BOTÃO VOLTAR E NÚMERO DA EMERGÊNCIA
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            Row(
-                              children: [
-                                IconButton(
-                                  tooltip: 'Voltar ao painel',
-                                  onPressed: () => Navigator.pop(context),
-                                  icon: const Icon(Icons.arrow_back),
+                            TextButton.icon(
+                              onPressed: () => Navigator.of(context).maybePop(),
+                              icon: const Icon(
+                                Icons.arrow_back,
+                                size: 24,
+                              ),
+                              label: const Text(
+                                'Voltar',
+                                style: TextStyle(
+                                  fontFamily: 'Inter',
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w600,
+                                  decoration: TextDecoration.underline,
+                                  decorationColor: Color(0xFF2D418C),
                                 ),
-                                const SizedBox(width: 4),
-                                const Expanded(
-                                  child: Text(
-                                    'Emergência empenhada',
-                                    style: TextStyle(
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
+                              ),
+                              style: TextButton.styleFrom(
+                                foregroundColor: const Color(0xFF2D418C),
+                                padding: EdgeInsets.zero,
+                              ),
+                            ),
+                            Flexible(
+                              child: Text(
+                                'Número da emergência: ${emergency.numero}',
+                                textAlign: TextAlign.end,
+                                style: const TextStyle(
+                                  fontFamily: 'Inter',
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                  height: 1.2,
+                                  color: Colors.black,
                                 ),
-                              ],
+                              ),
                             ),
-                            const SizedBox(height: 16),
-                            LayoutBuilder(
-                              builder: (context, panelConstraints) {
-                                if (panelConstraints.maxWidth < 760) {
-                                  return Column(
-                                    children: [
-                                      _buildMapCard(),
-                                      const SizedBox(height: 16),
-                                      _buildAssignmentCard(emergency, resource),
-                                    ],
-                                  );
-                                }
-                                return Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Expanded(
-                                      flex: 3,
-                                      child: _buildMapCard(),
-                                    ),
-                                    const SizedBox(width: 20),
-                                    Expanded(
-                                      flex: 2,
-                                      child: _buildAssignmentCard(
-                                        emergency,
-                                        resource,
-                                      ),
-                                    ),
-                                  ],
-                                );
-                              },
-                            ),
-                            const SizedBox(height: 16),
-                            EmergencyDetailsTile(
-                              emergency: emergency,
-                            ),
-                            const SizedBox(height: 12),
-                            _buildResourceDetailsTile(resource),
                           ],
                         ),
-                      ),
+
+                        const SizedBox(height: 20),
+
+                        // CARD PRINCIPAL
+                        Container(
+                          padding: EdgeInsets.all(
+                            constraints.maxWidth < 700 ? 14 : 24,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              const Text(
+                                'Emergência empenhada',
+                                style: TextStyle(
+                                  fontFamily: 'Inter',
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.black,
+                                ),
+                              ),
+
+                              const SizedBox(height: 20),
+
+                              LayoutBuilder(
+                                builder: (context, panelConstraints) {
+                                  if (panelConstraints.maxWidth < 760) {
+                                    return Column(
+                                      children: [
+                                        _buildMapCard(),
+                                        const SizedBox(height: 16),
+                                        _buildAssignmentCard(emergency, resource),
+                                      ],
+                                    );
+                                  }
+
+                                  return Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(
+                                        flex: 3,
+                                        child: _buildMapCard(),
+                                      ),
+                                      const SizedBox(width: 20),
+                                      Expanded(
+                                        flex: 2,
+                                        child: _buildAssignmentCard(
+                                          emergency,
+                                          resource,
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                                },
+                              ),
+
+                              const SizedBox(height: 16),
+
+                              EmergencyDetailsTile(
+                                emergency: emergency,
+                              ),
+
+                              const SizedBox(height: 12),
+
+                              _buildResourceDetailsTile(resource),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
+                  ),
                   ),
                 );
               },
