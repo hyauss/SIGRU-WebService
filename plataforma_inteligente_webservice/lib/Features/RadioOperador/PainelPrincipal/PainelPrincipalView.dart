@@ -813,6 +813,37 @@ class _EmergencyNickname extends StatelessWidget {
   }
 }
 
+Future<void> abrirDetalhesAmbulancia(
+  BuildContext context,
+  PainelResourceModel resource,
+) {
+  return showGeneralDialog<void>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: 'Fechar detalhes do recurso',
+    barrierColor: Colors.black54,
+    transitionDuration: const Duration(milliseconds: 350),
+    pageBuilder: (context, animation, secondaryAnimation) {
+      return _AmbulanceDetailsDialog(resource: resource);
+    },
+    transitionBuilder: (context, animation, secondaryAnimation, child) {
+      final curvedAnimation = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      );
+
+      return SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0, 1),
+          end: Offset.zero,
+        ).animate(curvedAnimation),
+        child: child,
+      );
+    },
+  );
+}
+
 class _AmbulanceDetailsDialog extends StatelessWidget {
   final PainelResourceModel resource;
 
