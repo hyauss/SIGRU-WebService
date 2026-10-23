@@ -110,24 +110,26 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
   }
 
   Future<void> _openAssignedEmergency(PainelEmergencyModel emergency) async {
-    final resource = _viewModel.resources.firstWhere(
-      (item) => item.nome == emergency.recurso,
-      orElse:
-          () => PainelResourceModel(
-            nome: emergency.recurso,
-            status: emergency.status,
-            localizacao: emergency.municipio,
+    final resource = _resourceForEmergency(emergency);
+
+    if (resource == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Não foi possível localizar os dados da ambulância empenhada.',
           ),
-    );
+        ),
+      );
+      return;
+    }
 
     await Navigator.push<void>(
       context,
       MaterialPageRoute(
-        builder:
-            (_) => EmergenciaEmpenhadaView(
-              emergency: emergency,
-              resource: resource,
-            ),
+        builder: (_) => EmergenciaEmpenhadaView(
+          emergency: emergency,
+          resource: resource,
+        ),
       ),
     );
   }
