@@ -141,13 +141,32 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
   }
 
   Future<void> _openResourceDetails(PainelResourceModel resource) {
-    return showDialog<void>(
+    return showGeneralDialog<void>(
       context: context,
-      builder:
-          (_) => Align(
-            alignment: const Alignment(0, 0.65),
-            child: _AmbulanceDetailsDialog(resource: resource),
-          ),
+      barrierDismissible: true,
+      barrierLabel: 'Fechar detalhes do recurso',
+      barrierColor: Colors.black54,
+      transitionDuration: const Duration(milliseconds: 350),
+
+      pageBuilder: (context, animation, secondaryAnimation) {
+        return _AmbulanceDetailsDialog(resource: resource);
+      },
+
+      transitionBuilder: (context, animation, secondaryAnimation, child) {
+        final curvedAnimation = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+          reverseCurve: Curves.easeInCubic,
+        );
+
+        return SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 1),
+            end: Offset.zero,
+          ).animate(curvedAnimation),
+          child: child,
+        );
+      },
     );
   }
 
@@ -840,85 +859,128 @@ class _AmbulanceDetailsDialog extends StatelessWidget {
     };
 
     return Dialog(
-      insetPadding: const EdgeInsets.all(20),
-      clipBehavior: Clip.antiAlias,
-      child: SizedBox(
-        width: 1080,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.sizeOf(context).height * 0.86,
+      alignment: Alignment.bottomCenter,
+      insetPadding: const EdgeInsets.only(
+        bottom: 0,
+        left: 20,
+        right: 20,
+        top: 24,
+      ),
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      child: Container(
+        width: double.infinity,
+        constraints: BoxConstraints(
+          maxWidth: 1500,
+          maxHeight: MediaQuery.sizeOf(context).height * 0.90,
+        ),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(16),
+            topRight: Radius.circular(16),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 16,
-                ),
-                color: const Color(0xFFB8D0FF),
-                child: Text(
-                  'DETALHES DO RECURSO: ${resource.nome}',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                  ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // CABEÇALHO
+            Container(
+              width: double.infinity,
+              color: const Color(0xFFB8D0FF),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 26,
+              ),
+              child: Text(
+                'DETALHES DO RECURSO: ${resource.nome}',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 22,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black,
                 ),
               ),
-              Flexible(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(12),
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      final columns =
-                          constraints.maxWidth >= 900
-                              ? 4
-                              : constraints.maxWidth >= 560
-                              ? 2
-                              : 1;
-                      const spacing = 10.0;
-                      final cardWidth =
-                          (constraints.maxWidth - spacing * (columns - 1)) /
-                          columns;
+            ),
 
-                      return Wrap(
-                        spacing: spacing,
-                        runSpacing: spacing,
-                        children:
-                            groups.entries.map((group) {
-                              return SizedBox(
-                                width: cardWidth,
-                                child: _AmbulanceDetailsGroup(
-                                  title: group.key,
-                                  fields: group.value,
-                                ),
-                              );
-                            }).toList(),
-                      );
-                    },
-                  ),
+            // CONTEÚDO
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(20),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final columns = constraints.maxWidth >= 900
+                        ? 4
+                        : constraints.maxWidth >= 560
+                            ? 2
+                            : 1;
+
+                    const spacing = 10.0;
+
+                    final cardWidth =
+                        (constraints.maxWidth - spacing * (columns - 1)) /
+                        columns;
+
+                    return Wrap(
+                      spacing: spacing,
+                      runSpacing: spacing,
+                      children: groups.entries.map((group) {
+                        return SizedBox(
+                          width: cardWidth,
+                          child: _AmbulanceDetailsGroup(
+                            title: group.key,
+                            fields: group.value,
+                          ),
+                        );
+                      }).toList(),
+                    );
+                  },
                 ),
               ),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-                color: const Color(0xFFB8D0FF),
-                alignment: Alignment.centerRight,
-                child: FilledButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF30479A),
-                  ),
-                  child: const Text('Fechar'),
-                ),
+            ),
+
+            // RODAPÉ
+            Container(
+              width: double.infinity,
+              color: const Color(0xFFB8D0FF),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 26,
               ),
-            ],
-          ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: 162,
+                    height: 44,
+                    child: ElevatedButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF2D418C),
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      child: const Text(
+                        'Fechar',
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -937,7 +999,7 @@ class _AmbulanceDetailsGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(7),
+      padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: const Color(0xFFEAEAEA),
         borderRadius: BorderRadius.circular(5),
@@ -946,46 +1008,70 @@ class _AmbulanceDetailsGroup extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(bottom: 6),
+            padding: const EdgeInsets.only(bottom: 8),
             child: Text(
               title,
-              style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600),
+              style: const TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: Colors.black,
+              ),
             ),
           ),
-          Wrap(
-            spacing: 4,
-            runSpacing: 4,
-            children:
-                fields.entries.map((field) {
-                  return Container(
-                    constraints: const BoxConstraints(minWidth: 60),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          field.key,
-                          style: const TextStyle(
-                            fontSize: 8,
-                            color: AppColors.textSecondary,
+
+          LayoutBuilder(
+            builder: (context, constraints) {
+              const spacing = 5.0;
+              final itemWidth = (constraints.maxWidth - spacing) / 2;
+
+              return Wrap(
+                spacing: spacing,
+                runSpacing: spacing,
+                children: fields.entries.map((field) {
+                  return SizedBox(
+                    width: itemWidth,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            field.key,
+                            style: const TextStyle(
+                              fontFamily: 'Inter',
+                              fontSize: 13,
+                              fontWeight: FontWeight.w400,
+                              color: Color(0xFF4C4B4B),
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          field.value,
-                          style: const TextStyle(fontSize: 9),
-                        ),
-                      ],
+
+                          const SizedBox(height: 4),
+
+                          Text(
+                            field.value,
+                            softWrap: true,
+                            style: const TextStyle(
+                              fontFamily: 'Inter',
+                              fontSize: 16,
+                              fontWeight: FontWeight.w400,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   );
                 }).toList(),
+              );
+            },
           ),
         ],
       ),
