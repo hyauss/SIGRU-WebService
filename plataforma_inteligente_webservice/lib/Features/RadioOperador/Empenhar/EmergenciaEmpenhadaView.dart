@@ -6,6 +6,7 @@ import '../../../DesingSystem/Components/Map/MapPlaceholder.dart';
 import '../PainelPrincipal/Models/PainelEmergencyModel.dart';
 import '../PainelPrincipal/Models/PainelResourceModel.dart';
 import 'EmergencyDetailsTile.dart';
+import '../../../DesingSystem/Components/Badges/StatusBadge.dart';
 
 class EmergenciaEmpenhadaView extends StatefulWidget {
   final PainelEmergencyModel emergency;
@@ -45,78 +46,125 @@ class _EmergenciaEmpenhadaViewState extends State<EmergenciaEmpenhadaView> {
                   ),
                   child: Center(
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 1200),
-                      child: Container(
-                        padding: EdgeInsets.all(
-                          constraints.maxWidth < 700 ? 14 : 24,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                    constraints: const BoxConstraints(maxWidth: 1200),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // BOTÃO VOLTAR E NÚMERO DA EMERGÊNCIA
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            Row(
-                              children: [
-                                IconButton(
-                                  tooltip: 'Voltar ao painel',
-                                  onPressed: () => Navigator.pop(context),
-                                  icon: const Icon(Icons.arrow_back),
+                            TextButton.icon(
+                              onPressed: () => Navigator.of(context).maybePop(),
+                              icon: const Icon(
+                                Icons.arrow_back,
+                                size: 24,
+                              ),
+                              label: const Text(
+                                'Voltar',
+                                style: TextStyle(
+                                  fontFamily: 'Inter',
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w600,
+                                  decoration: TextDecoration.underline,
+                                  decorationColor: Color(0xFF2D418C),
                                 ),
-                                const SizedBox(width: 4),
-                                const Expanded(
-                                  child: Text(
-                                    'Emergência empenhada',
-                                    style: TextStyle(
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
+                              ),
+                              style: TextButton.styleFrom(
+                                foregroundColor: const Color(0xFF2D418C),
+                                padding: EdgeInsets.zero,
+                              ),
+                            ),
+                            Flexible(
+                              child: Text(
+                                'Número da emergência: ${emergency.numero}',
+                                textAlign: TextAlign.end,
+                                style: const TextStyle(
+                                  fontFamily: 'Inter',
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                  height: 1.2,
+                                  color: Colors.black,
                                 ),
-                              ],
+                              ),
                             ),
-                            const SizedBox(height: 16),
-                            LayoutBuilder(
-                              builder: (context, panelConstraints) {
-                                if (panelConstraints.maxWidth < 760) {
-                                  return Column(
-                                    children: [
-                                      _buildMapCard(),
-                                      const SizedBox(height: 16),
-                                      _buildAssignmentCard(emergency, resource),
-                                    ],
-                                  );
-                                }
-                                return Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Expanded(
-                                      flex: 3,
-                                      child: _buildMapCard(),
-                                    ),
-                                    const SizedBox(width: 20),
-                                    Expanded(
-                                      flex: 2,
-                                      child: _buildAssignmentCard(
-                                        emergency,
-                                        resource,
-                                      ),
-                                    ),
-                                  ],
-                                );
-                              },
-                            ),
-                            const SizedBox(height: 16),
-                            EmergencyDetailsTile(
-                              emergency: emergency,
-                            ),
-                            const SizedBox(height: 12),
-                            _buildResourceDetailsTile(resource),
                           ],
                         ),
-                      ),
+
+                        const SizedBox(height: 20),
+
+                        // CARD PRINCIPAL
+                        Container(
+                          padding: EdgeInsets.all(
+                            constraints.maxWidth < 700 ? 14 : 24,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              const Text(
+                                'Emergência empenhada',
+                                style: TextStyle(
+                                  fontFamily: 'Inter',
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.black,
+                                ),
+                              ),
+
+                              const SizedBox(height: 20),
+
+                              LayoutBuilder(
+                                builder: (context, panelConstraints) {
+                                  if (panelConstraints.maxWidth < 760) {
+                                    return Column(
+                                      children: [
+                                        _buildMapCard(),
+                                        const SizedBox(height: 16),
+                                        _buildAssignmentCard(emergency, resource),
+                                      ],
+                                    );
+                                  }
+
+                                  return Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(
+                                        flex: 3,
+                                        child: _buildMapCard(),
+                                      ),
+                                      const SizedBox(width: 20),
+                                      Expanded(
+                                        flex: 2,
+                                        child: _buildAssignmentCard(
+                                          emergency,
+                                          resource,
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                                },
+                              ),
+
+                              const SizedBox(height: 16),
+
+                              EmergencyDetailsTile(
+                                emergency: emergency,
+                              ),
+
+                              const SizedBox(height: 12),
+
+                              _buildResourceDetailsTile(resource),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
+                  ),
                   ),
                 );
               },
@@ -142,18 +190,30 @@ class _EmergenciaEmpenhadaViewState extends State<EmergenciaEmpenhadaView> {
       title: 'Detalhes do empenho',
       trailing: TextButton.icon(
         onPressed: null,
-        icon: const Icon(Icons.location_on_outlined, size: 11),
+        icon: const Icon(
+          Icons.location_on_outlined,
+          size: 18,
+        ),
         label: const Text('Localizar no mapa'),
         style: TextButton.styleFrom(
           backgroundColor: Colors.black,
           foregroundColor: Colors.white,
           disabledBackgroundColor: Colors.black,
           disabledForegroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-          minimumSize: const Size(0, 22),
+          padding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 6,
+          ),
+          minimumSize: const Size(0, 30),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-          textStyle: const TextStyle(fontSize: 9, fontWeight: FontWeight.w400),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
+          textStyle: const TextStyle(
+            fontFamily: 'Inter',
+            fontSize: 13,
+            fontWeight: FontWeight.w400,
+          ),
         ),
       ),
       child: Column(
@@ -164,7 +224,7 @@ class _EmergenciaEmpenhadaViewState extends State<EmergenciaEmpenhadaView> {
           ),
           _AssignmentDetailRow(
             label: 'Status do recurso',
-            value: _AssignmentStatusBadge(emergency.status),
+            value: StatusBadge(status: resource.status),
           ),
           _AssignmentDetailRow(
             label: 'Gravidade',
@@ -173,6 +233,7 @@ class _EmergenciaEmpenhadaViewState extends State<EmergenciaEmpenhadaView> {
           _AssignmentDetailRow(
             label: 'Hospital/UPA',
             value: Text(emergency.hospitalUpa),
+            isLast: true,
           ),
         ],
       ),
@@ -180,23 +241,39 @@ class _EmergenciaEmpenhadaViewState extends State<EmergenciaEmpenhadaView> {
   }
 
   Widget _buildResourceDetailsTile(PainelResourceModel resource) {
-    return ExpansionTile(
-      initiallyExpanded: true,
-      tilePadding: const EdgeInsets.symmetric(horizontal: 12),
-      shape: RoundedRectangleBorder(
-        side: const BorderSide(color: AppColors.textSecondary),
-        borderRadius: BorderRadius.circular(6),
+    return Theme(
+      data: Theme.of(context).copyWith(
+        dividerColor: Colors.transparent,
       ),
-      collapsedShape: RoundedRectangleBorder(
-        side: const BorderSide(color: AppColors.textSecondary),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      title: const Text(
-        'Detalhes do recurso',
-        style: TextStyle(fontSize: 12),
-      ),
-      childrenPadding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
-      children: [
+      child: ExpansionTile(
+        initiallyExpanded: false,
+        tilePadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 4,
+        ),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        backgroundColor: Colors.white,
+        collapsedBackgroundColor: Colors.white,
+        iconColor: Colors.black,
+        collapsedIconColor: Colors.black,
+        shape: RoundedRectangleBorder(
+          side: const BorderSide(color: AppColors.borderGrey),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        collapsedShape: RoundedRectangleBorder(
+          side: const BorderSide(color: AppColors.borderGrey),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        title: const Text(
+          'Detalhes do recurso',
+          style: TextStyle(
+            fontFamily: 'Inter',
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+            color: Colors.black,
+          ),
+        ),
+        children: [
         LayoutBuilder(
           builder: (context, constraints) {
             final columns =
@@ -300,6 +377,7 @@ class _EmergenciaEmpenhadaViewState extends State<EmergenciaEmpenhadaView> {
           },
         ),
       ],
+      ),
     );
   }
 }
@@ -316,7 +394,7 @@ class _ResourceCategoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(7),
+      padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: const Color(0xFFEAEAEA),
         borderRadius: BorderRadius.circular(5),
@@ -325,24 +403,38 @@ class _ResourceCategoryCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(bottom: 6),
+            padding: const EdgeInsets.only(bottom: 8),
             child: Text(
               title,
-              style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600),
+              style: const TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: Colors.black,
+              ),
             ),
           ),
-          Wrap(
-            spacing: 4,
-            runSpacing: 4,
-            children:
-                fields.entries
-                    .map(
-                      (field) => _ResourceDataField(
-                        title: field.key,
-                        value: field.value,
-                      ),
-                    )
-                    .toList(),
+
+          LayoutBuilder(
+            builder: (context, constraints) {
+              const spacing = 5.0;
+              final itemWidth =
+                  (constraints.maxWidth - spacing) / 2;
+
+              return Wrap(
+                spacing: spacing,
+                runSpacing: spacing,
+                children: fields.entries.map((field) {
+                  return SizedBox(
+                    width: itemWidth,
+                    child: _ResourceDataField(
+                      title: field.key,
+                      value: field.value,
+                    ),
+                  );
+                }).toList(),
+              );
+            },
           ),
         ],
       ),
@@ -354,16 +446,21 @@ class _ResourceDataField extends StatelessWidget {
   final String title;
   final String value;
 
-  const _ResourceDataField({required this.title, required this.value});
+  const _ResourceDataField({
+    required this.title,
+    required this.value,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      constraints: const BoxConstraints(minWidth: 60),
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 8,
+        vertical: 8,
+      ),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -371,12 +468,25 @@ class _ResourceDataField extends StatelessWidget {
           Text(
             title,
             style: const TextStyle(
-              fontSize: 8,
-              color: AppColors.textSecondary,
+              fontFamily: 'Inter',
+              fontSize: 13,
+              fontWeight: FontWeight.w400,
+              color: Color(0xFF4C4B4B),
             ),
           ),
-          const SizedBox(height: 3),
-          Text(value, style: const TextStyle(fontSize: 9)),
+
+          const SizedBox(height: 4),
+
+          Text(
+            value,
+            softWrap: true,
+            style: const TextStyle(
+              fontFamily: 'Inter',
+              fontSize: 16,
+              fontWeight: FontWeight.w400,
+              color: Colors.black,
+            ),
+          ),
         ],
       ),
     );
@@ -386,58 +496,63 @@ class _ResourceDataField extends StatelessWidget {
 class _AssignmentDetailRow extends StatelessWidget {
   final String label;
   final Widget value;
+  final bool isLast;
 
-  const _AssignmentDetailRow({required this.label, required this.value});
+  const _AssignmentDetailRow({
+    required this.label,
+    required this.value,
+    this.isLast = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 7),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: Color(0xFFE8E8E8))),
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      decoration: BoxDecoration(
+        border: isLast
+            ? null
+            : const Border(
+                bottom: BorderSide(
+                  color: Color(0xFFF0F0F0),
+                ),
+              ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 142,
+          Expanded(
+            flex: 2,
             child: Text(
               label,
               style: const TextStyle(
-                fontSize: 12,
-                color: AppColors.textSecondary,
+                fontFamily: 'Inter',
+                fontSize: 15,
                 fontWeight: FontWeight.w600,
+                color: Color(0xFF828282),
+              ),
+              softWrap: true,
+            ),
+          ),
+
+          const SizedBox(width: 12),
+
+          Expanded(
+            flex: 3,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: DefaultTextStyle(
+                style: const TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 14,
+                  fontWeight: FontWeight.w400,
+                  color: Colors.black,
+                ),
+                child: value,
               ),
             ),
           ),
-          const SizedBox(width: 8),
-          Expanded(child: value),
         ],
-      ),
-    );
-  }
-}
-
-class _AssignmentStatusBadge extends StatelessWidget {
-  final String status;
-
-  const _AssignmentStatusBadge(this.status);
-
-  @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
-        decoration: BoxDecoration(
-          color: const Color(0xFFD0E8FF),
-          borderRadius: BorderRadius.circular(5),
-        ),
-        child: Text(
-          status,
-          style: const TextStyle(fontSize: 10, color: Colors.black87),
-        ),
       ),
     );
   }
@@ -479,8 +594,10 @@ class _InfoCard extends StatelessWidget {
                 child: Text(
                   title,
                   style: const TextStyle(
-                    fontSize: 12,
+                    fontFamily: 'Inter',
+                    fontSize: 18,
                     fontWeight: FontWeight.w600,
+                    color: Colors.black,
                   ),
                 ),
               ),

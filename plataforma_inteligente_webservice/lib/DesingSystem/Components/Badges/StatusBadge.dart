@@ -17,41 +17,63 @@ class StatusBadge extends StatelessWidget {
     Color textColor = Colors.black87;
 
     switch (status) {
-      case 'Com o TARM':
-      case 'Com o MR':
+      case 'Disponível':
+        bgColor = const Color(0xFF336017);
+        textColor = Colors.white;
+        break;
+
       case 'Em deslocamento até emergência':
       case 'Em deslocamento até o hospital':
-        bgColor = AppColors.statusBlue;
+        bgColor = const Color(0xFF255096);
+        textColor = Colors.white;
         break;
+
       case 'Aguardando empenho':
       case 'Aguardando instruções do MR':
       case 'Aguardando vaga no hospital':
       case 'Aguardando liberação do RO':
-        bgColor = AppColors.statusYellow;
+        bgColor = const Color(0xFFBE8E35);
+        textColor = Colors.black;
         break;
-      case 'Em atendimento':
-        bgColor = AppColors.statusGreen;
-        break;
+
       case 'Realizando triagem':
       case 'Realizando tratamento no local':
       case 'Realizando passagem do caso':
-        bgColor = const Color(0xFF9E35BE);
+        bgColor = const Color(0xFF7E2E97);
         textColor = Colors.white;
         break;
+
       case 'Reabastecendo materiais':
-        bgColor = const Color(0xFFC7218D);
-        textColor = Colors.white;
+        bgColor = const Color(0xFFEE82C8);
+        textColor = Colors.black;
         break;
-      case 'Disponível':
+
+      case 'Com o TARM':
+      case 'Com o MR':
+        bgColor = AppColors.statusBlue;
+        break;
+
+      case 'Em atendimento':
         bgColor = AppColors.statusGreen;
         break;
+
       case 'Indisponível':
+        bgColor = const Color(0xFFE5E5E5);
+        textColor = Colors.black;
+        break;
       case 'Risco relatado':
         bgColor = AppColors.statusRed;
         break;
+
       case 'Aguardando finalização':
         bgColor = const Color(0xFFE9D8FD);
         break;
+      
+      case 'Aguardando confirmação da ambulância':
+        bgColor = const Color(0xFFBE8E35);
+        textColor = Colors.black;
+        break;
+
       default:
         bgColor = AppColors.backgroundWhenPill;
     }

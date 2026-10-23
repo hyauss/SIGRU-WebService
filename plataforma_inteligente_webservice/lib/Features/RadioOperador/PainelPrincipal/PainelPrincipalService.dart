@@ -161,10 +161,11 @@ class PainelPrincipalService {
     final despacho = item['despacho'] is Map ? item['despacho'] as Map<String, dynamic> : null;
 
     final gravidade = (regulacao?['classificacaoRisco'] ??
-            triagem?['classificacaoRisco'] ??
-            item['gravidade'] ??
-            'R20')
-        .toString();
+          item['classificacaoRisco'] ??
+          'NAO_INFORMADA')
+      .toString()
+      .trim()
+      .toUpperCase();
 
     final apelido = (triagem?['apelido'] ??
             item['apelido'] ??
@@ -181,9 +182,9 @@ class PainelPrincipalService {
 
     final recurso = (despacho?['ambulanciaId'] ?? item['ambulanceID'] ?? '—').toString();
     final recursoSolicitado = (regulacao?['tipoAmbulancia'] ??
-            item['recursoSolicitado'] ??
-            'Unidade de Suporte Básico')
-        .toString();
+          item['recursoSolicitado'] ??
+          'Não informado')
+      .toString();
 
     final logradouro = (localizacao?['logradouro'] ??
             localizacao?['endereco'] ??
