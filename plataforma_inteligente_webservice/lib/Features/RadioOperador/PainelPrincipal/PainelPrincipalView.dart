@@ -401,9 +401,7 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
                           emergency.numero,
                           color: const Color(0xFF828282),
                         ),
-                        onTap: onTap == null
-                            ? null
-                            : () => onTap(emergency),
+                        onTap: () => _openEmergency(emergency),
                       ),
                       if (showSeverity)
                         DataCell(
