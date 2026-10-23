@@ -6,6 +6,7 @@ import '../../../DesingSystem/Components/Map/MapPlaceholder.dart';
 import '../PainelPrincipal/Models/PainelEmergencyModel.dart';
 import '../PainelPrincipal/Models/PainelResourceModel.dart';
 import 'EmergencyDetailsTile.dart';
+import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Buttons/ActionFormButton.dart';
 
 class EmpenharView extends StatefulWidget {
   final PainelEmergencyModel emergency;
@@ -38,15 +39,14 @@ class _EmpenharViewState extends State<EmpenharView> {
       backgroundColor: AppColors.pageBackground,
       body: Column(
         children: [
-          // SigruHeader(
-          //   onLogout: () => Navigator.pushReplacementNamed(context, '/'),
-          // ),
           const SigruHeader(),
+
           Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final horizontalPadding =
                     constraints.maxWidth < 700 ? 12.0 : 36.0;
+
                 return SingleChildScrollView(
                   padding: EdgeInsets.symmetric(
                     horizontal: horizontalPadding,
@@ -55,107 +55,177 @@ class _EmpenharViewState extends State<EmpenharView> {
                   child: Center(
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 1450),
-                      child: Container(
-                        padding: EdgeInsets.all(
-                          constraints.maxWidth < 700 ? 14 : 24,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Row(
-                              children: [
-                                TextButton.icon(
-                                  onPressed: () => Navigator.pop(context),
-                                  icon: const Icon(Icons.arrow_back, size: 16),
-                                  label: const Text('Voltar'),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // BOTÃO VOLTAR E NÚMERO DA EMERGÊNCIA
+                          Row(
+                            mainAxisAlignment:
+                                MainAxisAlignment.spaceBetween,
+                            crossAxisAlignment:
+                                CrossAxisAlignment.center,
+                            children: [
+                              TextButton.icon(
+                                onPressed: () =>
+                                    Navigator.of(context).maybePop(),
+                                icon: const Icon(
+                                  Icons.arrow_back,
+                                  size: 24,
                                 ),
-                                const Spacer(),
-                                Flexible(
-                                  child: Text(
-                                    'Número da emergência: ${emergency.numero}',
-                                    style: const TextStyle(fontSize: 11),
-                                    textAlign: TextAlign.end,
+                                label: const Text(
+                                  'Voltar',
+                                  style: TextStyle(
+                                    fontFamily: 'Inter',
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w600,
+                                    decoration:
+                                        TextDecoration.underline,
+                                    decorationColor:
+                                        Color(0xFF2D418C),
                                   ),
                                 ),
-                              ],
+                                style: TextButton.styleFrom(
+                                  foregroundColor:
+                                      const Color(0xFF2D418C),
+                                  padding: EdgeInsets.zero,
+                                ),
+                              ),
+
+                              Flexible(
+                                child: Text(
+                                  'Número da emergência: ${emergency.numero}',
+                                  textAlign: TextAlign.end,
+                                  style: const TextStyle(
+                                    fontFamily: 'Inter',
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                    height: 1.2,
+                                    color: Colors.black,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+
+                          const SizedBox(height: 20),
+
+                          // CARD PRINCIPAL
+                          Container(
+                            padding: EdgeInsets.all(
+                              constraints.maxWidth < 700 ? 14 : 24,
                             ),
-                            const SizedBox(height: 8),
-                            Row(
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius:
+                                  BorderRadius.circular(12),
+                            ),
+                            child: Column(
+                              crossAxisAlignment:
+                                  CrossAxisAlignment.stretch,
                               children: [
-                                const Expanded(
-                                  child: Text(
-                                    'Empenhar recurso',
-                                    style: TextStyle(
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.w700,
+                                // TÍTULO E BOTÃO EMPENHAR
+                                Row(
+                                  children: [
+                                    const Expanded(
+                                      child: Text(
+                                        'Empenhar recurso',
+                                        style: TextStyle(
+                                          fontFamily: 'Inter',
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.w700,
+                                          color: Colors.black,
+                                        ),
+                                      ),
                                     ),
-                                  ),
-                                ),
-                                FilledButton(
-                                  onPressed:
-                                      _selectedResource == null
+
+                                    ActionFormButton(
+                                      label: 'Empenhar',
+                                      backgroundColor: const Color(0xFF354A9F),
+                                      foregroundColor: Colors.white,
+                                      onPressed: _selectedResource == null
                                           ? null
                                           : () => Navigator.pop(
-                                            context,
-                                            _selectedResource,
-                                          ),
-                                  style: FilledButton.styleFrom(
-                                    backgroundColor: const Color(0xFF30479A),
-                                  ),
-                                  child: const Text('Empenhar'),
+                                                context,
+                                                _selectedResource,
+                                              ),
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
-                            const SizedBox(height: 20),
-                            LayoutBuilder(
-                              builder: (context, contentConstraints) {
-                                if (contentConstraints.maxWidth < 850) {
-                                  return Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: [
-                                      _buildResourcesCard(availableResources),
-                                      const SizedBox(height: 12),
-                                      const MapPlaceholder(height: 220),
-                                      const SizedBox(height: 16),
-                                      _buildEmergencyCard(emergency),
-                                    ],
-                                  );
-                                }
-                                return Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Expanded(
-                                      flex: 3,
-                                      child: Column(
+
+                                const SizedBox(height: 20),
+
+                                // RECURSOS, MAPA E EMERGÊNCIA
+                                LayoutBuilder(
+                                  builder:
+                                      (context, contentConstraints) {
+                                    if (contentConstraints.maxWidth <
+                                        850) {
+                                      return Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
                                         children: [
                                           _buildResourcesCard(
                                             availableResources,
                                           ),
+
                                           const SizedBox(height: 12),
-                                          const MapPlaceholder(height: 220),
+
+                                          const MapPlaceholder(
+                                            height: 220,
+                                          ),
+
+                                          const SizedBox(height: 16),
+
+                                          _buildEmergencyCard(emergency),
                                         ],
-                                      ),
-                                    ),
-                                    const SizedBox(width: 20),
-                                    Expanded(
-                                      flex: 2,
-                                      child: _buildEmergencyCard(emergency),
-                                    ),
-                                  ],
-                                );
-                              },
+                                      );
+                                    }
+
+                                    return Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Expanded(
+                                          flex: 3,
+                                          child: Column(
+                                            children: [
+                                              _buildResourcesCard(
+                                                availableResources,
+                                              ),
+
+                                              const SizedBox(height: 12),
+
+                                              const MapPlaceholder(
+                                                height: 220,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+
+                                        const SizedBox(width: 20),
+
+                                        Expanded(
+                                          flex: 2,
+                                          child:
+                                              _buildEmergencyCard(
+                                            emergency,
+                                          ),
+                                        ),
+                                      ],
+                                    );
+                                  },
+                                ),
+
+                                const SizedBox(height: 16),
+
+                                // DETALHES DA EMERGÊNCIA
+                                EmergencyDetailsTile(
+                                  emergency: emergency,
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 16),
-                            EmergencyDetailsTile(
-                              emergency: emergency,
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
