@@ -6,6 +6,7 @@ import '../../../DesingSystem/Components/Map/MapPlaceholder.dart';
 import '../PainelPrincipal/Models/PainelEmergencyModel.dart';
 import '../PainelPrincipal/Models/PainelResourceModel.dart';
 import 'EmergencyDetailsTile.dart';
+import '../../../DesingSystem/Components/Badges/StatusBadge.dart';
 
 class EmergenciaEmpenhadaView extends StatefulWidget {
   final PainelEmergencyModel emergency;
@@ -189,18 +190,30 @@ class _EmergenciaEmpenhadaViewState extends State<EmergenciaEmpenhadaView> {
       title: 'Detalhes do empenho',
       trailing: TextButton.icon(
         onPressed: null,
-        icon: const Icon(Icons.location_on_outlined, size: 11),
+        icon: const Icon(
+          Icons.location_on_outlined,
+          size: 18,
+        ),
         label: const Text('Localizar no mapa'),
         style: TextButton.styleFrom(
           backgroundColor: Colors.black,
           foregroundColor: Colors.white,
           disabledBackgroundColor: Colors.black,
           disabledForegroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-          minimumSize: const Size(0, 22),
+          padding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 6,
+          ),
+          minimumSize: const Size(0, 30),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-          textStyle: const TextStyle(fontSize: 9, fontWeight: FontWeight.w400),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
+          textStyle: const TextStyle(
+            fontFamily: 'Inter',
+            fontSize: 13,
+            fontWeight: FontWeight.w400,
+          ),
         ),
       ),
       child: Column(
@@ -211,7 +224,7 @@ class _EmergenciaEmpenhadaViewState extends State<EmergenciaEmpenhadaView> {
           ),
           _AssignmentDetailRow(
             label: 'Status do recurso',
-            value: _AssignmentStatusBadge(emergency.status),
+            value: StatusBadge(status: resource.status),
           ),
           _AssignmentDetailRow(
             label: 'Gravidade',
@@ -220,6 +233,7 @@ class _EmergenciaEmpenhadaViewState extends State<EmergenciaEmpenhadaView> {
           _AssignmentDetailRow(
             label: 'Hospital/UPA',
             value: Text(emergency.hospitalUpa),
+            isLast: true,
           ),
         ],
       ),
@@ -482,58 +496,63 @@ class _ResourceDataField extends StatelessWidget {
 class _AssignmentDetailRow extends StatelessWidget {
   final String label;
   final Widget value;
+  final bool isLast;
 
-  const _AssignmentDetailRow({required this.label, required this.value});
+  const _AssignmentDetailRow({
+    required this.label,
+    required this.value,
+    this.isLast = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 7),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: Color(0xFFE8E8E8))),
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      decoration: BoxDecoration(
+        border: isLast
+            ? null
+            : const Border(
+                bottom: BorderSide(
+                  color: Color(0xFFF0F0F0),
+                ),
+              ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 142,
+          Expanded(
+            flex: 2,
             child: Text(
               label,
               style: const TextStyle(
-                fontSize: 12,
-                color: AppColors.textSecondary,
+                fontFamily: 'Inter',
+                fontSize: 15,
                 fontWeight: FontWeight.w600,
+                color: Color(0xFF828282),
+              ),
+              softWrap: true,
+            ),
+          ),
+
+          const SizedBox(width: 12),
+
+          Expanded(
+            flex: 3,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: DefaultTextStyle(
+                style: const TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 14,
+                  fontWeight: FontWeight.w400,
+                  color: Colors.black,
+                ),
+                child: value,
               ),
             ),
           ),
-          const SizedBox(width: 8),
-          Expanded(child: value),
         ],
-      ),
-    );
-  }
-}
-
-class _AssignmentStatusBadge extends StatelessWidget {
-  final String status;
-
-  const _AssignmentStatusBadge(this.status);
-
-  @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
-        decoration: BoxDecoration(
-          color: const Color(0xFFD0E8FF),
-          borderRadius: BorderRadius.circular(5),
-        ),
-        child: Text(
-          status,
-          style: const TextStyle(fontSize: 10, color: Colors.black87),
-        ),
       ),
     );
   }
@@ -575,8 +594,10 @@ class _InfoCard extends StatelessWidget {
                 child: Text(
                   title,
                   style: const TextStyle(
-                    fontSize: 12,
+                    fontFamily: 'Inter',
+                    fontSize: 18,
                     fontWeight: FontWeight.w600,
+                    color: Colors.black,
                   ),
                 ),
               ),
