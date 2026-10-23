@@ -25,9 +25,14 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
   @override
   void initState() {
     super.initState();
+
     _viewModel = context.read<PainelPrincipalViewModel>();
     _viewModel.addListener(_onViewModelChanged);
-    _viewModel.loadPanel();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _viewModel.loadPanel();
+    });
   }
 
   void _onViewModelChanged() {
@@ -397,7 +402,11 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
                         _SmallText(emergency.municipio),
                       ),
                       DataCell(
-                        _SmallText(emergency.bairro),
+                        _SmallText(
+                          emergency.bairro.trim().isEmpty || emergency.bairro == 'null'
+                              ? '--'
+                              : emergency.bairro,
+                        ),
                       ),
                       DataCell(
                         SizedBox(
