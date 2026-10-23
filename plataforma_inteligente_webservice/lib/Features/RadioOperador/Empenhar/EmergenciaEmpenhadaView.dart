@@ -227,23 +227,39 @@ class _EmergenciaEmpenhadaViewState extends State<EmergenciaEmpenhadaView> {
   }
 
   Widget _buildResourceDetailsTile(PainelResourceModel resource) {
-    return ExpansionTile(
-      initiallyExpanded: true,
-      tilePadding: const EdgeInsets.symmetric(horizontal: 12),
-      shape: RoundedRectangleBorder(
-        side: const BorderSide(color: AppColors.textSecondary),
-        borderRadius: BorderRadius.circular(6),
+    return Theme(
+      data: Theme.of(context).copyWith(
+        dividerColor: Colors.transparent,
       ),
-      collapsedShape: RoundedRectangleBorder(
-        side: const BorderSide(color: AppColors.textSecondary),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      title: const Text(
-        'Detalhes do recurso',
-        style: TextStyle(fontSize: 12),
-      ),
-      childrenPadding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
-      children: [
+      child: ExpansionTile(
+        initiallyExpanded: false,
+        tilePadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 4,
+        ),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        backgroundColor: Colors.white,
+        collapsedBackgroundColor: Colors.white,
+        iconColor: Colors.black,
+        collapsedIconColor: Colors.black,
+        shape: RoundedRectangleBorder(
+          side: const BorderSide(color: AppColors.borderGrey),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        collapsedShape: RoundedRectangleBorder(
+          side: const BorderSide(color: AppColors.borderGrey),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        title: const Text(
+          'Detalhes do recurso',
+          style: TextStyle(
+            fontFamily: 'Inter',
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+            color: Colors.black,
+          ),
+        ),
+        children: [
         LayoutBuilder(
           builder: (context, constraints) {
             final columns =
@@ -347,6 +363,7 @@ class _EmergenciaEmpenhadaViewState extends State<EmergenciaEmpenhadaView> {
           },
         ),
       ],
+      ),
     );
   }
 }
@@ -363,7 +380,7 @@ class _ResourceCategoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(7),
+      padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: const Color(0xFFEAEAEA),
         borderRadius: BorderRadius.circular(5),
@@ -372,24 +389,38 @@ class _ResourceCategoryCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(bottom: 6),
+            padding: const EdgeInsets.only(bottom: 8),
             child: Text(
               title,
-              style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600),
+              style: const TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: Colors.black,
+              ),
             ),
           ),
-          Wrap(
-            spacing: 4,
-            runSpacing: 4,
-            children:
-                fields.entries
-                    .map(
-                      (field) => _ResourceDataField(
-                        title: field.key,
-                        value: field.value,
-                      ),
-                    )
-                    .toList(),
+
+          LayoutBuilder(
+            builder: (context, constraints) {
+              const spacing = 5.0;
+              final itemWidth =
+                  (constraints.maxWidth - spacing) / 2;
+
+              return Wrap(
+                spacing: spacing,
+                runSpacing: spacing,
+                children: fields.entries.map((field) {
+                  return SizedBox(
+                    width: itemWidth,
+                    child: _ResourceDataField(
+                      title: field.key,
+                      value: field.value,
+                    ),
+                  );
+                }).toList(),
+              );
+            },
           ),
         ],
       ),
@@ -401,16 +432,21 @@ class _ResourceDataField extends StatelessWidget {
   final String title;
   final String value;
 
-  const _ResourceDataField({required this.title, required this.value});
+  const _ResourceDataField({
+    required this.title,
+    required this.value,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      constraints: const BoxConstraints(minWidth: 60),
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 8,
+        vertical: 8,
+      ),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -418,12 +454,25 @@ class _ResourceDataField extends StatelessWidget {
           Text(
             title,
             style: const TextStyle(
-              fontSize: 8,
-              color: AppColors.textSecondary,
+              fontFamily: 'Inter',
+              fontSize: 13,
+              fontWeight: FontWeight.w400,
+              color: Color(0xFF4C4B4B),
             ),
           ),
-          const SizedBox(height: 3),
-          Text(value, style: const TextStyle(fontSize: 9)),
+
+          const SizedBox(height: 4),
+
+          Text(
+            value,
+            softWrap: true,
+            style: const TextStyle(
+              fontFamily: 'Inter',
+              fontSize: 16,
+              fontWeight: FontWeight.w400,
+              color: Colors.black,
+            ),
+          ),
         ],
       ),
     );
