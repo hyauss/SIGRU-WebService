@@ -438,7 +438,7 @@ class _EmpenharViewState extends State<EmpenharView> {
             'Ponto de referência na avenida para acessar o local',
             emergency.pontoReferenciaAvenida,
           ),
-          _DetailRow('Gravidade', emergency.nivelGravidade),
+          _DetailRow('Gravidade', emergency.nivelGravidade, isLast: true,),
         ],
       ),
     );
@@ -476,7 +476,7 @@ class _SectionCard extends StatelessWidget {
             padding: const EdgeInsets.only(left: 2, bottom: 10),
             child: Text(
               title,
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+              style: const TextStyle(fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w600, color: Colors.black,),
             ),
           ),
           child,
@@ -486,19 +486,27 @@ class _SectionCard extends StatelessWidget {
   }
 }
 
+
 class _DetailRow extends StatelessWidget {
   final String label;
   final String value;
+  final bool isLast;
 
-  const _DetailRow(this.label, this.value);
+  const _DetailRow(this.label, this.value, {this.isLast = false});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 7),
+      padding: const EdgeInsets.symmetric(vertical: 10),
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: Color(0xFFF0F0F0))),
+        border: isLast
+            ? null
+            : const Border(
+                bottom: BorderSide(
+                  color: Color(0xFFF0F0F0),
+                ),
+              ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -508,17 +516,27 @@ class _DetailRow extends StatelessWidget {
             child: Text(
               label,
               style: const TextStyle(
-                fontSize: 10,
-                color: AppColors.textSecondary,
+                fontFamily: 'Inter',
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF828282),
               ),
+              softWrap: true,
             ),
           ),
-          const SizedBox(width: 8),
+
+          const SizedBox(width: 12),
+
           Expanded(
             flex: 3,
             child: Text(
               value,
-              style: const TextStyle(fontSize: 10),
+              style: const TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 14,
+                fontWeight: FontWeight.w400,
+                color: Colors.black,
+              ),
               softWrap: true,
             ),
           ),
