@@ -8,6 +8,8 @@ import '../PainelPrincipal/Models/PainelResourceModel.dart';
 import 'EmergencyDetailsTile.dart';
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Buttons/ActionFormButton.dart';
 
+import '../PainelPrincipal/PainelPrincipalView.dart';
+
 class EmpenharView extends StatefulWidget {
   final PainelEmergencyModel emergency;
   final List<PainelResourceModel> resources;
@@ -241,42 +243,176 @@ class _EmpenharViewState extends State<EmpenharView> {
   Widget _buildResourcesCard(List<PainelResourceModel> resources) {
     return _SectionCard(
       title: 'Recursos disponíveis',
-      child:
-          resources.isEmpty
-              ? const Padding(
-                padding: EdgeInsets.all(12),
-                child: Text(
-                  'Não há recursos disponíveis para esta emergência.',
-                ),
-              )
-              : Column(
-                children: [
-                  const _ResourceRow(
-                    recurso: 'Recurso',
-                    tipo: 'Tipo',
-                    estadoSaude: 'Saúde',
-                    distancia: 'Distância aprox.',
-                    isHeading: true,
-                  ),
-                  for (final resource in resources)
-                    _ResourceRow(
-                      recurso: resource.nome,
-                      tipo: resource.tipo,
-                      estadoSaude: resource.estadoSaude,
-                      distancia: resource.distanciaAproximada,
-                      isSelected: _selectedResource?.nome == resource.nome,
-                      onSelect: () {
-                        setState(() {
-                          if (_selectedResource?.nome == resource.nome) {
-                            _selectedResource = null;
-                          } else {
-                            _selectedResource = resource;
-                          }
-                        });
-                      },
-                    ),
-                ],
+      child: resources.isEmpty
+          ? const Padding(
+              padding: EdgeInsets.all(12),
+              child: Text(
+                'Não há recursos disponíveis para esta emergência.',
               ),
+            )
+          : LayoutBuilder(
+              builder: (context, constraints) {
+                return SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minWidth: constraints.maxWidth,
+                    ),
+                    child: DataTable(
+                      border: const TableBorder(
+                        horizontalInside: BorderSide(
+                          color: Color(0xFFE0E0E0),
+                          width: 1,
+                        ),
+                      ),
+                      dividerThickness: 0,
+                      headingRowHeight: 32,
+                      dataRowMinHeight: 40,
+                      dataRowMaxHeight: 48,
+                      horizontalMargin: 8,
+                      columnSpacing: 8,
+                      showCheckboxColumn: false,
+                      columns: const [
+                        DataColumn(
+                          label: SizedBox(width: 28),
+                        ),
+                        DataColumn(
+                          label: _EmpenharTableHeading('Recurso'),
+                        ),
+                        DataColumn(
+                          label: _EmpenharTableHeading('Tipo'),
+                        ),
+                        DataColumn(
+                          label: _EmpenharTableHeading('Saúde'),
+                        ),
+                        DataColumn(
+                          label: _EmpenharTableHeading(
+                            'Distância aprox.',
+                          ),
+                        ),
+                        DataColumn(
+                          label: SizedBox.shrink(),
+                        ),
+                        DataColumn(
+                          label: SizedBox(width: 13),
+                          numeric: true,
+                        ),
+                      ],
+                      rows: resources.map((resource) {
+                        final isSelected =
+                            _selectedResource?.nome == resource.nome;
+
+                        final canSelect =
+                            _selectedResource == null || isSelected;
+
+                        void toggleSelection() {
+                          if (!canSelect) return;
+
+                          setState(() {
+                            _selectedResource =
+                                isSelected ? null : resource;
+                          });
+                        }
+
+                        void openDetails() {
+                          abrirDetalhesAmbulancia(context, resource);
+                        }
+
+                        return DataRow(
+                          color: WidgetStateProperty.resolveWith<Color?>(
+                            (states) => isSelected
+                                ? const Color(0xFFF0F3FF)
+                                : null,
+                          ),
+                          cells: [
+                            DataCell(
+                              SizedBox(
+                                width: 28,
+                                child: Checkbox(
+                                  value: isSelected,
+                                  onChanged: canSelect
+                                      ? (_) => toggleSelection()
+                                      : null,
+                                  activeColor:
+                                      const Color(0xFF30479A),
+                                  materialTapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                  visualDensity: const VisualDensity(
+                                    horizontal: -4,
+                                    vertical: -4,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            DataCell(
+                              _EmpenharTableText(resource.nome),
+                            ),
+                            DataCell(
+                              _EmpenharTableText(resource.tipo),
+                            ),
+                            DataCell(
+                              _EmpenharTableText(resource.estadoSaude),
+                            ),
+                            DataCell(
+                              _EmpenharTableText(
+                                resource.distanciaAproximada,
+                              ),
+                            ),
+                            DataCell(
+                              TextButton(
+                                onPressed: openDetails,
+                                style: TextButton.styleFrom(
+                                  backgroundColor: Colors.black,
+                                  foregroundColor: Colors.white,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 6,
+                                  ),
+                                  minimumSize: const Size(0, 30),
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius:
+                                        BorderRadius.circular(8),
+                                  ),
+                                ),
+                                child: const Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.location_on_outlined,
+                                      size: 18,
+                                      color: Colors.white,
+                                    ),
+                                    SizedBox(width: 8),
+                                    Text(
+                                      'Localizar no mapa',
+                                      style: TextStyle(
+                                        fontFamily: 'Inter',
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w400,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            DataCell(
+                              const Align(
+                                alignment: Alignment.centerRight,
+                                child: _TableArrow(),
+                              ),
+                              onTap: openDetails,
+                            ),
+                          ],
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                );
+              },
+            ),
     );
   }
 
@@ -350,164 +486,6 @@ class _SectionCard extends StatelessWidget {
   }
 }
 
-class _ResourceRow extends StatelessWidget {
-  final String recurso;
-  final String tipo;
-  final String estadoSaude;
-  final String distancia;
-  final bool isHeading;
-  final bool isSelected;
-  final VoidCallback? onSelect;
-
-  const _ResourceRow({
-    required this.recurso,
-    required this.tipo,
-    required this.estadoSaude,
-    required this.distancia,
-    this.isHeading = false,
-    this.isSelected = false,
-    this.onSelect,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final headingColor = AppColors.textSecondary;
-    final textColor = Colors.black87;
-
-    return InkWell(
-      onTap: isHeading ? null : onSelect,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 28),
-        padding: const EdgeInsets.symmetric(vertical: 3),
-        decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFF0F3FF) : null,
-          border: const Border(top: BorderSide(color: Color(0xFFF0F0F0))),
-        ),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 28,
-              child: isHeading
-                  ? const SizedBox.shrink()
-                  : Radio<bool>(
-                      value: true,
-                      groupValue: isSelected ? true : null,
-                      onChanged: onSelect == null
-                          ? null
-                          : (_) => onSelect!(),
-                      activeColor: const Color(0xFF30479A),
-                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      visualDensity: const VisualDensity(
-                        horizontal: -4,
-                        vertical: -4,
-                      ),
-                    ),
-            ),
-            Expanded(
-              flex: 3,
-              child: _ResourceCell(
-                recurso,
-                color: isHeading ? headingColor : textColor,
-                bold: isHeading,
-              ),
-            ),
-            Expanded(
-              flex: 2,
-              child: _ResourceCell(
-                tipo,
-                color: isHeading ? headingColor : textColor,
-                bold: isHeading,
-              ),
-            ),
-            Expanded(
-              flex: 2,
-              child: _ResourceCell(
-                estadoSaude,
-                color: isHeading ? headingColor : textColor,
-                bold: isHeading,
-              ),
-            ),
-            Expanded(
-              flex: 3,
-              child: _ResourceCell(
-                distancia,
-                color: isHeading ? headingColor : textColor,
-                bold: isHeading,
-              ),
-            ),
-            if (isHeading)
-              const SizedBox(width: 112)
-            else
-              SizedBox(
-                width: 112,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    onPressed: null,
-                    icon: const Icon(Icons.location_on_outlined, size: 11),
-                    label: const Text('Localizar no mapa'),
-                    style: TextButton.styleFrom(
-                      backgroundColor: Colors.black,
-                      foregroundColor: Colors.white,
-                      disabledBackgroundColor: Colors.black,
-                      disabledForegroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
-                      ),
-                      minimumSize: const Size(0, 22),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      textStyle: const TextStyle(
-                        fontSize: 9,
-                        fontWeight: FontWeight.w400,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            SizedBox(
-              width: 24,
-              child: Icon(
-                Icons.chevron_right,
-                size: 19,
-                color: isHeading ? headingColor : Colors.black87,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ResourceCell extends StatelessWidget {
-  final String text;
-  final Color color;
-  final bool bold;
-
-  const _ResourceCell(this.text, {required this.color, required this.bold});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 6),
-      child: Text(
-        text,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          fontSize: bold ? 10 : 11,
-          color: color,
-          fontWeight: bold ? FontWeight.w600 : FontWeight.normal,
-        ),
-      ),
-    );
-  }
-}
-
 class _DetailRow extends StatelessWidget {
   final String label;
   final String value;
@@ -548,4 +526,82 @@ class _DetailRow extends StatelessWidget {
       ),
     );
   }
+}
+
+class _EmpenharTableHeading extends StatelessWidget {
+  final String text;
+
+  const _EmpenharTableHeading(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: const TextStyle(
+        fontFamily: 'Inter',
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+        color: Color(0xFF828282),
+      ),
+    );
+  }
+}
+
+class _EmpenharTableText extends StatelessWidget {
+  final String text;
+
+  const _EmpenharTableText(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: const TextStyle(
+        fontFamily: 'Inter',
+        fontSize: 13,
+        fontWeight: FontWeight.w400,
+        color: Colors.black,
+      ),
+    );
+  }
+}
+class _TableArrow extends StatelessWidget {
+  const _TableArrow();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox(
+      width: 13,
+      height: 17,
+      child: CustomPaint(
+        painter: _TableArrowPainter(),
+      ),
+    );
+  }
+}
+
+class _TableArrowPainter extends CustomPainter {
+  const _TableArrowPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.black87
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final path = Path()
+      ..moveTo(2, 1)
+      ..lineTo(11, 8.5)
+      ..lineTo(2, 16);
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
