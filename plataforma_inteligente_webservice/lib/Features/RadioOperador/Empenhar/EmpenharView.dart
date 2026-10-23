@@ -266,7 +266,13 @@ class _EmpenharViewState extends State<EmpenharView> {
                       distancia: resource.distanciaAproximada,
                       isSelected: _selectedResource?.nome == resource.nome,
                       onSelect: () {
-                        setState(() => _selectedResource = resource);
+                        setState(() {
+                          if (_selectedResource?.nome == resource.nome) {
+                            _selectedResource = null;
+                          } else {
+                            _selectedResource = resource;
+                          }
+                        });
                       },
                     ),
                 ],
@@ -381,20 +387,21 @@ class _ResourceRow extends StatelessWidget {
           children: [
             SizedBox(
               width: 28,
-              child:
-                  isHeading
-                      ? const SizedBox.shrink()
-                      : Checkbox(
-                        value: isSelected,
-                        onChanged: onSelect == null ? null : (_) => onSelect!(),
-                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        visualDensity: const VisualDensity(
-                          horizontal: -4,
-                          vertical: -4,
-                        ),
-                        side: const BorderSide(color: Colors.black87, width: 1),
-                        activeColor: const Color(0xFF30479A),
+              child: isHeading
+                  ? const SizedBox.shrink()
+                  : Radio<bool>(
+                      value: true,
+                      groupValue: isSelected ? true : null,
+                      onChanged: onSelect == null
+                          ? null
+                          : (_) => onSelect!(),
+                      activeColor: const Color(0xFF30479A),
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      visualDensity: const VisualDensity(
+                        horizontal: -4,
+                        vertical: -4,
                       ),
+                    ),
             ),
             Expanded(
               flex: 3,
