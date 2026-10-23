@@ -348,7 +348,11 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
       const DataColumn(label: _TableHeading('Apelido')),
       const DataColumn(label: _TableHeading('Município')),
       const DataColumn(label: _TableHeading('Bairro')),
-      const DataColumn(label: _TableHeading('Recurso solicitado')),
+      DataColumn(
+        label: _TableHeading(
+          hasAssignmentAction ? 'Recurso solicitado' : 'Recurso empenhado',
+        ),
+      ),
       if (hasAssignmentAction)
         const DataColumn(
           label: SizedBox(width: 85),
