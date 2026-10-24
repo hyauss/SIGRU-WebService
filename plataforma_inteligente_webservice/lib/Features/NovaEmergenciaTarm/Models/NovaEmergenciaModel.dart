@@ -10,6 +10,7 @@ class NovaEmergenciaModel {
 
   String id;
   String? ocorrenciaAssociadaId;
+  final String? motivoAbandonoCena;
   DateTime? registradaEm;
   DateTime? finalizadaEm;
   String numeroEmergencia;
@@ -162,6 +163,7 @@ class NovaEmergenciaModel {
     this.quantidadeVitimas,
     this.orgaoAcionado,
     this.retornoOrgao,
+    this.motivoAbandonoCena,
   });
 
   factory NovaEmergenciaModel.fromJson(Map<String, dynamic> json) {
@@ -305,6 +307,7 @@ class NovaEmergenciaModel {
       quantidadeVitimas: int.tryParse(
         json['triagemTarm']?['quantidadeVitimas']?.toString() ?? '',
       ),
+      motivoAbandonoCena: json['motivoAbandonoCena']?.toString(),
     );
   }
 

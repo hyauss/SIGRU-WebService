@@ -29,6 +29,11 @@ class MotivoBadge extends StatelessWidget {
       case 'Atendido por outro órgão':
         bgColor = const Color(0xFFEDEA9E); // Verde amarelado
         break;
+      case 'Abandono de cena':
+      case 'ABANDONO_CENA':
+        bgColor = const Color(0xFFAA2527);
+        textColor = Colors.white;
+        break;
       default:
         bgColor = const Color(0xFFF2F2F2);
     }
