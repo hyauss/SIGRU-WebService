@@ -16,6 +16,7 @@ class CruWebSocketService {
     void Function(Map<String, dynamic>)? onAguardandoLiberacaoRo,
     void Function(Map<String, dynamic>)? onAtualizarPainelRo,
     void Function(Map<String, dynamic>)? onAbandonoCena,
+    void Function(Map<String, dynamic>)? onAtualizarEmergenciasMr,
   }) async {
     final token = await SecureStorage.getToken();
 
@@ -34,7 +35,9 @@ class CruWebSocketService {
     final channel = WebSocketChannel.connect(wsUri);
     _channel = channel;
 
-    debugPrint('[WS CRU] Tentando conectar: $wsUri');
+    debugPrint(
+      '[WS CRU] Tentando conectar: ${wsUri.replace(query: '')}',
+    );
 
     await channel.ready;
 
@@ -72,6 +75,9 @@ class CruWebSocketService {
 
             case 'ABANDONO_CENA':
               onAbandonoCena?.call(dados);
+              break;
+            case 'ATUALIZAR_EMERGENCIAS_MR':
+              onAtualizarEmergenciasMr?.call(dados);
               break;
           }
         } catch (e) {

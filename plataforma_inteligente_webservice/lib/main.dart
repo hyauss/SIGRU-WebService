@@ -231,6 +231,20 @@ class _AppComNotificacoesState extends State<AppComNotificacoes> {
           _notificacoesPendentes.add(dados);
           _exibirProximaNotificacao();
         },
+
+        onAtualizarEmergenciasMr: (dados) async {
+          if (!mounted || _encerrando) return;
+
+          if (_loginViewModel?.role != UserRoleEnum.medicalRegulator) {
+            return;
+          }
+
+          debugPrint('[WS CRU] Atualizando emergências do MR');
+
+          await context
+              .read<MedicoReguladorEmergencieViewModel>()
+              .loadEmergencias(silencioso: true);
+        },
       );
 
       if (!mounted) {
