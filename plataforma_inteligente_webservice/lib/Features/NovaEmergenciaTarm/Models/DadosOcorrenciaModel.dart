@@ -116,7 +116,8 @@ enum StatusEmergencia {
   mrOrientou('MR orientou'),
   desistencia('Desistência'),
   riscoRelatado('Risco relatado'),
-  atendidoPorOutroOrgao('Atendido por outro órgão');
+  atendidoPorOutroOrgao('Atendido por outro órgão'),
+  abandonoCena('Abandono de cena');
 
   final String label;
 
@@ -159,7 +160,8 @@ enum StatusEmergencia {
         return StatusEmergencia.atendidoPorOutroOrgao;
       case 'AGUARDANDO_FINALIZACAO':
         return StatusEmergencia.aguardandoFinalizacao;
-
+      case 'ABANDONO_CENA':
+        return StatusEmergencia.abandonoCena;
       case 'ATENDIMENTO_REALIZADO':
         return StatusEmergencia.atendimentoRealizado;
       default:

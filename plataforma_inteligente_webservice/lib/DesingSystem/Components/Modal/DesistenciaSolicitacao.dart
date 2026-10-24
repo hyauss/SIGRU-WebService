@@ -138,10 +138,8 @@ class DesistenciaSolicitacaoModal extends StatelessWidget {
                     height: 38,
                     child: ElevatedButton(
                       onPressed: () {
-                        if (onConfirmar != null) {
-                          onConfirmar!();
-                        }
                         Navigator.of(context).pop();
+                        onConfirmar?.call();
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: buttonBg,

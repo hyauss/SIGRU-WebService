@@ -68,6 +68,12 @@ class StatusBadge extends StatelessWidget {
       case 'Aguardando finalização':
         bgColor = const Color(0xFFE9D8FD);
         break;
+
+      case 'Abandono de cena':
+      case 'ABANDONO_CENA':
+        bgColor = const Color(0xFFAA2527);
+        textColor = Colors.white;
+        break;
       
       case 'Aguardando confirmação da ambulância':
         bgColor = const Color(0xFFBE8E35);

@@ -19,15 +19,30 @@ class ActiveEmergencieViewModel extends ChangeNotifier {
   bool get isEmpty => _filteredEmergencias.isEmpty && !_isLoading;
 
   /// Carrega a lista chamando o Service
-  Future<void> loadEmergencias({bool forceEmpty = false}) async {
-    _isLoading = true;
-    notifyListeners(); // Avisa a View para mostrar o indicador de carregamento
+  Future<void> loadEmergencias({
+    bool forceEmpty = false,
+    bool silencioso = false,
+  }) async {
+    if (!silencioso) {
+      _isLoading = true;
+      notifyListeners();
+    }
 
-    _allEmergencias = await _service.fetchEmergencias(forceEmpty: forceEmpty);
-    _filterEmergencias();
+    try {
+      final emergencias = await _service.fetchEmergencias(
+        forceEmpty: forceEmpty,
+      );
 
-    _isLoading = false;
-    notifyListeners(); // Avisa a View que os dados chegaram!
+      _allEmergencias = emergencias;
+      _filterEmergencias();
+
+      notifyListeners();
+    } finally {
+      if (!silencioso) {
+        _isLoading = false;
+        notifyListeners();
+      }
+    }
   }
 
   /// Filtra a lista de chamados conforme o usuário digita na busca

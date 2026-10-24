@@ -25,6 +25,9 @@ import 'package:plataforma_inteligente_webservice/Features/MedicoReguladorEmerge
 import 'package:plataforma_inteligente_webservice/Features/MedicoReguladorEmergencias/MedicoReguladorEmergencieViewModel.dart';
 import 'package:plataforma_inteligente_webservice/Features/RadioOperador/PainelPrincipal/PainelPrincipalService.dart';
 import 'package:plataforma_inteligente_webservice/Features/RadioOperador/PainelPrincipal/PainelPrincipalViewModel.dart';
+import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Modal/AbandonoCenaModal.dart';
+import 'package:plataforma_inteligente_webservice/Features/EmergenciasAtivas/ActiveEmergencieViewModel.dart';
+import 'package:plataforma_inteligente_webservice/Features/EmergenciasAtivas/ActiveEmergencieService.dart';
 
 
 void main() {
@@ -53,6 +56,11 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (_) => PainelPrincipalViewModel(
             PainelPrincipalService(),
+          ),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => ActiveEmergencieViewModel(
+            ActiveEmergencieService(),
           ),
         ),
       ],
@@ -101,20 +109,31 @@ class _AppComNotificacoesState extends State<AppComNotificacoes> {
   void _verificarAutenticacao() {
     final role = _loginViewModel?.role;
 
-    debugPrint('[WS CRU] Verificando usuário. Role: $role');
-
     final usuarioAutorizado =
         role == UserRoleEnum.medicalRegulator ||
-        role == UserRoleEnum.radioOperator;
+        role == UserRoleEnum.radioOperator ||
+        role == UserRoleEnum.assistantTechnician;
+
+    debugPrint(
+      '[WS CRU] Role: $role | '
+      'Autorizado: $usuarioAutorizado | '
+      'Conectado: $_conectado | '
+      'Conectando: $_conectando | '
+      'Encerrando: $_encerrando',
+    );
 
     if (usuarioAutorizado && !_conectado && !_conectando && !_encerrando) {
+      debugPrint('[WS CRU] Iniciando conexão WebSocket...');
       _conectarWebSocket();
     } else if (!usuarioAutorizado && (_conectado || _conectando)) {
+      debugPrint('[WS CRU] Desconectando WebSocket...');
       _desconectarWebSocket();
     }
   }
 
   Future<void> _conectarWebSocket() async {
+    debugPrint('[WS CRU] Entrou no método _conectarWebSocket');
+    
     _conectando = true;
 
     try {
@@ -172,7 +191,124 @@ class _AppComNotificacoesState extends State<AppComNotificacoes> {
             '${dados['placaAmbulancia']}',
           );
 
-          await context.read<PainelPrincipalViewModel>().loadPanel();
+          await context
+            .read<PainelPrincipalViewModel>()
+            .loadPanel(silencioso: true);
+        },
+
+        onAtualizarPainelRo: (dados) async {
+          if (!mounted || _encerrando) return;
+
+          if (_loginViewModel?.role != UserRoleEnum.radioOperator) {
+            return;
+          }
+
+          debugPrint('[WS CRU] Atualização solicitada para o painel RO');
+
+          await context
+              .read<PainelPrincipalViewModel>()
+              .loadPanel(silencioso: true);
+        },
+
+        onAbandonoCena: (dados) {
+          if (!mounted || _encerrando) return;
+
+          debugPrint(
+            '[WS CRU] Abandono de cena na ocorrência: '
+            '${dados['ocorrenciaId']}',
+          );
+
+          final role = _loginViewModel?.role;
+
+          // Atualiza o painel do Rádio Operador.
+          if (role == UserRoleEnum.radioOperator) {
+            context
+                .read<PainelPrincipalViewModel>()
+                .loadPanel(silencioso: true);
+          }
+
+          // Atualiza a lista de emergências do Médico Regulador.
+          if (role == UserRoleEnum.medicalRegulator) {
+            context
+                .read<MedicoReguladorEmergencieViewModel>()
+                .loadEmergencias(silencioso: true);
+          }
+
+          // Adiciona a notificação à fila compartilhada.
+          _notificacoesPendentes.add(dados);
+          _exibirProximaNotificacao();
+        },
+
+        onAtualizarEmergenciasMr: (dados) async {
+          if (!mounted || _encerrando) return;
+
+          if (_loginViewModel?.role != UserRoleEnum.medicalRegulator) {
+            return;
+          }
+
+          debugPrint('[WS CRU] Atualizando emergências do MR');
+
+          await context
+              .read<MedicoReguladorEmergencieViewModel>()
+              .loadEmergencias(silencioso: true);
+        },
+
+        onAguardandoFinalizacaoMr: (dados) async {
+          if (!mounted || _encerrando) return;
+
+          if (_loginViewModel?.role != UserRoleEnum.medicalRegulator) {
+            return;
+          }
+
+          debugPrint(
+            '[WS CRU] Ambulância liberada. Atualizando MR: '
+            '${dados['ocorrenciaId']}',
+          );
+
+          await context
+              .read<MedicoReguladorEmergencieViewModel>()
+              .loadEmergencias(silencioso: true);
+        },
+
+        onEmergenciaFinalizada: (dados) async {
+          if (!mounted || _encerrando) return;
+
+          final role = _loginViewModel?.role;
+
+          debugPrint(
+            '[WS CRU] Emergência finalizada: ${dados['ocorrenciaId']}',
+          );
+
+          if (role == UserRoleEnum.radioOperator) {
+            await context
+                .read<PainelPrincipalViewModel>()
+                .loadPanel(silencioso: true);
+          }
+
+          if (role == UserRoleEnum.assistantTechnician) {
+            await context
+                .read<ActiveEmergencieViewModel>()
+                .loadEmergencias(silencioso: true);
+          }
+        },
+
+        onAtualizarEmergenciasTarm: (dados) async {
+          if (!mounted || _encerrando) return;
+
+          if (_loginViewModel?.role != UserRoleEnum.assistantTechnician) {
+            return;
+          }
+
+          debugPrint(
+            '[WS TARM] Atualizando emergência: ${dados['ocorrenciaId']}'
+            ' | Status: ${dados['status']}',
+          );
+
+          await context
+              .read<ActiveEmergencieViewModel>()
+              .loadEmergencias(silencioso: true);
+
+          debugPrint('[WS TARM] Lista de emergências atualizada!');
         },
       );
 
@@ -183,7 +319,8 @@ class _AppComNotificacoesState extends State<AppComNotificacoes> {
 
       final role = _loginViewModel?.role;
       if (role != UserRoleEnum.medicalRegulator &&
-          role != UserRoleEnum.radioOperator) {
+          role != UserRoleEnum.radioOperator &&
+          role != UserRoleEnum.assistantTechnician) {
         await _webSocketService.desconectar();
         return;
       }
@@ -235,16 +372,57 @@ class _AppComNotificacoesState extends State<AppComNotificacoes> {
     }
 
     try {
-      await showDialog<void>(
-        context: navigator.context,
-        barrierDismissible: false,
-        builder: (context) => DesistenciaSolicitacaoModal(
-          ocorrenciaOriginalId: dados['ocorrenciaOriginalId']?.toString() ?? '',
-          solicitacaoCancelada: dados['solicitacaoCancelada']?.toString() ?? '',
-          dataHora: dataFormatada,
-          motivoCancelamento: dados['motivoCancelamento']?.toString() ?? '',
-        ),
-      );
+      if (dados['tipo'] == 'DESISTENCIA') {
+        await showDialog<void>(
+          context: navigator.context,
+          barrierDismissible: false,
+          builder: (context) => DesistenciaSolicitacaoModal(
+            ocorrenciaOriginalId:
+                dados['ocorrenciaOriginalId']?.toString() ?? '',
+            solicitacaoCancelada:
+                dados['solicitacaoCancelada']?.toString() ?? '',
+            dataHora: dataFormatada,
+            motivoCancelamento:
+                dados['motivoCancelamento']?.toString() ?? '',
+          ),
+        );
+
+        // O modal foi fechado. Atualiza a lista correspondente ao perfil.
+        if (!mounted || _encerrando) return;
+
+        final role = _loginViewModel?.role;
+
+        if (role == UserRoleEnum.medicalRegulator) {
+          debugPrint('[WS CRU] Desistência confirmada. Atualizando MR.');
+
+          await context
+              .read<MedicoReguladorEmergencieViewModel>()
+              .loadEmergencias(silencioso: true);
+        }
+
+        if (role == UserRoleEnum.radioOperator) {
+          debugPrint('[WS CRU] Desistência confirmada. Atualizando RO.');
+
+          await context
+              .read<PainelPrincipalViewModel>()
+              .loadPanel(silencioso: true);
+        }
+      } else if (dados['tipo'] == 'ABANDONO_CENA') {
+        await showDialog<void>(
+          context: navigator.context,
+          barrierDismissible: false,
+          builder: (context) => AbandonoCenaModal(
+            numeroEmergencia:
+                dados['numeroEmergencia']?.toString() ?? '',
+            ocorrenciaId:
+                dados['ocorrenciaId']?.toString() ?? '',
+            dataHora: dataFormatada,
+            placaAmbulancia:
+                dados['placaAmbulancia']?.toString(),
+            motivoAbandono: dados['motivoAbandono']?.toString() ?? '',
+          ),
+        );
+      }
     } finally {
       _modalAberto = false;
 
