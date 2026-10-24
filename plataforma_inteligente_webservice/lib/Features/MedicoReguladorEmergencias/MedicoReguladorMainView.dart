@@ -15,6 +15,9 @@ import 'MedicoReguladorEmergenciaModel.dart';
 import 'MedicoReguladorEmergencieService.dart';
 import 'MedicoReguladorEmergencieViewModel.dart';
 
+import '../HistoricoEmergencias/HistoricoEmergencieService.dart';
+import '../HistoricoEmergencias/HistoricoEmergencieViewModel.dart';
+
 class MedicoReguladorMainView extends StatelessWidget {
   const MedicoReguladorMainView({Key? key}) : super(key: key);
 
@@ -34,9 +37,17 @@ class _MedicoReguladorMainContent extends StatefulWidget {
 
 class __MedicoReguladorMainContentState extends State<_MedicoReguladorMainContent> {
 
+  late final HistoricoEmergencieViewModel _historicoViewModel;
+
   @override
   void initState() {
     super.initState();
+
+    _historicoViewModel = HistoricoEmergencieViewModel(
+      HistoricoEmergencieService(),
+    );
+
+    _historicoViewModel.addListener(_onHistoricoChanged);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -44,7 +55,20 @@ class __MedicoReguladorMainContentState extends State<_MedicoReguladorMainConten
       context
           .read<MedicoReguladorEmergencieViewModel>()
           .loadEmergencias();
+
+      _historicoViewModel.loadHistorico();
     });
+  }
+
+  void _onHistoricoChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _historicoViewModel.removeListener(_onHistoricoChanged);
+    _historicoViewModel.dispose();
+    super.dispose();
   }
 
   EmergencyTab _activeTab = EmergencyTab.ativas;
@@ -78,6 +102,10 @@ class __MedicoReguladorMainContentState extends State<_MedicoReguladorMainConten
                           setState(() {
                             _activeTab = tab;
                           });
+
+                          if (tab == EmergencyTab.historico) {
+                            _historicoViewModel.loadHistorico();
+                          }
                         },
                       ),
                       SizedBox(
@@ -85,9 +113,13 @@ class __MedicoReguladorMainContentState extends State<_MedicoReguladorMainConten
                         child: SearchInputField(
                           hintText: 'Buscar...',
                           onChanged: (value) {
-                            context
-                                .read<MedicoReguladorEmergencieViewModel>()
-                                .filterSearch(value);
+                            if (_activeTab == EmergencyTab.ativas) {
+                              context
+                                  .read<MedicoReguladorEmergencieViewModel>()
+                                  .filterSearch(value);
+                            } else {
+                              _historicoViewModel.filterSearch(value);
+                            }
                           },
                         ),
                       ),
@@ -96,15 +128,15 @@ class __MedicoReguladorMainContentState extends State<_MedicoReguladorMainConten
                   const SizedBox(height: 20),
 
                   // Alternância de Tabelas (Ativas x Histórico)
-                  if (viewModel.isLoading)
-                    const Center(
-                      child: Padding(
-                        padding: EdgeInsets.all(40.0),
-                        child: CircularProgressIndicator(),
-                      ),
-                    )
-                  else if (_activeTab == EmergencyTab.ativas) ...[
-                    if (viewModel.emergencias.isEmpty)
+                  if (_activeTab == EmergencyTab.ativas) ...[
+                    if (viewModel.isLoading)
+                      const Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(40),
+                          child: CircularProgressIndicator(),
+                        ),
+                      )
+                    else if (viewModel.emergencias.isEmpty)
                       _buildEmptyState('Sem emergências ativas')
                     else
                       MedicoReguladorTableWidget(
@@ -114,11 +146,18 @@ class __MedicoReguladorMainContentState extends State<_MedicoReguladorMainConten
                         },
                       ),
                   ] else ...[
-                    if (viewModel.historico.isEmpty)
+                    if (_historicoViewModel.isLoading)
+                      const Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(40),
+                          child: CircularProgressIndicator(),
+                        ),
+                      )
+                    else if (_historicoViewModel.historico.isEmpty)
                       _buildEmptyState('Sem emergências no histórico')
                     else
                       HistoricoTableWidget(
-                        historico: viewModel.historico,
+                        historico: _historicoViewModel.historico,
                       ),
                   ],
                 ],

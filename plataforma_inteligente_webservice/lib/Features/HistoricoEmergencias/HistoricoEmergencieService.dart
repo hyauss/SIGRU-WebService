@@ -78,6 +78,10 @@ class HistoricoEmergencieService {
 
           if (rawStatus == 'ABANDONO_CENA') {
             motivo = 'Abandono de cena';
+          } else if (rawStatus == 'ATENDIMENTO_REALIZADO') {
+            motivo = 'Atendimento realizado';
+          } else if (rawStatus == 'ATENDIDO_POR_OUTRO_ORGAO') {
+            motivo = 'Atendido por outro órgão';
           } else if (rawStatus == 'DESISTENCIA') {
             motivo = 'Desistência';
           } else if (rawStatus == 'CANCELADA') {
