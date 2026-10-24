@@ -36,7 +36,6 @@ class _EmergenciasMainViewState extends State<EmergenciasMainView> {
     );
 
     _historicoViewModel.addListener(_onStateChanged);
-    _historicoViewModel.loadHistorico();
   }
 
   @override
@@ -76,9 +75,14 @@ class _EmergenciasMainViewState extends State<EmergenciasMainView> {
 
   void _onTabChanged(EmergencyTab newTab) {
     if (_currentTab == newTab) return;
+
     setState(() {
       _currentTab = newTab;
     });
+
+    if (newTab == EmergencyTab.historico) {
+      _historicoViewModel.loadHistorico();
+    }
   }
 
   @override

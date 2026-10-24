@@ -31,7 +31,12 @@ class _HistoricoEmergencieViewState
     );
 
     _viewModel.addListener(_onStateChanged);
-    _viewModel.loadHistorico();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
+      _viewModel.loadHistorico();
+    });
   }
 
   void _onStateChanged() {
