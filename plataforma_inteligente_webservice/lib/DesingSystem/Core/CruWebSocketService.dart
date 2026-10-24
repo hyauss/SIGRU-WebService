@@ -4,7 +4,6 @@ import 'dart:convert';
 import 'package:web_socket_channel/web_socket_channel.dart';
 import 'package:plataforma_inteligente_webservice/DesingSystem/Core/SecureStorage.dart';
 import 'package:plataforma_inteligente_webservice/DesingSystem/Core/ApiConfig.dart';
-
 import 'package:flutter/foundation.dart';
 
 class CruWebSocketService {
@@ -16,6 +15,7 @@ class CruWebSocketService {
     void Function(Map<String, dynamic>)? onRiscoRelatado,
     void Function(Map<String, dynamic>)? onAguardandoLiberacaoRo,
     void Function(Map<String, dynamic>)? onAtualizarPainelRo,
+    void Function(Map<String, dynamic>)? onAbandonoCena,
   }) async {
     final token = await SecureStorage.getToken();
 
@@ -44,28 +44,40 @@ class CruWebSocketService {
       (mensagem) {
         debugPrint('[WS CRU] Mensagem recebida: $mensagem');
 
-        final dados = jsonDecode(mensagem as String);
+        try {
+          final dados = jsonDecode(mensagem as String);
 
-        if (dados is! Map<String, dynamic>) return;
+          if (dados is! Map<String, dynamic>) return;
 
-        switch (dados['tipo']) {
-          case 'DESISTENCIA':
+          switch (dados['tipo']) {
+            case 'DESISTENCIA':
               onDesistencia(dados);
               break;
 
-          case 'TRIAGEM_CONCLUIDA':
+            case 'TRIAGEM_CONCLUIDA':
               onTriagemConcluida?.call(dados);
               break;
-              
-          case 'RISCO_RELATADO':
+
+            case 'RISCO_RELATADO':
               onRiscoRelatado?.call(dados);
               break;
-          case 'AGUARDANDO_LIBERACAO_RO':
+
+            case 'AGUARDANDO_LIBERACAO_RO':
               onAguardandoLiberacaoRo?.call(dados);
               break;
-          case 'ATUALIZAR_PAINEL_RO':
+
+            case 'ATUALIZAR_PAINEL_RO':
               onAtualizarPainelRo?.call(dados);
               break;
+
+            case 'ABANDONO_CENA':
+              onAbandonoCena?.call(dados);
+              break;
+          }
+        } catch (e) {
+          debugPrint(
+            '[WS CRU] Erro ao processar mensagem: $e',
+          );
         }
       },
       onError: (erro) {
@@ -74,7 +86,7 @@ class CruWebSocketService {
       onDone: () {
         debugPrint('[WS CRU] Conexão encerrada');
       },
-  );
+    );
   }
 
   Future<void> desconectar() async {

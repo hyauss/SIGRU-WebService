@@ -25,6 +25,7 @@ import 'package:plataforma_inteligente_webservice/Features/MedicoReguladorEmerge
 import 'package:plataforma_inteligente_webservice/Features/MedicoReguladorEmergencias/MedicoReguladorEmergencieViewModel.dart';
 import 'package:plataforma_inteligente_webservice/Features/RadioOperador/PainelPrincipal/PainelPrincipalService.dart';
 import 'package:plataforma_inteligente_webservice/Features/RadioOperador/PainelPrincipal/PainelPrincipalViewModel.dart';
+import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Modal/AbandonoCenaModal.dart';
 
 
 void main() {
@@ -103,7 +104,8 @@ class _AppComNotificacoesState extends State<AppComNotificacoes> {
 
     final usuarioAutorizado =
         role == UserRoleEnum.medicalRegulator ||
-        role == UserRoleEnum.radioOperator;
+        role == UserRoleEnum.radioOperator ||
+        role == UserRoleEnum.assistantTechnician;
 
     debugPrint(
       '[WS CRU] Role: $role | '
@@ -200,6 +202,35 @@ class _AppComNotificacoesState extends State<AppComNotificacoes> {
               .read<PainelPrincipalViewModel>()
               .loadPanel(silencioso: true);
         },
+
+        onAbandonoCena: (dados) {
+          if (!mounted || _encerrando) return;
+
+          debugPrint(
+            '[WS CRU] Abandono de cena na ocorrência: '
+            '${dados['ocorrenciaId']}',
+          );
+
+          final role = _loginViewModel?.role;
+
+          // Atualiza o painel do Rádio Operador.
+          if (role == UserRoleEnum.radioOperator) {
+            context
+                .read<PainelPrincipalViewModel>()
+                .loadPanel(silencioso: true);
+          }
+
+          // Atualiza a lista de emergências do Médico Regulador.
+          if (role == UserRoleEnum.medicalRegulator) {
+            context
+                .read<MedicoReguladorEmergencieViewModel>()
+                .loadEmergencias(silencioso: true);
+          }
+
+          // Adiciona a notificação à fila compartilhada.
+          _notificacoesPendentes.add(dados);
+          _exibirProximaNotificacao();
+        },
       );
 
       if (!mounted) {
@@ -209,7 +240,8 @@ class _AppComNotificacoesState extends State<AppComNotificacoes> {
 
       final role = _loginViewModel?.role;
       if (role != UserRoleEnum.medicalRegulator &&
-          role != UserRoleEnum.radioOperator) {
+          role != UserRoleEnum.radioOperator &&
+          role != UserRoleEnum.assistantTechnician) {
         await _webSocketService.desconectar();
         return;
       }
@@ -261,16 +293,36 @@ class _AppComNotificacoesState extends State<AppComNotificacoes> {
     }
 
     try {
-      await showDialog<void>(
-        context: navigator.context,
-        barrierDismissible: false,
-        builder: (context) => DesistenciaSolicitacaoModal(
-          ocorrenciaOriginalId: dados['ocorrenciaOriginalId']?.toString() ?? '',
-          solicitacaoCancelada: dados['solicitacaoCancelada']?.toString() ?? '',
-          dataHora: dataFormatada,
-          motivoCancelamento: dados['motivoCancelamento']?.toString() ?? '',
-        ),
-      );
+      if (dados['tipo'] == 'DESISTENCIA') {
+        await showDialog<void>(
+          context: navigator.context,
+          barrierDismissible: false,
+          builder: (context) => DesistenciaSolicitacaoModal(
+            ocorrenciaOriginalId:
+                dados['ocorrenciaOriginalId']?.toString() ?? '',
+            solicitacaoCancelada:
+                dados['solicitacaoCancelada']?.toString() ?? '',
+            dataHora: dataFormatada,
+            motivoCancelamento:
+                dados['motivoCancelamento']?.toString() ?? '',
+          ),
+        );
+      } else if (dados['tipo'] == 'ABANDONO_CENA') {
+        await showDialog<void>(
+          context: navigator.context,
+          barrierDismissible: false,
+          builder: (context) => AbandonoCenaModal(
+            numeroEmergencia:
+                dados['numeroEmergencia']?.toString() ?? '',
+            ocorrenciaId:
+                dados['ocorrenciaId']?.toString() ?? '',
+            dataHora: dataFormatada,
+            placaAmbulancia:
+                dados['placaAmbulancia']?.toString(),
+            motivoAbandono: dados['motivoAbandono']?.toString() ?? '',
+          ),
+        );
+      }
     } finally {
       _modalAberto = false;
 

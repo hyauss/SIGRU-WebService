@@ -73,17 +73,21 @@ class HistoricoEmergencieService {
               ? '${data.hour.toString().padLeft(2, '0')}:${data.minute.toString().padLeft(2, '0')}:${data.second.toString().padLeft(2, '0')} ${data.day.toString().padLeft(2, '0')}/${data.month.toString().padLeft(2, '0')}/${data.year}'
               : 'Não registrado';
 
-          // Determinação do motivo
+          // Determinação do motivo de encerramento
           String motivo = 'Finalizado';
-          if (item['motivo'] != null && item['motivo'].toString().isNotEmpty) {
-            motivo = item['motivo'].toString();
-          } else if (regulacao?['motivoFinalizacao'] != null &&
-              regulacao!['motivoFinalizacao'].toString().isNotEmpty) {
-            motivo = regulacao['motivoFinalizacao'].toString();
+
+          if (rawStatus == 'ABANDONO_CENA') {
+            motivo = 'Abandono de cena';
           } else if (rawStatus == 'DESISTENCIA') {
             motivo = 'Desistência';
           } else if (rawStatus == 'CANCELADA') {
             motivo = 'Cancelado';
+          } else if (item['motivo'] != null &&
+              item['motivo'].toString().trim().isNotEmpty) {
+            motivo = item['motivo'].toString();
+          } else if (regulacao?['motivoFinalizacao'] != null &&
+              regulacao!['motivoFinalizacao'].toString().trim().isNotEmpty) {
+            motivo = regulacao['motivoFinalizacao'].toString();
           } else if (regulacao?['precisaAmbulancia'] == false) {
             motivo = 'MR orientou';
           }
