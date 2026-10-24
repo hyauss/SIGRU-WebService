@@ -17,6 +17,9 @@ class CruWebSocketService {
     void Function(Map<String, dynamic>)? onAtualizarPainelRo,
     void Function(Map<String, dynamic>)? onAbandonoCena,
     void Function(Map<String, dynamic>)? onAtualizarEmergenciasMr,
+    void Function(Map<String, dynamic>)? onAguardandoFinalizacaoMr,
+    void Function(Map<String, dynamic>)? onEmergenciaFinalizada,
+    void Function(Map<String, dynamic>)? onAtualizarEmergenciasTarm,
   }) async {
     final token = await SecureStorage.getToken();
 
@@ -78,6 +81,20 @@ class CruWebSocketService {
               break;
             case 'ATUALIZAR_EMERGENCIAS_MR':
               onAtualizarEmergenciasMr?.call(dados);
+              break;
+            case 'AGUARDANDO_FINALIZACAO_MR':
+              onAguardandoFinalizacaoMr?.call(dados);
+              break;
+            case 'EMERGENCIA_FINALIZADA':
+              onEmergenciaFinalizada?.call(dados);
+              break;
+            case 'ATUALIZAR_EMERGENCIAS_TARM':
+              debugPrint(
+                '[WS CRU] Atualização solicitada para o TARM: '
+                '${dados['ocorrenciaId']}',
+              );
+
+              onAtualizarEmergenciasTarm?.call(dados);
               break;
           }
         } catch (e) {

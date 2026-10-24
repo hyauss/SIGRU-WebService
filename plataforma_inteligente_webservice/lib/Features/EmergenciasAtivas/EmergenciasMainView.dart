@@ -10,8 +10,8 @@ import '../../DesingSystem/Components/Table/HistoricoTableWidget.dart';
 import '../../DesingSystem/Components/Tabs/EmergencyTabsWidget.dart';
 import '../HistoricoEmergencias/HistoricoEmergencieService.dart';
 import '../HistoricoEmergencias/HistoricoEmergencieViewModel.dart';
-import 'ActiveEmergencieService.dart';
 import 'ActiveEmergencieViewModel.dart';
+import 'package:provider/provider.dart';
 
 class EmergenciasMainView extends StatefulWidget {
   const EmergenciasMainView({Key? key}) : super(key: key);
@@ -25,18 +25,32 @@ class _EmergenciasMainViewState extends State<EmergenciasMainView> {
 
   late final ActiveEmergencieViewModel _activeViewModel;
   late final HistoricoEmergencieViewModel _historicoViewModel;
+  bool _inicializado = false;
 
   @override
   void initState() {
     super.initState();
-    _activeViewModel = ActiveEmergencieViewModel(ActiveEmergencieService());
-    _historicoViewModel = HistoricoEmergencieViewModel(HistoricoEmergencieService());
 
-    _activeViewModel.addListener(_onStateChanged);
+    _historicoViewModel = HistoricoEmergencieViewModel(
+      HistoricoEmergencieService(),
+    );
+
     _historicoViewModel.addListener(_onStateChanged);
-
-    _activeViewModel.loadEmergencias();
     _historicoViewModel.loadHistorico();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    if (!_inicializado) {
+      _inicializado = true;
+
+      _activeViewModel = context.read<ActiveEmergencieViewModel>();
+
+      _activeViewModel.addListener(_onStateChanged);
+      _activeViewModel.loadEmergencias();
+    }
   }
 
   void _onStateChanged() {
@@ -47,6 +61,8 @@ class _EmergenciasMainViewState extends State<EmergenciasMainView> {
   void dispose() {
     _activeViewModel.removeListener(_onStateChanged);
     _historicoViewModel.removeListener(_onStateChanged);
+    _historicoViewModel.dispose();
+
     super.dispose();
   }
 
