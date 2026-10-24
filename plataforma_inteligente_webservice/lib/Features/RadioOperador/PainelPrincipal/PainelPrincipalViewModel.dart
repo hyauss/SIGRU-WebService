@@ -15,6 +15,8 @@ class PainelPrincipalViewModel extends ChangeNotifier {
   List<PainelResourceModel> _resources = [];
   bool _isLoading = false;
   String? _error;
+  bool _isRefreshing = false;
+  bool _pendingRefresh = false;
 
   List<PainelEmergencyModel> get unassignedEmergencies =>
       _unassignedEmergencies;
@@ -23,26 +25,55 @@ class PainelPrincipalViewModel extends ChangeNotifier {
   bool get isLoading => _isLoading;
   String? get error => _error;
 
-  Future<void> loadPanel() async {
-    _isLoading = true;
-    _error = null;
-    notifyListeners();
-
-    try {
-      final results = await Future.wait([
-        _service.fetchUnassignedEmergencies(),
-        _service.fetchAssignedEmergencies(),
-        _service.fetchResources(),
-      ]);
-      _unassignedEmergencies = results[0] as List<PainelEmergencyModel>;
-      _assignedEmergencies = results[1] as List<PainelEmergencyModel>;
-      _resources = results[2] as List<PainelResourceModel>;
-    } catch (exception) {
-      _error = 'Não foi possível carregar o painel: $exception';
-    } finally {
-      _isLoading = false;
-      notifyListeners();
+  Future<void> loadPanel({bool silencioso = false}) async {
+    if (_isRefreshing) {
+      _pendingRefresh = true;
+      return;
     }
+
+    _isRefreshing = true;
+
+    do {
+      _pendingRefresh = false;
+
+      if (!silencioso) {
+        _isLoading = true;
+        notifyListeners();
+      }
+
+      _error = null;
+
+      try {
+        final results = await Future.wait([
+          _service.fetchUnassignedEmergencies(),
+          _service.fetchAssignedEmergencies(),
+          _service.fetchResources(),
+        ]);
+
+        _unassignedEmergencies =
+            results[0] as List<PainelEmergencyModel>;
+
+        _assignedEmergencies =
+            results[1] as List<PainelEmergencyModel>;
+
+        _resources =
+            results[2] as List<PainelResourceModel>;
+
+      } catch (exception) {
+        _error = 'Não foi possível carregar o painel: $exception';
+        debugPrint('[Painel RO] Erro ao atualizar: $exception');
+
+      } finally {
+        _isLoading = false;
+        notifyListeners();
+      }
+
+      // Atualizações subsequentes são silenciosas.
+      silencioso = true;
+
+    } while (_pendingRefresh);
+
+    _isRefreshing = false;
   }
 
   Future<String?> assignEmergency(

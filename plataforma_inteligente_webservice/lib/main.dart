@@ -101,20 +101,30 @@ class _AppComNotificacoesState extends State<AppComNotificacoes> {
   void _verificarAutenticacao() {
     final role = _loginViewModel?.role;
 
-    debugPrint('[WS CRU] Verificando usuário. Role: $role');
-
     final usuarioAutorizado =
         role == UserRoleEnum.medicalRegulator ||
         role == UserRoleEnum.radioOperator;
 
+    debugPrint(
+      '[WS CRU] Role: $role | '
+      'Autorizado: $usuarioAutorizado | '
+      'Conectado: $_conectado | '
+      'Conectando: $_conectando | '
+      'Encerrando: $_encerrando',
+    );
+
     if (usuarioAutorizado && !_conectado && !_conectando && !_encerrando) {
+      debugPrint('[WS CRU] Iniciando conexão WebSocket...');
       _conectarWebSocket();
     } else if (!usuarioAutorizado && (_conectado || _conectando)) {
+      debugPrint('[WS CRU] Desconectando WebSocket...');
       _desconectarWebSocket();
     }
   }
 
   Future<void> _conectarWebSocket() async {
+    debugPrint('[WS CRU] Entrou no método _conectarWebSocket');
+    
     _conectando = true;
 
     try {
@@ -172,7 +182,23 @@ class _AppComNotificacoesState extends State<AppComNotificacoes> {
             '${dados['placaAmbulancia']}',
           );
 
-          await context.read<PainelPrincipalViewModel>().loadPanel();
+          await context
+            .read<PainelPrincipalViewModel>()
+            .loadPanel(silencioso: true);
+        },
+
+        onAtualizarPainelRo: (dados) async {
+          if (!mounted || _encerrando) return;
+
+          if (_loginViewModel?.role != UserRoleEnum.radioOperator) {
+            return;
+          }
+
+          debugPrint('[WS CRU] Atualização solicitada para o painel RO');
+
+          await context
+              .read<PainelPrincipalViewModel>()
+              .loadPanel(silencioso: true);
         },
       );
 

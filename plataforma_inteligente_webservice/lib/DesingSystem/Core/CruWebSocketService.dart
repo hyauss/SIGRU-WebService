@@ -15,6 +15,7 @@ class CruWebSocketService {
     void Function(Map<String, dynamic>)? onTriagemConcluida,
     void Function(Map<String, dynamic>)? onRiscoRelatado,
     void Function(Map<String, dynamic>)? onAguardandoLiberacaoRo,
+    void Function(Map<String, dynamic>)? onAtualizarPainelRo,
   }) async {
     final token = await SecureStorage.getToken();
 
@@ -41,6 +42,8 @@ class CruWebSocketService {
 
     channel.stream.listen(
       (mensagem) {
+        debugPrint('[WS CRU] Mensagem recebida: $mensagem');
+
         final dados = jsonDecode(mensagem as String);
 
         if (dados is! Map<String, dynamic>) return;
@@ -59,6 +62,9 @@ class CruWebSocketService {
               break;
           case 'AGUARDANDO_LIBERACAO_RO':
               onAguardandoLiberacaoRo?.call(dados);
+              break;
+          case 'ATUALIZAR_PAINEL_RO':
+              onAtualizarPainelRo?.call(dados);
               break;
         }
       },
