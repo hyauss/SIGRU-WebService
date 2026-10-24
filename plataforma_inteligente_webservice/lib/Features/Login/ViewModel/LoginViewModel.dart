@@ -25,7 +25,9 @@ class LoginViewModel extends ChangeNotifier {
   UserModel? user;
   bool obscurePassword = true;
 
-  LoginViewModel(this._loginService, this._tokenService);
+  LoginViewModel(this._loginService, this._tokenService) {
+    loadUserFromStorage();
+  }
 
   void togglePasswordVisibility() {
     obscurePassword = !obscurePassword;
@@ -63,11 +65,29 @@ class LoginViewModel extends ChangeNotifier {
   }
 
   Future<void> loadUserFromStorage() async {
-    final token = await SecureStorage.getToken();
-    if (token != null && !_tokenService.isExpired(token)) {
-      user = _tokenService.fromToken(token);
-      notifyListeners();
+    try {
+      final token = await SecureStorage.getToken();
+
+      if (token != null &&
+          token.isNotEmpty &&
+          !_tokenService.isExpired(token)) {
+
+        user = _tokenService.fromToken(token);
+
+        debugPrint(
+          '[AUTH] Usuário restaurado: ${user?.role}',
+        );
+      } else {
+        user = null;
+
+        debugPrint('[AUTH] Nenhuma sessão válida encontrada');
+      }
+    } catch (e) {
+      user = null;
+      debugPrint('[AUTH] Erro ao restaurar sessão: $e');
     }
+
+    notifyListeners();
   }
 
   String get id => user?.id ?? "";
@@ -82,7 +102,10 @@ class LoginViewModel extends ChangeNotifier {
   /// 🚪 logout
   Future<void> logout() async {
     await SecureStorage.deleteToken();
+
     loginResponse = null;
+    user = null;
+
     notifyListeners();
   }
 }
