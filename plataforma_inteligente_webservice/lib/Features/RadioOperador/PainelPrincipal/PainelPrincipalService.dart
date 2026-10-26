@@ -221,6 +221,9 @@ class PainelPrincipalService {
         tipoLigacao.contains('COBRANCA') ||
         tipoLigacao.contains('COBRANÇA');
 
+    final lat = (localizacao?['latitude'] ?? item['latitude'] ?? 'Não informado').toString();
+    final long = (localizacao?['longitude'] ?? item['longitude'] ?? 'Não informado').toString();
+
     return PainelEmergencyModel(
       id: id,
       numero: numero,
@@ -238,6 +241,8 @@ class PainelPrincipalService {
       status: status,
       hospitalUpa: hospitalUpa,
       hasCobrancaAlerta: hasCobrancaAlerta,
+      latitude: lat,
+      longitude: long,
     );
   }
 

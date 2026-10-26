@@ -213,6 +213,7 @@ class _EmergenciaEmpenhadaViewState extends State<EmergenciaEmpenhadaView> {
         height: 270,
         resources: [resource],
         emergencies: [widget.emergency],
+        focusedEmergency: widget.emergency,
         focusedResource: resource,
         focusTrigger: _mapFocusTrigger,
       ),
