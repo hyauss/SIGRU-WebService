@@ -13,6 +13,7 @@ class MapPlaceholder extends StatefulWidget {
   final List<PainelResourceModel> resources;
   final List<PainelEmergencyModel> emergencies;
   final PainelResourceModel? focusedResource;
+  final PainelEmergencyModel? focusedEmergency;
   final int focusTrigger;
   final ValueChanged<PainelResourceModel>? onResourceTap;
   final ValueChanged<PainelEmergencyModel>? onEmergencyTap;
@@ -24,6 +25,7 @@ class MapPlaceholder extends StatefulWidget {
     this.resources = const [],
     this.emergencies = const [],
     this.focusedResource,
+    this.focusedEmergency,
     this.focusTrigger = 0,
     this.onResourceTap,
     this.onEmergencyTap,
@@ -65,6 +67,7 @@ class _MapPlaceholderState extends State<MapPlaceholder> {
   bool _showSuggestions = false;
   List<MapSearchResult> _searchResults = [];
   MapSearchResult? _selectedSearchLocation;
+  LatLng? _emergencyCoordinates;
 
   List<_ResourceMarkerData> get _validMarkers {
     final result = <_ResourceMarkerData>[];
@@ -80,6 +83,7 @@ class _MapPlaceholderState extends State<MapPlaceholder> {
   @override
   void initState() {
     super.initState();
+
     _searchFocusNode.addListener(() {
       if (!_searchFocusNode.hasFocus) {
         Future.delayed(const Duration(milliseconds: 250), () {
@@ -91,6 +95,54 @@ class _MapPlaceholderState extends State<MapPlaceholder> {
         });
       }
     });
+
+    _resolveEmergencyCoordinates();
+  }
+
+  void _resolveEmergencyCoordinates() {
+    if (widget.focusedEmergency == null) return;
+
+    // 1. Se a emergência já tiver coordenadas diretas
+    final directCoords = widget.focusedEmergency!.coordinates;
+    if (directCoords != null) {
+      _emergencyCoordinates = directCoords;
+      if (_isMapReady && widget.focusedResource == null) {
+        _mapController.move(_emergencyCoordinates!, _focusZoom);
+      }
+      return;
+    }
+
+    // 2. Tenta achar coordenadas via ambulância associada
+    for (final r in widget.resources) {
+      if (r.nome == widget.focusedEmergency!.recurso ||
+          r.placa == widget.focusedEmergency!.recurso) {
+        final coords = MapPlaceholder.parseCoordinates(r);
+        if (coords != null) {
+          _emergencyCoordinates = coords;
+          if (_isMapReady && widget.focusedResource == null) {
+            _mapController.move(_emergencyCoordinates!, _focusZoom);
+          }
+          return;
+        }
+      }
+    }
+
+    // 3. Tenta geocodificar o endereço da emergência
+    final address = widget.focusedEmergency!.fullAddress;
+    if (address.isNotEmpty) {
+      MapSearchService.searchAddress(address).then((results) {
+        if (!mounted) return;
+        if (results.isNotEmpty && results.first.coordinates != null) {
+          setState(() {
+            _emergencyCoordinates = results.first.coordinates;
+          });
+          // Se o operador ainda não focou em uma ambulância específica, centraliza na emergência
+          if (_isMapReady && widget.focusedResource == null) {
+            _mapController.move(_emergencyCoordinates!, _focusZoom);
+          }
+        }
+      });
+    }
   }
 
   @override
@@ -114,7 +166,6 @@ class _MapPlaceholderState extends State<MapPlaceholder> {
       return;
     }
 
-    // Busca local instantânea em ambulâncias e ocorrências
     final localMatches = MapSearchService.searchLocal(
       query: clean,
       resources: widget.resources,
@@ -126,7 +177,6 @@ class _MapPlaceholderState extends State<MapPlaceholder> {
       _showSuggestions = true;
     });
 
-    // Se tiver mais de 2 letras, busca também endereços/locais no OpenStreetMap / Photon
     if (clean.length >= 3) {
       setState(() {
         _isSearchingAddress = true;
@@ -157,7 +207,8 @@ class _MapPlaceholderState extends State<MapPlaceholder> {
 
     if (item.type == MapSearchResultType.ambulance && item.resource != null) {
       widget.onResourceTap?.call(item.resource!);
-      final coords = item.coordinates ?? MapPlaceholder.parseCoordinates(item.resource!);
+      final coords =
+          item.coordinates ?? MapPlaceholder.parseCoordinates(item.resource!);
       if (coords != null && _isMapReady) {
         _mapController.move(coords, _focusZoom);
       }
@@ -169,16 +220,8 @@ class _MapPlaceholderState extends State<MapPlaceholder> {
 
       LatLng? targetPoint = item.coordinates;
 
-      // Se a ocorrência ainda não tiver coordenadas directas de viatura, busca o endereço via Photon
       if (targetPoint == null) {
-        final addressQuery = [
-          item.emergency!.logradouro,
-          if (item.emergency!.bairro.isNotEmpty && item.emergency!.bairro != 'Não informado')
-            item.emergency!.bairro,
-          if (item.emergency!.municipio.isNotEmpty && item.emergency!.municipio != 'Não informado')
-            item.emergency!.municipio,
-        ].where((e) => e != 'Não informado').join(', ');
-
+        final addressQuery = item.emergency!.fullAddress;
         if (addressQuery.isNotEmpty) {
           final results = await MapSearchService.searchAddress(addressQuery);
           if (results.isNotEmpty && results.first.coordinates != null) {
@@ -241,6 +284,11 @@ class _MapPlaceholderState extends State<MapPlaceholder> {
 
     if (!_isMapReady) return;
 
+    // Se mudou a emergência focada
+    if (widget.focusedEmergency?.numero != oldWidget.focusedEmergency?.numero) {
+      _resolveEmergencyCoordinates();
+    }
+
     final focusTriggered = widget.focusTrigger != oldWidget.focusTrigger;
     final focusedChanged =
         widget.focusedResource?.nome != oldWidget.focusedResource?.nome;
@@ -254,7 +302,16 @@ class _MapPlaceholderState extends State<MapPlaceholder> {
       }
     }
 
-    // Se a ambulância em foco teve sua posição atualizada, acompanha no mapa
+    // Se o trigger disparou sem recurso selecionado, foca na emergência!
+    if (focusTriggered && widget.focusedResource == null) {
+      if (_emergencyCoordinates != null) {
+        _mapController.move(_emergencyCoordinates!, _focusZoom);
+        return;
+      } else {
+        _resolveEmergencyCoordinates();
+      }
+    }
+
     if (widget.focusedResource != null) {
       final updatedFocused = widget.resources.where(
         (r) => r.nome == widget.focusedResource!.nome,
@@ -278,10 +335,14 @@ class _MapPlaceholderState extends State<MapPlaceholder> {
       }
     }
 
-    // Faz o ajuste inicial quando os recursos carregam pela primeira vez
-    if (!_hasInitialFit && _validMarkers.isNotEmpty) {
-      _hasInitialFit = true;
-      _fitAllMarkers();
+    if (!_hasInitialFit) {
+      if (widget.focusedResource == null && _emergencyCoordinates != null) {
+        _hasInitialFit = true;
+        _mapController.move(_emergencyCoordinates!, _focusZoom);
+      } else if (_validMarkers.isNotEmpty) {
+        _hasInitialFit = true;
+        _fitAllMarkers();
+      }
     }
   }
 
@@ -297,6 +358,13 @@ class _MapPlaceholderState extends State<MapPlaceholder> {
       }
     }
 
+    // Se houver uma emergência focada e nenhuma ambulância selecionada ainda, centraliza na emergência!
+    if (_emergencyCoordinates != null) {
+      _hasInitialFit = true;
+      _mapController.move(_emergencyCoordinates!, _focusZoom);
+      return;
+    }
+
     if (_validMarkers.isNotEmpty) {
       _hasInitialFit = true;
       _fitAllMarkers();
@@ -306,19 +374,22 @@ class _MapPlaceholderState extends State<MapPlaceholder> {
   void _fitAllMarkers() {
     if (!_isMapReady) return;
     final markers = _validMarkers;
-    if (markers.isEmpty) return;
+    final allPoints = <LatLng>[
+      ...markers.map((m) => m.point),
+      if (_emergencyCoordinates != null) _emergencyCoordinates!,
+    ];
 
-    if (markers.length == 1) {
-      _mapController.move(markers.first.point, 14.0);
+    if (allPoints.isEmpty) return;
+
+    if (allPoints.length == 1) {
+      _mapController.move(allPoints.first, 14.0);
       return;
     }
 
-    final points = markers.map((m) => m.point).toList();
-    final bounds = LatLngBounds.fromPoints(points);
+    final bounds = LatLngBounds.fromPoints(allPoints);
 
-    // Se todas estiverem exatamente na mesma coordenada
     if (bounds.north == bounds.south && bounds.east == bounds.west) {
-      _mapController.move(points.first, 14.0);
+      _mapController.move(allPoints.first, 14.0);
       return;
     }
 
@@ -377,11 +448,17 @@ class _MapPlaceholderState extends State<MapPlaceholder> {
   @override
   Widget build(BuildContext context) {
     final markers = _validMarkers;
+
     final initialCenter =
         widget.focusedResource != null
             ? (MapPlaceholder.parseCoordinates(widget.focusedResource!) ??
-                (markers.isNotEmpty ? markers.first.point : _defaultCenter))
-            : (markers.isNotEmpty ? markers.first.point : _defaultCenter);
+                (_emergencyCoordinates ??
+                    (markers.isNotEmpty ? markers.first.point : _defaultCenter)))
+            : (_emergencyCoordinates ??
+                (markers.isNotEmpty ? markers.first.point : _defaultCenter));
+
+    final hasTargetToFocus =
+        widget.focusedResource != null || _emergencyCoordinates != null;
 
     return Container(
       width: double.infinity,
@@ -398,7 +475,7 @@ class _MapPlaceholderState extends State<MapPlaceholder> {
             mapController: _mapController,
             options: MapOptions(
               initialCenter: initialCenter,
-              initialZoom: _defaultZoom,
+              initialZoom: hasTargetToFocus ? _focusZoom : _defaultZoom,
               onMapReady: _onMapReady,
             ),
             children: [
@@ -409,6 +486,61 @@ class _MapPlaceholderState extends State<MapPlaceholder> {
               ),
               MarkerLayer(
                 markers: [
+                  // Marcador da Emergência Focada (se houver)
+                  if (_emergencyCoordinates != null)
+                    Marker(
+                      point: _emergencyCoordinates!,
+                      width: 170,
+                      height: 74,
+                      alignment: Alignment.topCenter,
+                      child: GestureDetector(
+                        onTap: () {
+                          _mapController.move(_emergencyCoordinates!, _focusZoom);
+                        },
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF991B1B),
+                                borderRadius: BorderRadius.circular(4),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: Colors.black38,
+                                    blurRadius: 4,
+                                    offset: Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                              child: Text(
+                                widget.focusedEmergency != null
+                                    ? '🚨 Emergência #${widget.focusedEmergency!.numero}'
+                                    : '🚨 Local da Emergência',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontFamily: 'Inter',
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            const Icon(
+                              Icons.location_on,
+                              size: 34,
+                              color: Color(0xFFDC2626),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+
                   // Marcadores das Ambulâncias
                   ...markers.map((item) {
                     final isFocused =
@@ -498,9 +630,11 @@ class _MapPlaceholderState extends State<MapPlaceholder> {
                     );
                   }),
 
-                  // Marcador de Local Pesquisado (Endereço ou Ocorrência)
+                  // Marcador de Local Pesquisado (Endereço avulso)
                   if (_selectedSearchLocation != null &&
-                      _selectedSearchLocation!.coordinates != null)
+                      _selectedSearchLocation!.coordinates != null &&
+                      _selectedSearchLocation!.coordinates !=
+                          _emergencyCoordinates)
                     Marker(
                       point: _selectedSearchLocation!.coordinates!,
                       width: 160,
@@ -561,7 +695,7 @@ class _MapPlaceholderState extends State<MapPlaceholder> {
                           const Icon(
                             Icons.location_pin,
                             size: 34,
-                            color: Color(0xFFDC2626),
+                            color: Color(0xFF2563EB),
                           ),
                         ],
                       ),
@@ -653,7 +787,7 @@ class _MapPlaceholderState extends State<MapPlaceholder> {
                   ),
                 ),
 
-                // Lista de Resultados / Sugestões
+                // Lista de Sugestões / Resultados da Busca
                 if (_showSuggestions && _searchResults.isNotEmpty)
                   ConstrainedBox(
                     constraints: const BoxConstraints(
@@ -772,11 +906,22 @@ class _MapPlaceholderState extends State<MapPlaceholder> {
                     );
                   },
                 ),
+                if (_emergencyCoordinates != null) ...[
+                  const SizedBox(height: 4),
+                  _MapControlButton(
+                    icon: Icons.emergency,
+                    tooltip: 'Focar na emergência',
+                    onPressed: () {
+                      if (!_isMapReady || _emergencyCoordinates == null) return;
+                      _mapController.move(_emergencyCoordinates!, _focusZoom);
+                    },
+                  ),
+                ],
                 if (markers.isNotEmpty) ...[
                   const SizedBox(height: 4),
                   _MapControlButton(
                     icon: Icons.fit_screen_outlined,
-                    tooltip: 'Enquadrar todas as ambulâncias',
+                    tooltip: 'Enquadrar tudo no mapa',
                     onPressed: _fitAllMarkers,
                   ),
                 ],
@@ -849,7 +994,9 @@ class _MapPlaceholderState extends State<MapPlaceholder> {
             ),
 
           // Mensagem discreta caso nenhuma ambulância possua coordenadas válidas
-          if (widget.resources.isNotEmpty && markers.isEmpty)
+          if (widget.resources.isNotEmpty &&
+              markers.isEmpty &&
+              _emergencyCoordinates == null)
             Positioned(
               left: 8,
               top: 50,

@@ -73,12 +73,14 @@ class MapSearchService {
       final matchRecurso = emergency.recurso.toLowerCase().contains(cleanQuery);
 
       if (matchNum || matchApelido || matchBairro || matchCity || matchStreet || matchRecurso) {
-        // Tenta achar coordenadas da ambulância associada à emergência
-        LatLng? coords;
-        for (final r in resources) {
-          if (r.nome == emergency.recurso || r.placa == emergency.recurso) {
-            coords = MapPlaceholder.parseCoordinates(r);
-            break;
+        // Tenta achar coordenadas da emergência (diretas ou da ambulância associada)
+        LatLng? coords = emergency.coordinates;
+        if (coords == null) {
+          for (final r in resources) {
+            if (r.nome == emergency.recurso || r.placa == emergency.recurso) {
+              coords = MapPlaceholder.parseCoordinates(r);
+              break;
+            }
           }
         }
 

@@ -266,6 +266,22 @@ class _EmpenharViewState extends State<EmpenharView> {
     }
   }
 
+  void _locateEmergencyOnMap() {
+    setState(() {
+      _selectedResource = null;
+      _mapFocusTrigger++;
+    });
+
+    final mapContext = _mapKey.currentContext;
+    if (mapContext != null) {
+      Scrollable.ensureVisible(
+        mapContext,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    }
+  }
+
   Widget _buildMap(List<PainelResourceModel> resources) {
     return Container(
       key: _mapKey,
@@ -273,6 +289,7 @@ class _EmpenharViewState extends State<EmpenharView> {
         height: 220,
         resources: resources,
         emergencies: [widget.emergency],
+        focusedEmergency: widget.emergency,
         focusedResource: _selectedResource,
         focusTrigger: _mapFocusTrigger,
         onResourceTap: (resource) {
@@ -463,6 +480,36 @@ class _EmpenharViewState extends State<EmpenharView> {
   Widget _buildEmergencyCard(PainelEmergencyModel emergency) {
     return _SectionCard(
       title: 'Emergência',
+      trailing: TextButton.icon(
+        onPressed: _locateEmergencyOnMap,
+        icon: const Icon(
+          Icons.location_on_outlined,
+          size: 18,
+          color: Colors.white,
+        ),
+        label: const Text(
+          'Localizar no mapa',
+          style: TextStyle(
+            fontFamily: 'Inter',
+            fontSize: 13,
+            fontWeight: FontWeight.w400,
+            color: Colors.white,
+          ),
+        ),
+        style: TextButton.styleFrom(
+          backgroundColor: Colors.black,
+          foregroundColor: Colors.white,
+          padding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 6,
+          ),
+          minimumSize: const Size(0, 30),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
+        ),
+      ),
       child: Column(
         children: [
           _DetailRow('Recurso solicitado', emergency.recursoSolicitado),
@@ -492,9 +539,10 @@ class _EmpenharViewState extends State<EmpenharView> {
 
 class _SectionCard extends StatelessWidget {
   final String title;
+  final Widget? trailing;
   final Widget child;
 
-  const _SectionCard({required this.title, required this.child});
+  const _SectionCard({required this.title, this.trailing, required this.child});
 
   @override
   Widget build(BuildContext context) {
@@ -518,9 +566,20 @@ class _SectionCard extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(left: 2, bottom: 10),
-            child: Text(
-              title,
-              style: const TextStyle(fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w600, color: Colors.black,),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black,
+                  ),
+                ),
+                if (trailing != null) trailing!,
+              ],
             ),
           ),
           child,

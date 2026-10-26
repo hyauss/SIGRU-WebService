@@ -1,3 +1,5 @@
+import 'package:latlong2/latlong.dart';
+
 class PainelEmergencyModel {
   final String? id;
   final String numero;
@@ -15,6 +17,9 @@ class PainelEmergencyModel {
   final String status;
   final String hospitalUpa;
   final bool hasCobrancaAlerta;
+  final String latitude;
+  final String longitude;
+
   String get nivelGravidade => switch (gravidade.trim().toUpperCase()) {
     'VERMELHO' => 'Vermelho',
     'AMARELO' => 'Amarelo',
@@ -22,6 +27,30 @@ class PainelEmergencyModel {
     'AZUL' => 'Azul',
     _ => 'Não informado',
   };
+
+  LatLng? get coordinates {
+    final rawLat = latitude.trim().replaceAll(',', '.');
+    final rawLng = longitude.trim().replaceAll(',', '.');
+    final lat = double.tryParse(rawLat);
+    final lng = double.tryParse(rawLng);
+    if (lat == null || lng == null) return null;
+    if (lat == 0.0 && lng == 0.0) return null;
+    if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
+    return LatLng(lat, lng);
+  }
+
+  String get fullAddress {
+    final parts = [
+      logradouro,
+      if (numeroEndereco.isNotEmpty &&
+          numeroEndereco != 'S/N' &&
+          numeroEndereco != 'Não informado')
+        numeroEndereco,
+      if (bairro.isNotEmpty && bairro != 'Não informado') bairro,
+      if (municipio.isNotEmpty && municipio != 'Não informado') municipio,
+    ].where((p) => p.isNotEmpty && p != 'Não informado').toList();
+    return parts.join(', ');
+  }
 
   String get idParaDetalhes {
     final identificador = id?.trim();
@@ -47,6 +76,8 @@ class PainelEmergencyModel {
     this.status = 'Aguardando empenho',
     this.hospitalUpa = 'Não informado',
     this.hasCobrancaAlerta = false,
+    this.latitude = 'Não informado',
+    this.longitude = 'Não informado',
   });
 
   PainelEmergencyModel copyWith({
@@ -60,6 +91,8 @@ class PainelEmergencyModel {
     String? status,
     String? hospitalUpa,
     bool? hasCobrancaAlerta,
+    String? latitude,
+    String? longitude,
   }) {
     return PainelEmergencyModel(
       id: id,
@@ -82,6 +115,8 @@ class PainelEmergencyModel {
       hospitalUpa: hospitalUpa ?? this.hospitalUpa,
       hasCobrancaAlerta:
           hasCobrancaAlerta ?? this.hasCobrancaAlerta,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
     );
   }
 }
