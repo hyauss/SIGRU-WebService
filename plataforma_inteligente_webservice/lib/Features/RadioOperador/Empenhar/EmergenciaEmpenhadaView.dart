@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../../DesingSystem/Components/Badges/StatusBadge.dart';
 import '../../../DesingSystem/Components/Color/AppColors.dart';
 import '../../../DesingSystem/Components/Header/SigruHeader.dart';
 import '../../../DesingSystem/Components/Map/MapPlaceholder.dart';
 import '../PainelPrincipal/Models/PainelEmergencyModel.dart';
 import '../PainelPrincipal/Models/PainelResourceModel.dart';
 import 'EmergencyDetailsTile.dart';
-import '../../../DesingSystem/Components/Badges/StatusBadge.dart';
 
 class EmergenciaEmpenhadaView extends StatefulWidget {
   final PainelEmergencyModel emergency;
@@ -24,6 +24,36 @@ class EmergenciaEmpenhadaView extends StatefulWidget {
 }
 
 class _EmergenciaEmpenhadaViewState extends State<EmergenciaEmpenhadaView> {
+  final GlobalKey _mapKey = GlobalKey();
+  int _mapFocusTrigger = 0;
+
+  void _locateResourceOnMap(PainelResourceModel resource) {
+    final coordinates = MapPlaceholder.parseCoordinates(resource);
+    if (coordinates == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'A ambulância ${resource.nome} não possui coordenadas de GPS válidas no momento.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      _mapFocusTrigger++;
+    });
+
+    final mapContext = _mapKey.currentContext;
+    if (mapContext != null) {
+      Scrollable.ensureVisible(
+        mapContext,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final emergency = widget.emergency;
@@ -123,7 +153,7 @@ class _EmergenciaEmpenhadaViewState extends State<EmergenciaEmpenhadaView> {
                                   if (panelConstraints.maxWidth < 760) {
                                     return Column(
                                       children: [
-                                        _buildMapCard(),
+                                        _buildMapCard(resource),
                                         const SizedBox(height: 16),
                                         _buildAssignmentCard(emergency, resource),
                                       ],
@@ -135,7 +165,7 @@ class _EmergenciaEmpenhadaViewState extends State<EmergenciaEmpenhadaView> {
                                     children: [
                                       Expanded(
                                         flex: 3,
-                                        child: _buildMapCard(),
+                                        child: _buildMapCard(resource),
                                       ),
                                       const SizedBox(width: 20),
                                       Expanded(
@@ -175,10 +205,16 @@ class _EmergenciaEmpenhadaViewState extends State<EmergenciaEmpenhadaView> {
     );
   }
 
-  Widget _buildMapCard() {
+  Widget _buildMapCard(PainelResourceModel resource) {
     return _InfoCard(
+      key: _mapKey,
       title: 'Mapa',
-      child: const MapPlaceholder(),
+      child: MapPlaceholder(
+        height: 270,
+        resources: [resource],
+        focusedResource: resource,
+        focusTrigger: _mapFocusTrigger,
+      ),
     );
   }
 
@@ -189,7 +225,7 @@ class _EmergenciaEmpenhadaViewState extends State<EmergenciaEmpenhadaView> {
     return _InfoCard(
       title: 'Detalhes do empenho',
       trailing: TextButton.icon(
-        onPressed: null,
+        onPressed: () => _locateResourceOnMap(resource),
         icon: const Icon(
           Icons.location_on_outlined,
           size: 18,
@@ -564,6 +600,7 @@ class _InfoCard extends StatelessWidget {
   final Widget? trailing;
 
   const _InfoCard({
+    super.key,
     required this.title,
     required this.child,
     this.trailing,

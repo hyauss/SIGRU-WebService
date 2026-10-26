@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../../DesingSystem/Components/Badges/StatusBadge.dart';
 import '../../../DesingSystem/Components/Color/AppColors.dart';
@@ -7,7 +8,6 @@ import 'Models/PainelEmergencyModel.dart';
 import 'Models/PainelResourceModel.dart';
 import '../Empenhar/EmpenharView.dart';
 import '../Empenhar/EmergenciaEmpenhadaView.dart';
-import 'PainelPrincipalService.dart';
 import 'PainelPrincipalViewModel.dart';
 import 'package:provider/provider.dart';
 
@@ -21,6 +21,10 @@ class PainelPrincipalView extends StatefulWidget {
 class _PainelPrincipalViewState extends State<PainelPrincipalView> {
   late final PainelPrincipalViewModel _viewModel;
   final Set<String> _releasingEmergencies = {};
+  final GlobalKey _mapKey = GlobalKey();
+  PainelResourceModel? _focusedResource;
+  int _mapFocusTrigger = 0;
+  Timer? _positionUpdateTimer;
 
   @override
   void initState() {
@@ -33,10 +37,53 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
       if (!mounted) return;
       _viewModel.loadPanel();
     });
+
+    _positionUpdateTimer = Timer.periodic(const Duration(seconds: 10), (_) {
+      if (mounted) {
+        _viewModel.loadPanel(silencioso: true);
+      }
+    });
   }
 
   void _onViewModelChanged() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    if (_focusedResource != null) {
+      final updated = _viewModel.resources.where(
+        (r) => r.nome == _focusedResource!.nome,
+      );
+      if (updated.isNotEmpty) {
+        _focusedResource = updated.first;
+      }
+    }
+    setState(() {});
+  }
+
+  void _locateResourceOnMap(PainelResourceModel resource) {
+    final coordinates = MapPlaceholder.parseCoordinates(resource);
+    if (coordinates == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'A ambulância ${resource.nome} não possui coordenadas de GPS válidas no momento.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      _focusedResource = resource;
+      _mapFocusTrigger++;
+    });
+
+    final mapContext = _mapKey.currentContext;
+    if (mapContext != null) {
+      Scrollable.ensureVisible(
+        mapContext,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    }
   }
 
   PainelResourceModel? _resourceForEmergency(
@@ -67,6 +114,7 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
 
   @override
   void dispose() {
+    _positionUpdateTimer?.cancel();
     _viewModel.removeListener(_onViewModelChanged);
     super.dispose();
   }
@@ -601,7 +649,11 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
                   ),
                 ],
                 rows: resources.map((resource) {
+                  final isFocused = _focusedResource?.nome == resource.nome;
                   return DataRow(
+                    color: WidgetStateProperty.resolveWith<Color?>(
+                      (states) => isFocused ? const Color(0xFFF0F3FF) : null,
+                    ),
                     cells: [
                       DataCell(
                         _SmallText(resource.nome),
@@ -616,7 +668,7 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
                       DataCell(
                         _LocateOnMapButton(
                           onPressed: () =>
-                              _openResourceDetails(resource),
+                              _locateResourceOnMap(resource),
                         ),
                       ),
                       DataCell(
@@ -638,6 +690,23 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
   }
 
   Widget _buildResourcesSection(List<PainelResourceModel> resources) {
+    final mapPanel = _Panel(
+      key: _mapKey,
+      title: 'Mapa',
+      child: MapPlaceholder(
+        height: 240,
+        resources: resources,
+        focusedResource: _focusedResource,
+        focusTrigger: _mapFocusTrigger,
+        onResourceTap: (resource) {
+          setState(() {
+            _focusedResource = resource;
+          });
+        },
+        onRefresh: () => _viewModel.loadPanel(silencioso: true),
+      ),
+    );
+
     return LayoutBuilder(
       builder: (context, constraints) {
         if (constraints.maxWidth < 760) {
@@ -645,7 +714,7 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
             children: [
               _buildResourcesPanel(resources),
               const SizedBox(height: 16),
-              const _Panel(title: 'Mapa', child: MapPlaceholder(height: 240)),
+              mapPanel,
             ],
           );
         }
@@ -655,9 +724,9 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
           children: [
             Expanded(flex: 1, child: _buildResourcesPanel(resources)),
             const SizedBox(width: 16),
-            const Expanded(
+            Expanded(
               flex: 1,
-              child: _Panel(title: 'Mapa', child: MapPlaceholder(height: 240)),
+              child: mapPanel,
             ),
           ],
         );
@@ -670,7 +739,7 @@ class _Panel extends StatelessWidget {
   final String title;
   final Widget child;
 
-  const _Panel({required this.title, required this.child});
+  const _Panel({super.key, required this.title, required this.child});
 
   @override
   Widget build(BuildContext context) {
