@@ -212,6 +212,7 @@ class _EmergenciaEmpenhadaViewState extends State<EmergenciaEmpenhadaView> {
       child: MapPlaceholder(
         height: 270,
         resources: [resource],
+        emergencies: [widget.emergency],
         focusedResource: resource,
         focusTrigger: _mapFocusTrigger,
       ),

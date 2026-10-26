@@ -272,6 +272,7 @@ class _EmpenharViewState extends State<EmpenharView> {
       child: MapPlaceholder(
         height: 220,
         resources: resources,
+        emergencies: [widget.emergency],
         focusedResource: _selectedResource,
         focusTrigger: _mapFocusTrigger,
         onResourceTap: (resource) {
