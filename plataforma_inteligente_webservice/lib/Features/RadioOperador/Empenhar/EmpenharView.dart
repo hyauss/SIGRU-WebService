@@ -26,6 +26,8 @@ class EmpenharView extends StatefulWidget {
 
 class _EmpenharViewState extends State<EmpenharView> {
   PainelResourceModel? _selectedResource;
+  final GlobalKey _mapKey = GlobalKey();
+  int _mapFocusTrigger = 0;
 
   List<PainelResourceModel> get _availableResources =>
       widget.resources
@@ -172,9 +174,7 @@ class _EmpenharViewState extends State<EmpenharView> {
 
                                           const SizedBox(height: 12),
 
-                                          const MapPlaceholder(
-                                            height: 220,
-                                          ),
+                                          _buildMap(availableResources),
 
                                           const SizedBox(height: 16),
 
@@ -197,9 +197,7 @@ class _EmpenharViewState extends State<EmpenharView> {
 
                                               const SizedBox(height: 12),
 
-                                              const MapPlaceholder(
-                                                height: 220,
-                                              ),
+                                              _buildMap(availableResources),
                                             ],
                                           ),
                                         ),
@@ -236,6 +234,51 @@ class _EmpenharViewState extends State<EmpenharView> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  void _locateResourceOnMap(PainelResourceModel resource) {
+    final coordinates = MapPlaceholder.parseCoordinates(resource);
+    if (coordinates == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'A ambulância ${resource.nome} não possui coordenadas de GPS válidas no momento.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      _selectedResource = resource;
+      _mapFocusTrigger++;
+    });
+
+    final mapContext = _mapKey.currentContext;
+    if (mapContext != null) {
+      Scrollable.ensureVisible(
+        mapContext,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    }
+  }
+
+  Widget _buildMap(List<PainelResourceModel> resources) {
+    return Container(
+      key: _mapKey,
+      child: MapPlaceholder(
+        height: 220,
+        resources: resources,
+        focusedResource: _selectedResource,
+        focusTrigger: _mapFocusTrigger,
+        onResourceTap: (resource) {
+          setState(() {
+            _selectedResource = resource;
+          });
+        },
       ),
     );
   }
@@ -360,7 +403,7 @@ class _EmpenharViewState extends State<EmpenharView> {
                             ),
                             DataCell(
                               TextButton(
-                                onPressed: openDetails,
+                                onPressed: () => _locateResourceOnMap(resource),
                                 style: TextButton.styleFrom(
                                   backgroundColor: Colors.black,
                                   foregroundColor: Colors.white,
