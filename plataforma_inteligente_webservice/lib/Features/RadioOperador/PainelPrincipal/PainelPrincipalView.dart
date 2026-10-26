@@ -696,6 +696,10 @@ class _PainelPrincipalViewState extends State<PainelPrincipalView> {
       child: MapPlaceholder(
         height: 240,
         resources: resources,
+        emergencies: [
+          ..._viewModel.unassignedEmergencies,
+          ..._viewModel.assignedEmergencies,
+        ],
         focusedResource: _focusedResource,
         focusTrigger: _mapFocusTrigger,
         onResourceTap: (resource) {
