@@ -5,8 +5,14 @@ import 'package:http/http.dart' as http;
 import '../../DesingSystem/Core/ApiConfig.dart';
 import '../../DesingSystem/Core/SecureStorage.dart';
 import 'PainelPrincipal/Models/PainelResourceModel.dart';
+import 'Services/AmbulanciaSaudeService.dart';
 
 class AmbulanciaService {
+  final AmbulanciaSaudeService _saudeService;
+
+  AmbulanciaService({AmbulanciaSaudeService? saudeService})
+      : _saudeService = saudeService ?? AmbulanciaSaudeService();
+
   Future<List<PainelResourceModel>> buscarAmbulancias() async {
     final url = Uri.parse('${ApiConfig.baseUrl}/ambulance');
     final token = await SecureStorage.getToken();
@@ -21,9 +27,18 @@ class AmbulanciaService {
 
       if (response.statusCode == 200) {
         final List<dynamic> list = jsonDecode(utf8.decode(response.bodyBytes));
-        return list
-            .map((item) => _mapToPainelResource(Map<String, dynamic>.from(item)))
-            .toList();
+        
+        // Obtém a temperatura do ar de SP uma única vez para o lote de ambulâncias
+        final airTempKelvin = await _saudeService.getTemperaturaAmbienteKelvin();
+
+        return await Future.wait(
+          list.map(
+            (item) => _mapToPainelResource(
+              Map<String, dynamic>.from(item),
+              airTempKelvin: airTempKelvin,
+            ),
+          ),
+        );
       } else {
         throw Exception(
           'Erro ao buscar ambulâncias: ${response.statusCode} - ${response.body}',
@@ -34,7 +49,10 @@ class AmbulanciaService {
     }
   }
 
-  PainelResourceModel _mapToPainelResource(Map<String, dynamic> item) {
+  Future<PainelResourceModel> _mapToPainelResource(
+    Map<String, dynamic> item, {
+    double? airTempKelvin,
+  }) async {
     final placa = (item['placa'] ?? '').toString();
     final nome = placa.isNotEmpty ? 'AMB-$placa' : (item['id'] ?? 'Ambulância').toString();
     final occurrenceId = (item['occurrenceId'] ?? '').toString().trim();
@@ -70,7 +88,14 @@ class AmbulanciaService {
         falhas.toLowerCase() != 'nenhuma' &&
         !falhas.contains('Falhas detectadas: ') &&
         falhas != 'Falhas detectadas:';
-    final estadoSaude = hasFalhas ? 'Atenção' : 'Operacional';
+
+    // Calcula a porcentagem de saúde consumindo o modelo de IA (app.py)
+    final saudePercentual = await _saudeService.obterPrevisaoSaude(
+      dadosAmbulancia: item,
+      airTempKelvin: airTempKelvin,
+      hasFalhas: hasFalhas,
+    );
+    final estadoSaude = '${saudePercentual.toStringAsFixed(1)}%';
 
     final lat = item['latitude']?.toString();
     final long = item['longitude']?.toString();
