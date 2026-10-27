@@ -15,13 +15,14 @@ class AmbulanciaSaudeService {
 
   /// Busca a temperatura ambiente atual no Estado de SP (Capital) via Open-Meteo.
   /// Retorna o valor convertido para Kelvin (°C + 273.15).
-  /// Possui cache de 10 minutos e fallback seguro de 25°C (298.15 K).
-  Future<double> getTemperaturaAmbienteKelvin() async {
+  /// Em conformidade com sistemas críticos de emergência, se não houver conexão
+  /// ou medição válida, retorna null (nenhum valor padrão é inventado).
+  Future<double?> getTemperaturaAmbienteKelvin() async {
     final now = DateTime.now();
     if (_cachedAirTempKelvin != null &&
         _lastWeatherFetchTime != null &&
         now.difference(_lastWeatherFetchTime!).inMinutes < 10) {
-      return _cachedAirTempKelvin!;
+      return _cachedAirTempKelvin;
     }
 
     try {
@@ -46,47 +47,66 @@ class AmbulanciaSaudeService {
       debugPrint('[AmbulanciaSaudeService] Erro ao buscar clima de SP: $e');
     }
 
-    // Fallback: 25 °C = 298.15 K
-    return _cachedAirTempKelvin ?? 298.15;
+    // Em serviço crítico, não assume temperatura arbitrária se não houver medição
+    return _cachedAirTempKelvin;
   }
 
   /// Calcula a previsão de saúde consumindo o modelo de IA (app.py na rota /predict).
-  /// Caso a IA não responda ou retorne erro, faz fallback baseado nas falhas do OBD-II.
-  Future<double> obterPrevisaoSaude({
+  /// Sistema crítico de emergência:
+  /// - NÃO assume nenhum valor ausente ou padrão.
+  /// - Se qualquer sensor faltar ou a IA estiver indisponível, retorna null ("N/A (Sem dados)").
+  Future<double?> obterPrevisaoSaude({
     required Map<String, dynamic> dadosAmbulancia,
     double? airTempKelvin,
     bool hasFalhas = false,
   }) async {
-    final tempAmbiente = airTempKelvin ?? await getTemperaturaAmbienteKelvin();
+    // 1. Temperatura do ar ambiente (Kelvin)
+    final tempAmbienteSensor = _extrairNumero(
+      dadosAmbulancia['temperaturaAmbiente'] ??
+          dadosAmbulancia['temperaturaArAdmissao'],
+    );
+    final double? tempAmbiente;
+    if (tempAmbienteSensor != null) {
+      // Converte para Kelvin se estiver em Celsius
+      tempAmbiente = tempAmbienteSensor > 150
+          ? tempAmbienteSensor
+          : tempAmbienteSensor + 273.15;
+    } else {
+      tempAmbiente = airTempKelvin ?? await getTemperaturaAmbienteKelvin();
+    }
 
-    // 1. RPM
-    final rpmRaw = _extrairNumero(dadosAmbulancia['rpm']);
-    final rpm = (rpmRaw != null && rpmRaw > 0) ? rpmRaw : 1500.0;
+    if (tempAmbiente == null) {
+      debugPrint('[AmbulanciaSaudeService] Falha: temperatura ambiente não disponível.');
+      return null;
+    }
 
-    // 2. Process temperature (Temperatura de arrefecimento ou óleo em Kelvin)
+    // 2. RPM (Motor precisa estar em funcionamento e reportar RPM > 0)
+    final rpm = _extrairNumero(dadosAmbulancia['rpm']);
+    if (rpm == null || rpm <= 0) {
+      debugPrint('[AmbulanciaSaudeService] Falha: RPM ausente ou inválido ($rpm).');
+      return null;
+    }
+
+    // 3. Process temperature (Temperatura real do líquido de arrefecimento ou óleo)
     final tempLiq = _extrairNumero(
       dadosAmbulancia['temperaturaLiqArrefecimento'] ??
           dadosAmbulancia['temperaturaOleo'],
     );
-    final double processTemp;
-    if (tempLiq != null && tempLiq > 0) {
-      // Se veio em Celsius do OBD-II (ex: 85°C)
-      processTemp = tempLiq + 273.15;
-    } else {
-      // Padrão do modelo AI4I (cerca de 10K acima da temperatura ambiente)
-      processTemp = tempAmbiente + 10.0;
+    if (tempLiq == null) {
+      debugPrint('[AmbulanciaSaudeService] Falha: temperatura de arrefecimento/óleo ausente.');
+      return null;
     }
+    final double processTemp = tempLiq > 150 ? tempLiq : tempLiq + 273.15;
 
-    // 3. Torque estimado com base na carga do motor / posição do acelerador
-    final load = _extrairNumero(
-          dadosAmbulancia['posicaoAcelerador'] ??
-              dadosAmbulancia['nivelEmissao'],
-        ) ??
-        35.0;
-    // O torque médio no modelo AI4I varia de ~20 a 60 Nm
+    // 4. Posição do acelerador para estimativa de Torque [Nm]
+    final load = _extrairNumero(dadosAmbulancia['posicaoAcelerador']);
+    if (load == null) {
+      debugPrint('[AmbulanciaSaudeService] Falha: posição do acelerador não disponível.');
+      return null;
+    }
     final torque = 20.0 + (load.clamp(0.0, 100.0) / 100.0) * 40.0;
 
-    // 4. Chamada ao serviço de IA (app.py)
+    // 5. Chamada ao serviço de IA (app.py)
     try {
       final url = Uri.parse('${ApiConfig.aiBaseUrl}/predict');
       final payload = jsonEncode({
@@ -121,9 +141,8 @@ class AmbulanciaSaudeService {
       debugPrint('[AmbulanciaSaudeService] Falha ao comunicar com IA: $e');
     }
 
-    // Fallback caso a IA esteja indisponível:
-    // Se houver falhas detectadas no OBD-II: 45.0%, caso contrário: 98.0%
-    return hasFalhas ? 45.0 : 98.0;
+    // Fallback crítico: nenhuma pontuação é fabricada quando a IA falha
+    return null;
   }
 
   /// Retorna a cor calculada dinamicamente por gradiente:

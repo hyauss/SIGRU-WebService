@@ -90,12 +90,15 @@ class AmbulanciaService {
         falhas != 'Falhas detectadas:';
 
     // Calcula a porcentagem de saúde consumindo o modelo de IA (app.py)
+    // Se faltar dados ou a IA não responder, define estritamente como "N/A (Sem dados)"
     final saudePercentual = await _saudeService.obterPrevisaoSaude(
       dadosAmbulancia: item,
       airTempKelvin: airTempKelvin,
       hasFalhas: hasFalhas,
     );
-    final estadoSaude = '${saudePercentual.toStringAsFixed(1)}%';
+    final estadoSaude = saudePercentual != null
+        ? '${saudePercentual.toStringAsFixed(1)}%'
+        : 'N/A (Sem dados)';
 
     final lat = item['latitude']?.toString();
     final long = item['longitude']?.toString();
@@ -115,7 +118,7 @@ class AmbulanciaService {
       emissao: (item['nivelEmissao'] ?? 'Normal').toString(),
       airbag: (item['airbag'] ?? 'Ativo').toString(),
       estabilidade: (item['controleEstabilidade'] ?? 'Normal').toString(),
-      bateria: item['tensaoBateria'] != null ? '${item['tensaoBateria']} V' : '12,6 V',
+      bateria: item['tensaoBateria'] != null ? '${item['tensaoBateria']} V' : '—',
       temperaturaArrefecimento: item['temperaturaLiqArrefecimento'] != null
           ? '${item['temperaturaLiqArrefecimento']} °C'
           : '—',

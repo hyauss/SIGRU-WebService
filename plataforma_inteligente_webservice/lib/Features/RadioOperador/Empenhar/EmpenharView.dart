@@ -686,6 +686,9 @@ class _EmpenharTableText extends StatelessWidget {
         textColor = AmbulanciaSaudeService.getSaudeGradienteColor(score);
         fontWeight = FontWeight.w600;
       }
+    } else if (text.contains('N/A') || text.contains('Sem dados')) {
+      textColor = const Color(0xFF6B7280);
+      fontWeight = FontWeight.w500;
     }
 
     return Text(
