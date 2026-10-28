@@ -5,6 +5,7 @@ import '../../../DesingSystem/Components/Header/SigruHeader.dart';
 import '../../../DesingSystem/Components/Map/MapPlaceholder.dart';
 import '../PainelPrincipal/Models/PainelEmergencyModel.dart';
 import '../PainelPrincipal/Models/PainelResourceModel.dart';
+import '../Services/AmbulanciaSaudeService.dart';
 import 'EmergencyDetailsTile.dart';
 import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Buttons/ActionFormButton.dart';
 
@@ -675,15 +676,30 @@ class _EmpenharTableText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Color textColor = Colors.black;
+    FontWeight fontWeight = FontWeight.w400;
+
+    if (text.endsWith('%')) {
+      final clean = text.replaceAll('%', '').replaceAll(',', '.').trim();
+      final score = double.tryParse(clean);
+      if (score != null) {
+        textColor = AmbulanciaSaudeService.getSaudeGradienteColor(score);
+        fontWeight = FontWeight.w600;
+      }
+    } else if (text.contains('N/A') || text.contains('Sem dados')) {
+      textColor = const Color(0xFF6B7280);
+      fontWeight = FontWeight.w500;
+    }
+
     return Text(
       text,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: const TextStyle(
+      style: TextStyle(
         fontFamily: 'Inter',
         fontSize: 13,
-        fontWeight: FontWeight.w400,
-        color: Colors.black,
+        fontWeight: fontWeight,
+        color: textColor,
       ),
     );
   }
