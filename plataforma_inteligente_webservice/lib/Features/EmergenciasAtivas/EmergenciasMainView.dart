@@ -113,8 +113,13 @@ class _EmergenciasMainViewState extends State<EmergenciasMainView> {
                         onTabChanged: _onTabChanged,
                       ),
                       const Spacer(),
-                      SearchInputField(
-                        onChanged: _onSearchChanged,
+                      Material(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(8),
+                        clipBehavior: Clip.antiAlias,
+                        child: SearchInputField(
+                          onChanged: _onSearchChanged,
+                        ),
                       ),
                     ],
                   ),

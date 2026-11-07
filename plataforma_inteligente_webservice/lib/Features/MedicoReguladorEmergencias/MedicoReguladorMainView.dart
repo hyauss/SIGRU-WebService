@@ -111,16 +111,21 @@ class __MedicoReguladorMainContentState extends State<_MedicoReguladorMainConten
                         },
                       ),
                       const Spacer(),
-                      SearchInputField(
-                        onChanged: (value) {
-                          if (_activeTab == EmergencyTab.ativas) {
-                            context
-                                .read<MedicoReguladorEmergencieViewModel>()
-                                .filterSearch(value);
-                          } else {
-                            _historicoViewModel.filterSearch(value);
-                          }
-                        },
+                      Material(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(8),
+                        clipBehavior: Clip.antiAlias,
+                        child: SearchInputField(
+                          onChanged: (value) {
+                            if (_activeTab == EmergencyTab.ativas) {
+                              context
+                                  .read<MedicoReguladorEmergencieViewModel>()
+                                  .filterSearch(value);
+                            } else {
+                              _historicoViewModel.filterSearch(value);
+                            }
+                          },
+                        ),
                       ),
                     ],
                   ),
