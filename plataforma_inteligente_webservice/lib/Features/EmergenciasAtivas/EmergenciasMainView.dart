@@ -113,24 +113,26 @@ class _EmergenciasMainViewState extends State<EmergenciasMainView> {
                         onTabChanged: _onTabChanged,
                       ),
                       const Spacer(),
-                      SearchInputField(
-                        onChanged: _onSearchChanged,
+                      Material(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(8),
+                        clipBehavior: Clip.antiAlias,
+                        child: SearchInputField(
+                          onChanged: _onSearchChanged,
+                        ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 16),
 
-                  // Botão Nova Emergência (exibido APENAS na aba de emergências ativas)
-                  if (isAtivas) ...[
-                    PrimaryButton(
-                      label: 'Nova emergência',
-                      icon: Icons.add,
-                      onPressed: () {
-                        Navigator.pushNamed(context, '/nova_emergencia');
-                      },
-                    ),
-                    const SizedBox(height: 24),
-                  ],
+                  PrimaryButton(
+                    label: 'Nova emergência',
+                    icon: Icons.add,
+                    onPressed: () {
+                      Navigator.pushNamed(context, '/nova_emergencia');
+                    },
+                  ),
+                  const SizedBox(height: 24),
 
                   // 3. Alternância suave: Apenas a tabela/estado vazio é substituído!
                   if (isLoading)

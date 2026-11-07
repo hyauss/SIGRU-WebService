@@ -11,6 +11,9 @@ import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Button
 
 import '../PainelPrincipal/PainelPrincipalView.dart';
 
+import 'package:latlong2/latlong.dart' show Distance, LengthUnit, LatLng;
+import '../../../DesingSystem/Components/Map/MapSearchService.dart';
+
 class EmpenharView extends StatefulWidget {
   final PainelEmergencyModel emergency;
   final List<PainelResourceModel> resources;
@@ -30,10 +33,70 @@ class _EmpenharViewState extends State<EmpenharView> {
   final GlobalKey _mapKey = GlobalKey();
   int _mapFocusTrigger = 0;
 
+  LatLng? _coordenadasEmergencia;
+
+  @override
+  void initState() {
+    super.initState();
+    _buscarCoordenadasEmergencia();
+  }
+
+  Future<void> _buscarCoordenadasEmergencia() async {
+    // Primeiro tenta utilizar as coordenadas já cadastradas.
+    final coordenadasDiretas = widget.emergency.coordinates;
+
+    if (coordenadasDiretas != null) {
+      setState(() {
+        _coordenadasEmergencia = coordenadasDiretas;
+      });
+      return;
+    }
+
+    // Se não houver coordenadas, pesquisa pelo endereço.
+    final endereco = widget.emergency.fullAddress;
+
+    if (endereco.isEmpty) return;
+
+    try {
+      final resultados = await MapSearchService.searchAddress(endereco);
+
+      if (!mounted) return;
+
+      if (resultados.isNotEmpty && resultados.first.coordinates != null) {
+        setState(() {
+          _coordenadasEmergencia = resultados.first.coordinates;
+        });
+      }
+    } catch (e) {
+      debugPrint('[DISTÂNCIA] Erro ao buscar endereço: $e');
+    }
+  }
+
   List<PainelResourceModel> get _availableResources =>
       widget.resources
           .where((resource) => resource.status == 'Disponível')
           .toList();
+
+  String _calcularDistanciaAproximada(PainelResourceModel resource) {
+    final coordenadasAmbulancia = MapPlaceholder.parseCoordinates(resource);
+    final coordenadasEmergencia = _coordenadasEmergencia;
+
+    if (coordenadasAmbulancia == null || coordenadasEmergencia == null) {
+      return '—';
+    }
+
+    final distancia = const Distance().as(
+      LengthUnit.Kilometer,
+      coordenadasAmbulancia,
+      coordenadasEmergencia,
+    );
+
+    if (distancia < 1) {
+      return '${(distancia * 1000).round()} m';
+    }
+
+    return '${distancia.toStringAsFixed(1).replaceAll('.', ',')} km';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -417,7 +480,7 @@ class _EmpenharViewState extends State<EmpenharView> {
                             ),
                             DataCell(
                               _EmpenharTableText(
-                                resource.distanciaAproximada,
+                                _calcularDistanciaAproximada(resource),
                               ),
                             ),
                             DataCell(

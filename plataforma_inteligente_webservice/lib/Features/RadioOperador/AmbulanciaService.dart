@@ -80,8 +80,8 @@ class AmbulanciaService {
       };
     }
 
-    final rawTipo = (item['tipo'] ?? 'USA').toString();
-    final tipo = rawTipo.toLowerCase().contains('prencheer') ? 'USA' : rawTipo;
+    final rawTipo = (item['tipo'] ?? '').toString();
+    final tipo = _formatarTipoAmbulancia(rawTipo);
 
     final falhas = (item['falhas'] ?? 'Nenhuma').toString();
     final bool hasFalhas = falhas.isNotEmpty &&
@@ -143,5 +143,30 @@ class AmbulanciaService {
       latitude: lat ?? '—',
       longitude: long ?? '—',
     );
+  }
+
+  String _formatarTipoAmbulancia(String tipo) {
+    switch (tipo.trim().toUpperCase()) {
+      case 'UNIDADE_SUPORTE_AVANCADO':
+        return 'USA';
+
+      case 'UNIDADE_SUPORTE_BASICO':
+        return 'USB';
+
+      case 'EQUIPE_AEROMEDICO':
+        return 'AERO';
+
+      case 'EQUIPE_EMBARCACAO':
+        return 'EMBARC';
+
+      case 'MOTOLANCIA':
+        return 'MOTO';
+
+      case 'VEICULO_INTERVENCAO_RAPIDA':
+        return 'VIR';
+
+      default:
+        return tipo.isEmpty ? '—' : tipo;
+    }
   }
 }
