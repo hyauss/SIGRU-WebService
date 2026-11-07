@@ -120,17 +120,14 @@ class _EmergenciasMainViewState extends State<EmergenciasMainView> {
                   ),
                   const SizedBox(height: 16),
 
-                  // Botão Nova Emergência (exibido APENAS na aba de emergências ativas)
-                  if (isAtivas) ...[
-                    PrimaryButton(
-                      label: 'Nova emergência',
-                      icon: Icons.add,
-                      onPressed: () {
-                        Navigator.pushNamed(context, '/nova_emergencia');
-                      },
-                    ),
-                    const SizedBox(height: 24),
-                  ],
+                  PrimaryButton(
+                    label: 'Nova emergência',
+                    icon: Icons.add,
+                    onPressed: () {
+                      Navigator.pushNamed(context, '/nova_emergencia');
+                    },
+                  ),
+                  const SizedBox(height: 24),
 
                   // 3. Alternância suave: Apenas a tabela/estado vazio é substituído!
                   if (isLoading)
