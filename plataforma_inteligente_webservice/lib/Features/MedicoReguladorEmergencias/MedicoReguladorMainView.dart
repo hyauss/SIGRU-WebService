@@ -17,6 +17,7 @@ import 'MedicoReguladorEmergencieViewModel.dart';
 
 import '../HistoricoEmergencias/HistoricoEmergencieService.dart';
 import '../HistoricoEmergencias/HistoricoEmergencieViewModel.dart';
+import 'package:plataforma_inteligente_webservice/DesingSystem/Components/Color/AppColors.dart';
 
 class MedicoReguladorMainView extends StatelessWidget {
   const MedicoReguladorMainView({Key? key}) : super(key: key);
@@ -78,7 +79,7 @@ class __MedicoReguladorMainContentState extends State<_MedicoReguladorMainConten
     final viewModel = context.watch<MedicoReguladorEmergencieViewModel>();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF9FAFB),
+      backgroundColor: AppColors.pageBackground,
       body: Column(
         children: [
           // 1. Cabeçalho com suporte a Desconectar
@@ -87,14 +88,15 @@ class __MedicoReguladorMainContentState extends State<_MedicoReguladorMainConten
           // 2. Conteúdo Principal
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24.0),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 48,
+                vertical: 24,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Abas e Campo de Busca
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       EmergencyTabsWidget(
                         activeTab: _activeTab,
@@ -108,24 +110,21 @@ class __MedicoReguladorMainContentState extends State<_MedicoReguladorMainConten
                           }
                         },
                       ),
-                      SizedBox(
-                        width: 320,
-                        child: SearchInputField(
-                          hintText: 'Buscar...',
-                          onChanged: (value) {
-                            if (_activeTab == EmergencyTab.ativas) {
-                              context
-                                  .read<MedicoReguladorEmergencieViewModel>()
-                                  .filterSearch(value);
-                            } else {
-                              _historicoViewModel.filterSearch(value);
-                            }
-                          },
-                        ),
+                      const Spacer(),
+                      SearchInputField(
+                        onChanged: (value) {
+                          if (_activeTab == EmergencyTab.ativas) {
+                            context
+                                .read<MedicoReguladorEmergencieViewModel>()
+                                .filterSearch(value);
+                          } else {
+                            _historicoViewModel.filterSearch(value);
+                          }
+                        },
                       ),
                     ],
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 16),
 
                   // Alternância de Tabelas (Ativas x Histórico)
                   if (_activeTab == EmergencyTab.ativas) ...[
