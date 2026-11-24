@@ -24,7 +24,9 @@ Real-time web monitoring and dispatch console for emergency regulation centers (
 
 ## About
 
-**Plataforma Inteligente Web Dashboard** is the command and control web portal created for emergency regulation teams (CRU - Central de Regulação de Urgências / TARM - SAMU 192).
+**Plataforma Inteligente Web Dashboard** is the command and control web portal created as an academic capstone project (TCC) for emergency regulation teams (CRU - Central de Regulação de Urgências / TARM).
+
+> **Academic Disclaimer:** This project is an academic prototype inspired by Brazilian public emergency regulation workflows (SAMU 192 / CRU) and has no official affiliation with SAMU or the Brazilian Ministry of Health.
 
 Developed with Flutter Web, the dashboard provides a unified view of active municipal emergencies, incoming 192 call queues, and available response units. Dispatchers can visualize operational ambulances on an interactive OpenStreetMap, monitor vehicle mechanical health in real time using scores predicted by the AI microservice, and assign units to emergencies via live WebSocket connections.
 
@@ -56,25 +58,29 @@ Developed with Flutter Web, the dashboard provides a unified view of active muni
 ### Installation & Run
 
 ```bash
-git clone https://github.com/hyauss/PlataformaInteligenteWebDashboard.git
-cd PlataformaInteligenteWebDashboard/plataforma_inteligente_webservice
+git clone https://github.com/hyauss/PlataformaInteligenteWebService.git
+cd PlataformaInteligenteWebService/plataforma_inteligente_webservice
 flutter pub get
 flutter run -d chrome
 ```
 
-The web dashboard will compile and launch in your browser.
+The web dashboard will compile and launch in your browser. By default, it connects to `http://localhost:8080` (backend) and `http://localhost:5001` (AI service). You can override endpoints with `--dart-define`:
+
+```bash
+flutter run -d chrome \
+  --dart-define=API_BASE_URL=https://your-backend-host \
+  --dart-define=AI_BASE_URL=https://your-ai-host
+```
 
 ## Project Structure
 
 ```
 plataforma_inteligente_webservice/
 ├── lib/
-│   ├── DesingSystem/               Custom design system, Inter typography, icons, and themes
-│   ├── Services/                   WebSocket client, HTTP API client, authentication services
-│   ├── Views/                      Fleet map viewport, emergency triage list, ambulance health cards
-│   ├── Models/                     Ambulance, Occurrence, Hospital, and User data models
-│   ├── Providers/                  State management for active units and emergencies
+│   ├── DesingSystem/               Custom design system, reusable components, map widgets, Core API config & WebSocket services
+│   ├── Features/                   Feature modules (Login, NovaEmergenciaTarm, EmergenciasAtivas, HistoricoEmergencias, MedicoReguladorEmergencias, RadioOperador, SelectedEmergency)
 │   └── main.dart                   Flutter web entry point and routing table
+├── test/                           Unit and widget tests
 ├── web/                            index.html, manifest.json, and web icons
 └── pubspec.yaml                    Dependencies and asset declarations
 ```
